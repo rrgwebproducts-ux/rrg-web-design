@@ -4484,9 +4484,14 @@ function rrgCompatTabHTML(d, checked) {
   // customer who doesn't know their bars can tell the ranges apart. Production: image + text are fields on the bar range
   // in Racket admin; here the WingBar Evo has the live listing's photo and text, the rest a profile drawing + type note.
   const info = r => rrgBarInfo(r.group);
+  // Shop the range (2026-11-30): every compatible range links to the Roof Racks PLP narrowed by the hidden rack_range
+  // attribute (rrgRackRangeHref, cart.js), for the session vehicle when one is set. Not for "Not compatible" rows.
+  const veh = typeof rrgVehicle === 'function' ? rrgVehicle() : null;
+  const shopHTML = r => r.status === 'no' || typeof rrgRackRangeHref !== 'function' ? ''
+    : `<a class="btn btn-cta btn-sm cr-shop" href="${rrgRackRangeHref(r.group, d.product)}">${veh ? `Shop racks for your ${rrgEsc(rrgVehicleModel(veh))}` : 'Shop racks in this range'}</a>`;
   const rangeHTML = r => { const i = info(r); return `<details class="compat-range">
           <summary><span class="cr-name">${rrgEsc(r.label || r.group)}${racks.some(k => r.match.test(k.name)) ? ' <span class="chip chip-cart">In your cart</span>' : ''}</span><span class="cr-fit">${fits(r)}</span></summary>
-          <div class="cr-body"><div class="cr-img">${i.img ? `<img src="${i.img}" alt="${rrgEsc(r.label || r.group)}" loading="lazy">` : i.svg}</div><div class="cr-text"><p>${rrgEsc(i.text)}</p>${i.url ? `<a class="btn btn-outline btn-sm cr-cta" href="${i.url}" target="_blank" rel="noopener">View ${rrgEsc(r.label || r.group)}</a>` : ''}</div></div></details>`; };
+          <div class="cr-body"><div class="cr-img">${i.img ? `<img src="${i.img}" alt="${rrgEsc(r.label || r.group)}" loading="lazy">` : i.svg}</div><div class="cr-text"><p>${rrgEsc(i.text)}</p><div class="cr-ctas">${shopHTML(r)}${i.url ? `<a class="btn btn-outline btn-sm cr-cta" href="${i.url}" target="_blank" rel="noopener">View ${rrgEsc(r.label || r.group)}</a>` : ''}</div></div></div></details>`; };
   const brandHTML = g => `<details class="compat-acc"${g.open ? ' open' : ''}><summary><span>${rrgEsc(g.brand)}</span><em>${g.rows.length} bar range${g.rows.length > 1 ? 's' : ''}</em></summary>
         <div class="compat-ranges">${g.rows.map(rangeHTML).join('')}</div></details>`;
   return `<input type="radio" name="tabs" id="tCompat"${checked ? ' checked' : ''}><label for="tCompat">Compatibility</label>

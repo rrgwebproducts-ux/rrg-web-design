@@ -280,6 +280,27 @@ const RRG_BAR_RESULTS = {
   racedark: 'Y Y Y Y Y Y Y T Y Y N N Y Y Y Y Y N Y Y Y Y N Y Y Y Y Y Y Y Y Y Y T Y Y T Y Y'
 };
 const RRG_BAR_BRANDS = [['Rhino Rack', 'Rhino-Rack'], ['Front Runner', 'Front Runner'], ['Tree Frog', 'Tree Frog'], ['Cruz', 'CRUZ'], ['Jaram', 'Jaram'], ['Prorack', 'Prorack'], ['Rola', 'Rola'], ['Thule', 'Thule'], ['Tracklander', 'Tracklander'], ['Turtle', 'Turtle'], ['Wedgetail', 'Wedgetail'], ['Yakima', 'Yakima']];
+// Rack range (2026-11-30, for the Tim demo): Magento gets a hidden select attribute "rack_range" (46 values,
+// crossbars and platforms) that cascades to rack sets and vehicle rack sets. Shoppers never see it as a filter:
+// it only arrives in a Roof Racks PLP link from an accessory's Compatibility tab (?rack_range=<slug>), and
+// plp.js narrows the grid by it. Here: the 39 bar ranges above plus the platform ranges the PLP's mock data uses.
+const rrgRackRangeName = group => String(group).replace(/^Rhino Rack\b/, 'Rhino-Rack');
+const rrgRackRangeSlug = group => rrgRackRangeName(group).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const RRG_RACK_RANGES = Object.fromEntries([
+  ...RRG_BAR_GROUPS.map(g => [g, 'bars']),
+  ['Rhino-Rack Pioneer Platform', 'platform'], ['Front Runner Slimline II', 'platform'], ['Front Runner Slimsport', 'platform'],
+  ['Yakima LockNLoad Platform', 'platform'], ['Thule Caprock Platform', 'platform']
+].map(([g, kind]) => [rrgRackRangeSlug(g), { name: rrgRackRangeName(g), kind }]));
+// The Roof Racks PLP filtered to one range, carrying the accessory's name (for the context line), the region and
+// the session vehicle when one is set (the PLP then shows only that vehicle's racks in the range).
+function rrgRackRangeHref(group, accessory) {
+  const q = new URLSearchParams({ rack_range: rrgRackRangeSlug(group) });
+  if (accessory) q.set('accessory', accessory);
+  q.set('region', (typeof currentRegion !== 'undefined' && currentRegion ? currentRegion : 'AU').toLowerCase());
+  const v = typeof rrgVehicleGet === 'function' ? rrgVehicleGet() : 'none';
+  if (v && v !== 'none') q.set('vehicle', v);
+  return `${typeof RRG_PROTO === 'string' ? RRG_PROTO : '../'}plp-roof-racks/index.html?${q}`;
+}
 // Demo kits: how a rack's name reads (specific groups first; the first match wins).
 const RRG_BAR_MATCH = { 'Rhino Rack Vortex Aero Flush Bars': /vortex.*(flush|track|rail)/i, 'Rhino Rack Vortex Aero Thru-Bars': /vortex/i, 'Rhino Rack Reconn-Deck Thru-Bars': /reconn|\brdb\b|\brcp\b|tub system|tub mount|platform/i,
   'Thule WingBar Edge Aero Flush Bars': /wingbar edge/i, 'Thule WingBar Evo Aero Thru-Bars': /wingbar/i, 'Thule SmartRack XT Euro Square Thru-Bars': /smartrack xt euro/i, 'Thule SmartRack XT Aero Thru-Bars': /smartrack/i,

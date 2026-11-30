@@ -3635,3 +3635,7 @@ body.region-nz .delivery-strip{display:block;background:#1F5E3B;color:#fff;text-
 @media(max-width:640px){.compat-range>summary{grid-template-columns:1fr;gap:4px;}.cr-body{flex-direction:column;align-items:flex-start;}.cr-img{flex-basis:auto;width:100%;}}
 .cr-text{display:flex;flex-direction:column;align-items:flex-start;gap:10px;}
 .cr-cta{white-space:nowrap;}
+/* Compat range → Roof Racks PLP (2026-11-30): gold "Shop racks…" button first, then the outline View link; wraps on narrow screens. */
+.cr-ctas{display:flex;flex-wrap:wrap;gap:8px;}
+.cr-shop{white-space:nowrap;}
+@media(max-width:640px){.cr-ctas{width:100%;}.cr-ctas .btn{flex:1 1 100%;justify-content:center;text-align:center;white-space:normal;}}

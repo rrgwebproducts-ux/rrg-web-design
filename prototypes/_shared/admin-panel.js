@@ -56,6 +56,7 @@ function buildSiteAdminPanel(currentKey) {
       { key: 'plp-roof-top-tents', label: 'PLP Roof Top Tents' },
       { key: 'plp-water-carriers', label: 'PLP Water Carriers' },
       { key: 'plp-snow-carriers', label: 'PLP Snow Carriers' },
+      { key: 'plp-roof-racks', label: 'PLP Roof Racks (rack range demo)' },
       { key: 'vplp', label: 'VPLP Roof Racks' },
       { key: 'brand', label: 'Brand Page — Thule', href: RRG_PROTO + 'brand/index.html?brand=thule' },
       { key: 'brands', label: 'Brands Hub' },

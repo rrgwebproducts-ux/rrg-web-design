@@ -808,3 +808,11 @@ body.region-uk .plp-icon-uk{display:block !important;}
 /* Tabs with a sub-label: drop the label's two-line reserve so the litre range sits right under it. */
 .plp-shopby-tile:has(.plp-shopby-sub) .plp-shopby-label{min-height:0;}
 .plp-shopby-sub{margin-top:-4px;}
+/* Hidden rack_range context line (2026-11-30, plpRenderRangeContext): names the range the Compatibility tab linked
+   to, never a removable chip. Gold left rule like the other notice lines; Clear goes back to the plain PLP. */
+.plp-range-context{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:0 0 12px;padding:10px 14px;border:1px solid var(--rrg-line);border-left:4px solid var(--rrg-cta);border-radius:var(--radius);background:#fff;font-size:14px;line-height:1.4;color:var(--rrg-grey-700);}
+.plp-range-context[hidden]{display:none;}
+.plp-range-context strong{color:var(--rrg-text);}
+.plp-range-clear{margin-left:auto;font-weight:700;color:var(--rrg-text);text-decoration:underline;white-space:nowrap;}
+.plp-range-clear:hover{color:var(--rrg-black);}
+@media(max-width:640px){.plp-range-clear{margin-left:0;}}

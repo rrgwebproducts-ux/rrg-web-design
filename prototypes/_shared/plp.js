@@ -90,6 +90,8 @@ function plpProductInRegion(product) {
 
 function plpMatchesFiltersExcept(product, activeFilters, exceptFacetKey, activeSubcat, activeSubsubcat) {
   if (!plpProductInRegion(product)) return false;
+  // Hidden rack_range filter (plpApplyRackRangeUrl): here so the tabs' and sidebar's counts follow it too.
+  if (plpState.rackRange && product.rackRange !== plpState.rackRange) return false;
   if (!plpMatchesShopBy(product, activeSubcat, activeSubsubcat)) return false;
   // Search-results page only (cfg.isSearch) — gated here, the single choke point both
   // plpFilteredSortedProducts() and every filter option's live count (plpFilterGroupHTML) run
@@ -131,7 +133,7 @@ function plpRenderVehicleChip() {
   const tip = `Roof racks and fitting parts are matched to your ${model}. Other products don't depend on your vehicle.`;
   el.hidden = false;
   el.innerHTML = plpState.vehicleFilterOff
-    ? `<span>Showing every ${cfg.brandName || ''} product.</span> <button type="button" class="plp-vehicle-chip-link" data-vehicle-chip="on">Show only what fits your ${model}</button>`
+    ? `<span>Showing ${cfg.vehicleChipAllLabel || `every ${cfg.brandName || ''} product`}.</span> <button type="button" class="plp-vehicle-chip-link" data-vehicle-chip="on">Show only what fits your ${model}</button>`
     : `<span class="plp-vehicle-chip">Fits your ${v.label}${plpFilterTooltipHTML(tip)}<button type="button" data-vehicle-chip="off" aria-label="Show every product, not just what fits your ${model}">&times;</button></span>`;
   el.querySelector('[data-vehicle-chip]').addEventListener('click', e => {
     plpState.vehicleFilterOff = e.currentTarget.dataset.vehicleChip === 'off';
@@ -167,8 +169,56 @@ const plpState = {
   compareEnabled: false, // Demo State Panel toggle, off by default (spec Section 12)
   ribbonsEnabled: false, // Demo State Panel toggle, off by default even in Phase 2 (Brenton, 2026-09-29)
   compareSelected: [],   // up to 2 product ids
-  vehicleFilterOff: false // brand pages: the shopper cleared "Fits your {vehicle}" (plpRenderVehicleChip)
+  vehicleFilterOff: false, // brand pages: the shopper cleared "Fits your {vehicle}" (plpRenderVehicleChip)
+  rackRange: null,       // hidden rack_range slug from the URL (plpApplyRackRangeUrl), never a visible filter
+  rackRangeAccessory: '' // the accessory whose Compatibility tab linked here, for the context line
 };
+
+// ---- Hidden rack_range filter (2026-11-30, compat → PLP click-through) --------------------------------
+// An accessory's Compatibility tab links each compatible rack range to the Roof Racks PLP as
+//   plp-roof-racks/index.html?rack_range=<slug>&accessory=<name>&region=<au|nz|uk>[&vehicle=<key>][&fit=all]
+// rack_range is a hidden Magento select attribute (cascaded from bars/platforms to rack sets and vehicle rack
+// sets): it narrows the products like a filter but never shows in the sidebar or as a removable chip. A context
+// line above the grid names it instead, with a Clear link back to the plain PLP. Tabs, L4 filters, sort and the
+// "Fits your {vehicle}" chip all keep working on top of it. vehicle= sets the session vehicle (the link carries
+// the shopper's); fit=all opens with the vehicle chip off (the 0-results state's "see all" link).
+function plpApplyRackRangeUrl() {
+  const cfg = window.PLP_CONFIG;
+  if (!cfg || !cfg.rackRanges) return;
+  const q = new URLSearchParams(location.search);
+  const slug = (q.get('rack_range') || '').toLowerCase();
+  if (cfg.rackRanges[slug]) { plpState.rackRange = slug; plpState.rackRangeAccessory = q.get('accessory') || ''; }
+  const v = q.get('vehicle');
+  if (v && typeof rrgSetVehicle === 'function' && (v === 'none' || (typeof RRG_VEHICLES !== 'undefined' && RRG_VEHICLES[v]))) rrgSetVehicle(v);
+  if (q.get('fit') === 'all') plpState.vehicleFilterOff = true;
+}
+function plpRackRangeName() {
+  const r = plpState.rackRange && window.PLP_CONFIG.rackRanges[plpState.rackRange];
+  return r ? r.name : '';
+}
+// This page's URL with the range kept and the given params changed (null removes one).
+function plpRackRangeUrl(changes) {
+  const q = new URLSearchParams(location.search);
+  Object.entries(changes).forEach(([k, v]) => (v === null ? q.delete(k) : q.set(k, v)));
+  return `${location.pathname}?${q}`;
+}
+function plpRenderRangeContext() {
+  const el = document.getElementById('plpRangeContext');
+  if (!el) return;
+  const name = plpRackRangeName();
+  el.hidden = !name;
+  if (!name) { el.innerHTML = ''; return; }
+  const what = plpState.rackRangeAccessory
+    ? `Racks compatible with <strong>${rrgEsc(plpState.rackRangeAccessory)}</strong> <span class="plp-range-dash">&ndash;</span> <strong>${rrgEsc(name)}</strong>`
+    : `Racks in the <strong>${rrgEsc(name)}</strong> range`;
+  const region = new URLSearchParams(location.search).get('region');
+  el.innerHTML = `<span>${what}</span><a href="${location.pathname}${region ? `?region=${encodeURIComponent(region)}` : ''}" class="plp-range-clear">Clear</a>`;
+}
+// The range has racks, just none for the session vehicle: say so and offer the whole range without the vehicle.
+function plpRackRangeVehicleEmpty() {
+  if (!plpState.rackRange || !plpVehicleFilterActive()) return false;
+  return !window.PLP_CONFIG.products.some(p => plpProductInRegion(p) && p.rackRange === plpState.rackRange && plpMatchesVehicleFilter(p));
+}
 
 function plpFilteredSortedProducts() {
   const cfg = window.PLP_CONFIG;
@@ -1967,6 +2017,7 @@ function plpRenderResults() {
   const wrap = document.getElementById('plpResults');
   plpRenderSetStoreLine();
   plpRenderVehicleChip();
+  plpRenderRangeContext();
   const countLabel = document.getElementById('plpResultCount');
   const mobileCountLabel = document.getElementById('plpResultCountMobile');
   if (!wrap) return;
@@ -1990,8 +2041,18 @@ function plpRenderResults() {
   // say so and offer Clear Filters, instead of an empty grid.
   if (!cfg.isSearch && total === 0) {
     wrap.className = 'plp-results plp-results-empty';
-    wrap.innerHTML = `<div class="plp-empty-filters"><h3>No products match these filters</h3><p>Try another tab, or clear the filters to see the full range.</p><button type="button" class="btn btn-outline btn-sm" data-plp-empty-clear>Clear Filters</button></div>`;
-    wrap.querySelector('[data-plp-empty-clear]').addEventListener('click', plpClearFilters);
+    const rangeEmpty = plpState.rackRange && !cfg.products.some(p => plpProductInRegion(p) && p.rackRange === plpState.rackRange);
+    if (rangeEmpty) {
+      // No racks in the range at all (in the prototype: a range the mock data doesn't stock), for any vehicle.
+      const region = new URLSearchParams(location.search).get('region');
+      wrap.innerHTML = `<div class="plp-empty-filters"><h3>No ${rrgEsc(plpRackRangeName())} racks listed right now</h3><p>Talk to our team about this range, or browse every roof rack.</p><a class="btn btn-outline btn-sm" href="${location.pathname}${region ? `?region=${encodeURIComponent(region)}` : ''}">See all roof racks</a></div>`;
+    } else if (plpRackRangeVehicleEmpty()) {
+      const range = rrgEsc(plpRackRangeName()), model = rrgVehicleModel(rrgVehicle());
+      wrap.innerHTML = `<div class="plp-empty-filters"><h3>No racks in this range fit your ${rrgEsc(model)}</h3><p>We don't have a ${range} rack for your ${rrgEsc(rrgVehicle().label)} yet.</p><a class="btn btn-outline btn-sm" href="${plpRackRangeUrl({ fit: 'all' })}">See all ${range} racks</a></div>`;
+    } else {
+      wrap.innerHTML = `<div class="plp-empty-filters"><h3>No products match these filters</h3><p>Try another tab, or clear the filters to see the full range.</p><button type="button" class="btn btn-outline btn-sm" data-plp-empty-clear>Clear Filters</button></div>`;
+      wrap.querySelector('[data-plp-empty-clear]').addEventListener('click', plpClearFilters);
+    }
     if (countLabel) countLabel.textContent = '0 results';
     if (mobileCountLabel) mobileCountLabel.textContent = '0 results';
     const l3 = document.getElementById('plpLevel3Row');
@@ -2724,6 +2785,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const urlQuery = new URLSearchParams(window.location.search).get('q');
     plpState.searchQuery = (urlQuery !== null ? urlQuery : window.PLP_CONFIG.initialQuery) || '';
   }
+  plpApplyRackRangeUrl();
   plpApplyUrlFilters();
   plpRenderShopBy();
   if (window.PLP_CONFIG.isSearch) { plpInitSearchPage(); plpRenderSearchTabs(); }
