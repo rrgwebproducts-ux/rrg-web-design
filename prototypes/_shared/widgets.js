@@ -153,8 +153,22 @@ function rrgWidgetMobileTakeoverHTML() {
 // sticky), .rrg-header-shell (utility bar + main header; the desktop sticky header,
 // initStickyHeader in shared.js, pins this), then the sticky mobile header and the takeover —
 // siblings at body level, as the pages always had them.
+// Christmas delivery strip (2026-11-30, Jake VD): NZ only until AU's dates arrive (shown by
+// .region-nz in shared.css). Scrolls away like the sale strip. Links to the delivery page.
+function rrgDeliveryStripHTML() {
+  const proto = typeof RRG_PROTO === 'undefined' ? '../' : RRG_PROTO;
+  return `<a class="delivery-strip" href="${proto}christmas-delivery/nz.html">
+  <span class="wrap delivery-strip-inner">
+    <span class="delivery-strip-title">Christmas delivery</span>
+    <span class="delivery-strip-text">Order by <strong>19 Dec</strong> · Rural &amp; oversized by <strong>8 Dec</strong></span>
+    <span class="delivery-strip-cta">See delivery dates <span aria-hidden="true">→</span></span>
+  </span>
+</a>`;
+}
+
 function rrgWidgetHeaderHTML() {
-  return `${typeof rrgCampaignStripHTML === 'function' ? rrgCampaignStripHTML() : ''}
+  return `${rrgDeliveryStripHTML()}
+${typeof rrgCampaignStripHTML === 'function' ? rrgCampaignStripHTML() : ''}
 <div class="rrg-header-shell">
 ${rrgWidgetUtilityBarHTML()}
 ${rrgWidgetMainHeaderHTML()}
