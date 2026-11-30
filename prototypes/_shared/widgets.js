@@ -160,8 +160,9 @@ function rrgDeliveryStripHTML() {
   return `<a class="delivery-strip" href="${proto}christmas-delivery/nz.html">
   <span class="wrap delivery-strip-inner">
     <span class="delivery-strip-title">Christmas delivery</span>
-    <span class="delivery-strip-text">Order by <strong>19 Dec</strong> · Rural &amp; oversized by <strong>8 Dec</strong></span>
+    <span class="delivery-strip-text">Order by <strong>19 Dec</strong> <span class="delivery-strip-long">(rural &amp; oversized by <strong>8 Dec</strong>)</span><span class="delivery-strip-short">· Rural &amp; oversized <strong>8 Dec</strong></span></span>
     <span class="delivery-strip-cta">See delivery dates <span aria-hidden="true">→</span></span>
+    <span class="delivery-strip-tcs">T&amp;Cs apply</span>
   </span>
 </a>`;
 }

@@ -3613,4 +3613,6 @@ body.region-nz .delivery-strip{display:block;background:#1F5E3B;color:#fff;text-
 .delivery-strip-text{min-width:0;}
 .delivery-strip-cta{font-weight:700;text-decoration:underline;white-space:nowrap;}
 .delivery-strip:hover .delivery-strip-cta{text-decoration:none;}
-@media (max-width:760px){.delivery-strip-inner{gap:10px;justify-content:space-between;}.delivery-strip-title{display:none;}.delivery-strip-text{font-size:13px;}.delivery-strip-cta span{display:none;}}
+.delivery-strip-short{display:none;}
+.delivery-strip-tcs{font-size:12px;opacity:.8;white-space:nowrap;}
+@media (max-width:760px){.delivery-strip-long{display:none;}.delivery-strip-short{display:inline;}.delivery-strip-tcs{display:none;}.delivery-strip-inner{gap:10px;justify-content:space-between;}.delivery-strip-title{display:none;}.delivery-strip-text{font-size:13px;}.delivery-strip-cta span{display:none;}}
