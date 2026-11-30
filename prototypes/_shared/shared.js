@@ -4410,20 +4410,60 @@ function rrgCompatPageRows(anyState) {
   if (!data) return null;
   return anyState ? data : (rrgPackageOn() && rrgCompatRows(item)) ? { ...data, rows: rrgCompatRows(item) } : null;
 }
-// Bar range info card: picture + description. Only the WingBar Evo has real content so far (live listing GP03QU54E);
-// every other range gets a profile drawing and a note built only from words in its own name.
+// Bar range info card: picture, description and a link to the range on our site (Brenton 2026-11-30: placeholders for
+// the Tim demo). Pictures and links are real live listings found by searching our own site for each range (a bar pair
+// where one is listed, else a vehicle kit). The SmartRack XT SquareBar listings all have broken images live, so that row
+// borrows the SmartRack XT bar photo. Tree Frog sells no bars on our site, so it keeps the drawing and has no link.
+// Production: image, text and link are fields on the bar range in Racket admin.
 const RRG_BAR_INFO = {
-  'Thule WingBar Evo Aero Thru-Bars': { img: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/t/h/thule-711420-roof-rack-bars-bfa241a4ff2a_605.jpg',
-    text: 'Wing-shaped aluminium thru-bars, 80mm wide by 32mm high, with a rubber strip over the T-track channel. Almost silent in use thanks to the WindDiffuser ridges and TrailEdge shape.' }
+  "Cruz Airo Flush Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/C/R/CRUZ-925-715-Roof-Rack---Bars--Legs._1_1.jpg", url: "https://www.roofracksgalore.com.au/cruz-2-bars-airo-fix-dark-128-925-715", sku: "C925-715" },
+  "Cruz Cargo Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/c/r/cruz-cargo-alu-af2-138-138cm-silver-crossbars-924-091-4e5e5f0919ce.jpg", url: "https://www.roofracksgalore.com.au/cruz-2-bars-alu-cargo-af138-924-091", sku: "C924-091" },
+  "Cruz Cargo Xpro Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/c/r/cruz-cargo-xpro-2022-sf130-2x-1300mm-cross-bars-923-054-cf433a9bba11.jpg", url: "https://www.roofracksgalore.com.au/cruz-2x-bars-cargo-xpro-2022-sf130-923-054", sku: "C923-054" },
+  "Cruz Euro Square Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/C/R/CRUZ-921-355-Roof-Rack---Bars--Legs._1_1.jpg", url: "https://www.roofracksgalore.com.au/cruz-2-bars-oplus-sx110-921-355", sku: "C921-355" },
+  "Cruz Euro Lane Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/C/R/CRUZ-921-803-Roof-Rack---Bars._1.jpg", url: "https://www.roofracksgalore.com.au/cruz-2-bars-lane-120-921-803", sku: "C921-803" },
+  "Front Runner Dometic Delta Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/f/r/front-runner-roof-load-bar-pair-1475mm-lbsk017-dbede2fc037d.jpg", url: "https://www.roofracksgalore.com.au/roof-load-bar-pair-1475mm-w-lbsk017", sku: "FRLBSK017" },
+  "Jaram Red Dirt Aero Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/J/a/Jaram-Red-Dirt-Aero-Bars_X8Y9JX_1.jpg", url: "https://www.roofracksgalore.com.au/jaram-red-dirt-aero-bar-1250mm-kab1250", sku: "JAKAB1250" },
+  "Jaram Red Dirt HD Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/j/a/jaramreddirt1850mmalloycommercialbarblackkb1850alb-kb1850alb-primary_image_WQFBk_1.jpg", url: "https://www.roofracksgalore.com.au/jaram-red-dirt-1850mm-alloy-commercial-bar-black-kb1850alb", sku: "JAKB1850ALB" },
+  "Prorack Tradesman HD Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/p/r/prorack-tradesman-roofrack-single-bar-1600mm-150mm-leg-t84half-9a8c4b30c563.jpg", url: "https://www.roofracksgalore.com.au/prorack-tradesman-roofrack-single-bar-1500mm-150mm-leg-t84half", sku: "YT84HALF" },
+  "Prorack HD Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/P/r/Prorack-T16-Roof-Rack---Bars--Legs._1_1.jpg", url: "https://www.roofracksgalore.com.au/prorack-hd-aluminium-crossbars-1200mm-silver", sku: "YT16" },
+  "Prorack Euro Square Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/P/r/Prorack-P15-Roof-Rack---Bars--Legs._1_1.jpg", url: "https://www.roofracksgalore.com.au/prorack-p-bar-affordable-roof-rack-system-p15", sku: "YP15" },
+  "Prorack Aero Flush Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/P/r/Prorack-S26-Roof-Rack---Bars--Legs._1_1.jpg", url: "https://www.roofracksgalore.com.au/prorack-s-wing-flush-mixed-s7-s6-s26", sku: "YS26" },
+  "Prorack Aero Rail Flush Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/p/r/prorack-s-wing-silver-railbar-1030-fits-1100-1200mm-s47.jpg", url: "https://www.roofracksgalore.com.au/prorack-s-wing-rail-1030-fits-1100-1200mm-s47", sku: "YS47" },
+  "Prorack Aero Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/P/r/Prorack-S17-Roof-Rack---Bars--Legs._1_1.jpg", url: "https://www.roofracksgalore.com.au/prorack-s-wing-through-1350mm-s17", sku: "YS17" },
+  "Rhino Rack Euro Square Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/R/h/Rhino-Rack-EB118B-Roof-Rack---Bars._1_1.jpg", url: "https://www.roofracksgalore.com.au/rhino-rack-euro-bar-black-1180mm-eb118b", sku: "RHEB118B" },
+  "Rhino Rack HD Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/R/h/Rhino-Rack-RB1250B-Roof-Rack---Bars._1_94.jpg", url: "https://www.roofracksgalore.com.au/rhino-rack-heavy-duty-bar-black-1250mm-rb1250b", sku: "RHRB1250B" },
+  "Rhino Rack Reconn-Deck Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/r/h/rhino-rack-1200mm-reconn-deck-bar-rdb120p-eba86c04729d.jpg", url: "https://www.roofracksgalore.com.au/rhino-rack-1200mm-reconn-deck-bar-rdb120p", sku: "RHRDB120P" },
+  "Rhino Rack Vortex Aero Flush Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/R/h/Rhino-Rack-RV0083B-Roof-Rack---Complete-Set._1_1.jpg", url: "https://www.roofracksgalore.com.au/rhino-rack-vortex-roc25-flush-black-2-bar-roof-rack-301", sku: "RHRV0083B" },
+  "Rhino Rack Vortex Aero Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/R/h/Rhino-Rack-VA118B-Roof-Rack---Bars._1_182.jpg", url: "https://www.roofracksgalore.com.au/rhino-rack-vortex-bar-black-1180mm-va118b", sku: "RHVA118B" },
+  "Rhino Rack Sportz Aero Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/R/h/Rhino-Rack-SZ126B-Roof-Rack---Bars._1_1.jpg", url: "https://www.roofracksgalore.com.au/rhino-rack-sportz-bar-126cm-sz126b", sku: "RHSZ126B" },
+  "Thule WingBar Edge Aero Flush Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/t/h/thule-721420-black-wingbar-edge-95cm-1-pack--749573a59e2c.jpg", url: "https://www.roofracksgalore.com.au/thule-wingbar-edge-2-pack-95cm-black-bars", sku: "T721420" },
+  "Thule ProBar Evo Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/t/h/thule-391000-silver-probar-evo-135cm-2-pack--f721733fceb0.jpg", url: "https://www.roofracksgalore.com.au/thule-heavy-duty-bar-1", sku: "T391000" },
+  "Thule SlideBar Evo Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/t/h/thule-slidebar-evo-silver-2-bar-roof-rack-98ac1241492e_56.jpg", url: "https://www.roofracksgalore.com.au/thule-slidebar-evo-silver-2-bar-roof-rack-for-toyota-corolla-5dr-wagon-with-flush-roof-rail-2018-onwards-gp0336km8", sku: "GP0336KM8" },
+  "Thule SmartRack XT Aero Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/T/h/Thule-730404-Roof-Rack---Bars--Legs._1_87.jpg", url: "https://www.roofracksgalore.com.au/thule-smartrack-xt-135-alu-bar-730404", sku: "T730404" },
+  "Thule SmartRack XT Euro Square Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/T/h/Thule-730404-Roof-Rack---Bars--Legs._1_87.jpg", url: "https://www.roofracksgalore.com.au/thule-smartrack-xt-135-sqr-bar-730424", sku: "T730424" },
+  "Thule Euro SquareBar Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/T/h/Thule-765000-05-Roof-Rack---Bars._1_1.jpg", url: "https://www.roofracksgalore.com.au/thule-squarebar-765000-half-163cm", sku: "T765000-05" },
+  "Thule Euro SquareBar Evo Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/t/h/thule-712300-black-squarebar-evo-127cm-2-pack--755baa755e49.jpg", url: "https://www.roofracksgalore.com.au/thule-squarebar-2-pack-127cm-new-712300", sku: "T712300" },
+  "Thule WingBar Evo Aero Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/T/h/Thule-711420-Roof-Rack---Bars._1_21.jpg", url: "https://www.roofracksgalore.com.au/thule-wingbar-evo-2-pack-135-black", sku: "T711420" },
+  "Turtle Aero Flush Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/t/u/turtle-air1-f-kit-94-98cm-black-mc01001-9800b-d7e635b03fb2.jpg", url: "https://www.roofracksgalore.com.au/turtle-air1-f-kit-94-98cm-black-mc01001-9800b", sku: "TURMC01001-9800B" },
+  "Wedgetail TradeMax HD Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/w/e/wedgetail-trademax-crossbar-1400mm-2-pack-tmb-1402-690405c25c09.jpg", url: "https://www.roofracksgalore.com.au/wedgetail-trademax-crossbar-1400mm-2-pack-tmb-1402", sku: "TRTMB-1402" },
+  "Yakima Aero Flush Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/c/b/cbbf3fd6452a1aff66b7aa8c29f4fa2969b9661b0d45eef65d27adcc4f2687c1_M6VQPN_1.jpg", url: "https://www.roofracksgalore.com.au/yakima-aero-flushbar-black-2-bar-roof-rack-for-mitsubishi-outlander-5dr-suv-with-flush-roof-rail-2013-to-2015-gp027ro1r", sku: "GP027RO1R" },
+  "Yakima Aero Rail Flush Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/1/6/1695b311d27cbf84f18574aad18e78da00cbe1656fd3061a67b7d6d40a1eaac6_P1A3R6_1.jpg", url: "https://www.roofracksgalore.com.au/yakima-aero-railbar-black-2-bar-roof-rack-for-ssangyong-musso-4dr-ute-with-raised-roof-rail-2019-onwards-gp02qviu2", sku: "GP02QVIU2" },
+  "Cruz Airo Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/C/R/CRUZ-925-783-Roof-Rack---Bars--Legs._1_1.jpg", url: "https://www.roofracksgalore.com.au/cruz-2-bars-airo-dark-x118-925-783", sku: "C925-783" },
+  "Cruz Cargo Square Pro Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/c/r/cruz-cargo-silver-2-bar-roof-rack-51c9986ecfdc_263.jpg", url: "https://www.roofracksgalore.com.au/cruz-cargo-silver-2-bar-roof-rack-suits-toyota-proace-verso-m-standard-5dr-mwb-low-roof-with-factory-mounting-point-2016-onwards-factory-point-mount-gp045m9b40", sku: "GP045M9B40" },
+  "Rola Aero Flush Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/r/o/rola-sports-extended-roof-rack-suits-toyota-landcruiser-300-series-rex233.jpg", url: "https://www.roofracksgalore.com.au/rola-sports-extended-roof-rack-suits-toyota-landcruiser-300-series-rex233", sku: "ROREX233" },
+  "Rola Aero Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/r/o/rola-sports-extended-roof-rack-suits-ford-ranger-toyota-hilux-vw-amarok-apex204-2.jpg", url: "https://www.roofracksgalore.com.au/rola-sports-extended-roof-rack-suits-ford-ranger-toyota-hilux-vw-amarok-apex204-2", sku: "ROAPEX204-2" },
+  "Rola HD Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/r/o/rola-heavy-duty-roof-rack-to-suit-isuzu-d-max-2nd-gen-capr004-2-b-68ece8a892c6.jpg", url: "https://www.roofracksgalore.com.au/rola-heavy-duty-roof-rack-to-suit-isuzu-d-max-2nd-gen-capr004-2-b", sku: "ROCAPR004-2-B" },
+  "Tracklander Bush Rider HD Thru-Bars": { img: "https://www.roofracksgalore.com.au/pub/media/catalog/product/T/R/TRACKLANDER-TX1375-Roof-Rack---Bars._1.jpg", url: "https://www.roofracksgalore.com.au/tracklander-bush-rider-crossbars-1375mm-tx1375", sku: "TLTX1375" }
 };
+RRG_BAR_INFO['Thule WingBar Evo Aero Thru-Bars'].text = 'Wing-shaped aluminium thru-bars, 80mm wide by 32mm high, with a rubber strip over the T-track channel. Almost silent in use thanks to the WindDiffuser ridges and TrailEdge shape.';
 function rrgBarInfo(group) {
-  if (RRG_BAR_INFO[group]) return RRG_BAR_INFO[group];
-  const flush = /flush/i.test(group), aero = /aero|airo|wingbar/i.test(group), square = /square/i.test(group), hd = /\bHD\b|heavy/i.test(group);
+  const known = RRG_BAR_INFO[group] || {};
+  const flush = /flush/i.test(group), aero = /aero|airo|wingbar/i.test(group), square = /square/i.test(group), hd = /HD|heavy/i.test(group);
   const line = flush ? 'Flush bars fit to the factory roof rails and sit flush against them.' : 'Thru-bars run across the roof through the legs.';
   const prof = aero ? 'An aerofoil-shaped bar, designed to cut wind noise and drag.' : square ? 'A square-profile bar.' : hd ? 'A heavy-duty bar.' : '';
   const ink = 'stroke="currentColor" stroke-width="2.4" fill="none" stroke-linejoin="round"';
   const svg = '<svg viewBox="0 0 120 60" role="img" aria-label="Bar profile">' + (aero ? `<path ${ink} d="M14 40 C14 22 40 16 70 16 C96 16 106 28 106 40 Z"/>` : square ? `<rect ${ink} x="38" y="12" width="44" height="36" rx="3"/>` : `<rect ${ink} x="22" y="18" width="76" height="24" rx="3"/>`) + '</svg>';
-  return { svg, text: [line, prof].filter(Boolean).join(' ') };
+  return { img: known.img, url: known.url, svg, text: known.text || [line, prof].filter(Boolean).join(' ') };
 }
 function rrgCompatTabHTML(d, checked) {
   const racks = rrgCartGet().lines.filter(l => rrgPackageCategory(l) === 'rack');
@@ -4446,7 +4486,7 @@ function rrgCompatTabHTML(d, checked) {
   const info = r => rrgBarInfo(r.group);
   const rangeHTML = r => { const i = info(r); return `<details class="compat-range">
           <summary><span class="cr-name">${rrgEsc(r.label || r.group)}${racks.some(k => r.match.test(k.name)) ? ' <span class="chip chip-cart">In your cart</span>' : ''}</span><span class="cr-fit">${fits(r)}</span></summary>
-          <div class="cr-body"><div class="cr-img">${i.img ? `<img src="${i.img}" alt="${rrgEsc(r.label || r.group)}" loading="lazy">` : i.svg}</div><p>${rrgEsc(i.text)}</p></div></details>`; };
+          <div class="cr-body"><div class="cr-img">${i.img ? `<img src="${i.img}" alt="${rrgEsc(r.label || r.group)}" loading="lazy">` : i.svg}</div><div class="cr-text"><p>${rrgEsc(i.text)}</p>${i.url ? `<a class="btn btn-outline btn-sm cr-cta" href="${i.url}" target="_blank" rel="noopener">View ${rrgEsc(r.label || r.group)}</a>` : ''}</div></div></details>`; };
   const brandHTML = g => `<details class="compat-acc"${g.open ? ' open' : ''}><summary><span>${rrgEsc(g.brand)}</span><em>${g.rows.length} bar range${g.rows.length > 1 ? 's' : ''}</em></summary>
         <div class="compat-ranges">${g.rows.map(rangeHTML).join('')}</div></details>`;
   return `<input type="radio" name="tabs" id="tCompat"${checked ? ' checked' : ''}><label for="tCompat">Compatibility</label>
