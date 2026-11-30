@@ -37,6 +37,7 @@ function buildSiteAdminPanel(currentKey) {
     ] },
     { title: 'Product pages', items: [
       { key: 'vehicle-specific', label: 'Vehicle-Specific Kit' },
+      { key: 'crossbar-kit', label: 'Crossbar Set (Thule WingBar Evo)' },
       { key: 'config-variant', label: 'Config-Variant' },
       { key: 'sibling-color', label: 'Sibling / Colour' },
       { key: 'roof-box', label: 'Roof Box (Motion 3 L)' },

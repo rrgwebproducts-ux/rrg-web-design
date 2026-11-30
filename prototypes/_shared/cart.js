@@ -54,7 +54,7 @@ const RRG_DEMO_CART_ITEMS = {
   // A Thule bar rack (real live listing, 2026-10-06) — the Thule Motion 3 L shows as compatible
   // with it, against the demo exclusion with the Pioneer platform above.
   thuleRack: { sku: 'GP03U93PK', brand: 'Thule', name: 'Thule WingBar Evo Black 2 Bar Roof Rack for Ford Everest U704 5dr SUV with Raised Roof Rail (2022 onwards)', price: 499.85, wasPrice: 529.95,
-    image: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/t/h/thule-wingbar-evo-black-2-bar-roof-rack-for-ford-everest-u704-5dr-suv-with-raised-roof-rail-2022-onwards-roof-raised-rail-mount-view-1-90a2a18f9a6e.jpg', url: '#', pkgCategory: 'rack' },
+    image: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/t/h/thule-wingbar-evo-black-2-bar-roof-rack-for-ford-everest-u704-5dr-suv-with-raised-roof-rail-2022-onwards-roof-raised-rail-mount-view-1-90a2a18f9a6e.jpg', url: 'crossbar-kit/index.html', pkgCategory: 'rack' },
   // The Roof Box PDP's product (roof-box/), Gloss Black — Thule, so 10%.
   motionBox: { sku: 'T639700', brand: 'Thule', name: 'Thule Motion 3 L Roof Box', variant: 'Gloss Black', price: 1999.00, wasPrice: 1999.95,
     image: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/t/h/thule-motion-3-l-gloss-black-roof-box-639700-f854bc4c2831.jpg', url: 'roof-box/index.html', pkgCategory: 'roof-box' },
@@ -72,7 +72,7 @@ const RRG_DEMO_CART_ITEMS = {
     image: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/R/h/Rhino-Rack-RTS556-Tracks._1_6.jpg', url: 'vplp/index.html', fitsVehicle: 'hilux', pkgCategory: 'rack' },
   // The Ranger demo (Graham/Scott 2026-11-24): roof bars on the cab + a tub system, both real P703 listings.
   rangerWingBar: { sku: 'GP03QU54E', brand: 'Thule', name: 'Thule WingBar Evo Black 2 Bar Roof Rack for Ford Ranger P703 Wildtrak 4dr Ute with Raised Roof Rail (2022 onwards)', price: 499.85, wasPrice: 529.95,
-    image: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/t/h/thule-wingbar-evo-black-2-bar-roof-rack-for-ford-ranger-p703-wildtrak-4dr-ute-with-raised-roof-rail-2022-onwards-roof-raised-rail-mount-view-1-90a2a18f9a6e.jpg', url: '#', fitsVehicle: 'ranger', pkgCategory: 'rack' },
+    image: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/t/h/thule-wingbar-evo-black-2-bar-roof-rack-for-ford-ranger-p703-wildtrak-4dr-ute-with-raised-roof-rail-2022-onwards-roof-raised-rail-mount-view-1-90a2a18f9a6e.jpg', url: 'crossbar-kit/index.html', fitsVehicle: 'ranger', pkgCategory: 'rack' },
   // The Reconn-Deck tub system is a GROUP product on the live site (JC-03543, three components). Live, adding it drops the
   // three components into the cart as separate lines; the prototype keeps them as lines (so rack / adapter / deal logic
   // works on the bars) but tags them groupId so the cart draws ONE card (Graham 2026-11-25, spec.md §35).

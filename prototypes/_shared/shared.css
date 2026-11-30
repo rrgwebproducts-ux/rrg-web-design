@@ -3616,3 +3616,20 @@ body.region-nz .delivery-strip{display:block;background:#1F5E3B;color:#fff;text-
 .delivery-strip-short{display:none;}
 .delivery-strip-tcs{font-size:12px;opacity:.8;white-space:nowrap;}
 @media (max-width:760px){.delivery-strip-long{display:none;}.delivery-strip-short{display:inline;}.delivery-strip-tcs{display:none;}.delivery-strip-inner{gap:10px;justify-content:space-between;}.delivery-strip-title{display:none;}.delivery-strip-text{font-size:13px;}.delivery-strip-cta span{display:none;}}
+
+/* Compatibility tab: each bar range expands in place (picture + description) */
+.compat-ranges{background:#fff;}
+.compat-range{border-top:1px solid var(--rrg-line);}
+.compat-range:first-child{border-top:0;}
+.compat-range>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px 10px 12px;cursor:pointer;position:relative;padding-right:34px;font-weight:700;}
+.compat-range>summary::-webkit-details-marker{display:none;}
+.compat-range>summary::after{content:'';position:absolute;right:14px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid var(--rrg-grey-600,#666);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s;}
+.compat-range[open]>summary::after{transform:rotate(-135deg);margin-top:-2px;}
+.compat-range>summary:hover{background:var(--rrg-grey-100,#f3f3f3);}
+.compat-range .cr-fit .compat-multi{margin:0;}
+.cr-body{display:flex;gap:16px;align-items:center;padding:4px 12px 16px;}
+.cr-img{flex:0 0 150px;height:100px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--rrg-line);border-radius:6px;color:var(--rrg-grey-600,#666);overflow:hidden;}
+.cr-img img{max-width:100%;max-height:100%;object-fit:contain;}
+.cr-img svg{width:100px;height:50px;}
+.cr-body p{margin:0;font-size:14px;line-height:1.45;color:var(--rrg-grey-800,#333);}
+@media(max-width:640px){.compat-range>summary{grid-template-columns:1fr;gap:4px;}.cr-body{flex-direction:column;align-items:flex-start;}.cr-img{flex-basis:auto;width:100%;}}

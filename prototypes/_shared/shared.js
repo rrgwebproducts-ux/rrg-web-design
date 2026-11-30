@@ -4410,6 +4410,21 @@ function rrgCompatPageRows(anyState) {
   if (!data) return null;
   return anyState ? data : (rrgPackageOn() && rrgCompatRows(item)) ? { ...data, rows: rrgCompatRows(item) } : null;
 }
+// Bar range info card: picture + description. Only the WingBar Evo has real content so far (live listing GP03QU54E);
+// every other range gets a profile drawing and a note built only from words in its own name.
+const RRG_BAR_INFO = {
+  'Thule WingBar Evo Aero Thru-Bars': { img: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/t/h/thule-711420-roof-rack-bars-bfa241a4ff2a_605.jpg',
+    text: 'Wing-shaped aluminium thru-bars, 80mm wide by 32mm high, with a rubber strip over the T-track channel. Almost silent in use thanks to the WindDiffuser ridges and TrailEdge shape.' }
+};
+function rrgBarInfo(group) {
+  if (RRG_BAR_INFO[group]) return RRG_BAR_INFO[group];
+  const flush = /flush/i.test(group), aero = /aero|airo|wingbar/i.test(group), square = /square/i.test(group), hd = /\bHD\b|heavy/i.test(group);
+  const line = flush ? 'Flush bars fit to the factory roof rails and sit flush against them.' : 'Thru-bars run across the roof through the legs.';
+  const prof = aero ? 'An aerofoil-shaped bar, designed to cut wind noise and drag.' : square ? 'A square-profile bar.' : hd ? 'A heavy-duty bar.' : '';
+  const ink = 'stroke="currentColor" stroke-width="2.4" fill="none" stroke-linejoin="round"';
+  const svg = '<svg viewBox="0 0 120 60" role="img" aria-label="Bar profile">' + (aero ? `<path ${ink} d="M14 40 C14 22 40 16 70 16 C96 16 106 28 106 40 Z"/>` : square ? `<rect ${ink} x="38" y="12" width="44" height="36" rx="3"/>` : `<rect ${ink} x="22" y="18" width="76" height="24" rx="3"/>`) + '</svg>';
+  return { svg, text: [line, prof].filter(Boolean).join(' ') };
+}
 function rrgCompatTabHTML(d, checked) {
   const racks = rrgCartGet().lines.filter(l => rrgPackageCategory(l) === 'rack');
   // Same icon + sentence rows as the compatibility card above Add to Cart (and the cart): green tick, red cross, orange warning.
@@ -4425,10 +4440,15 @@ function rrgCompatTabHTML(d, checked) {
   d.rows.forEach(r => (byBrand[brandOf(r)] = byBrand[brandOf(r)] || []).push(r));
   const brandGroups = Object.keys(byBrand).sort((x, y) => (norm(y) === own) - (norm(x) === own) || x.localeCompare(y))
     .map(brand => ({ brand, open: norm(brand) === own, rows: byBrand[brand].slice().sort((x, y) => (x.label || x.group).localeCompare(y.label || y.group)) }));
+  // Each bar range expands in place (Graham/Brenton 2026-11-30): a picture of the bar and a short description, so a
+  // customer who doesn't know their bars can tell the ranges apart. Production: image + text are fields on the bar range
+  // in Racket admin; here the WingBar Evo has the live listing's photo and text, the rest a profile drawing + type note.
+  const info = r => rrgBarInfo(r.group);
+  const rangeHTML = r => { const i = info(r); return `<details class="compat-range">
+          <summary><span class="cr-name">${rrgEsc(r.label || r.group)}${racks.some(k => r.match.test(k.name)) ? ' <span class="chip chip-cart">In your cart</span>' : ''}</span><span class="cr-fit">${fits(r)}</span></summary>
+          <div class="cr-body"><div class="cr-img">${i.img ? `<img src="${i.img}" alt="${rrgEsc(r.label || r.group)}" loading="lazy">` : i.svg}</div><p>${rrgEsc(i.text)}</p></div></details>`; };
   const brandHTML = g => `<details class="compat-acc"${g.open ? ' open' : ''}><summary><span>${rrgEsc(g.brand)}</span><em>${g.rows.length} bar range${g.rows.length > 1 ? 's' : ''}</em></summary>
-        <table class="compat-table"><caption class="visually-hidden">${rrgEsc(g.brand)} roof bar compatibility</caption><tbody>${g.rows.map(r => `<tr>
-          <th scope="row">${rrgEsc(r.label || r.group)}${racks.some(k => r.match.test(k.name)) ? ' <span class="chip chip-cart">In your cart</span>' : ''}</th>
-          <td>${fits(r)}</td></tr>`).join('')}</tbody></table></details>`;
+        <div class="compat-ranges">${g.rows.map(rangeHTML).join('')}</div></details>`;
   return `<input type="radio" name="tabs" id="tCompat"${checked ? ' checked' : ''}><label for="tCompat">Compatibility</label>
     <div class="content compat-tab">
       <p class="compat-intro">Roof bars that suit the <strong>${rrgEsc(d.product)}</strong> ${d.sheet ? '' : '<span class="store-demo-tag">Example data</span>'}</p>
