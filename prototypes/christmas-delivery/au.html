@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../_shared/favicon.ico">
+<title>Christmas Delivery Dates - Roof Racks Galore</title>
+<meta name="description" content="Last order dates for Christmas delivery in Australia from Roof Racks Galore. Dates coming soon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&family=Kalam:wght@700&family=Lato:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../_shared/shared.css">
+<link rel="stylesheet" href="../_shared/plp.css">
+<link rel="stylesheet" href="../_shared/mega-menu.css">
+<link rel="stylesheet" href="../_shared/admin-panel.css">
+<link rel="stylesheet" href="../_shared/footer.css">
+<link rel="stylesheet" href="../_shared/campaign.css">
+<!-- ===== Christmas delivery dates (2026-11-30, Jake VD) =====
+     Separate Magento CMS pages per store view: nz.html (NZ) and au.html (AU, dates pending). Everything inside
+     <main> is static HTML, no page script builds it. The same dates can be reused in a pop-up or
+     banner (Simo is designing the banner). The two cut-off dates are from NZ Post's advice:
+     rural postcodes + oversized = 8 Dec, everything else = 19 Dec. The <style> block below is the
+     only page CSS and goes into the theme with the page. -->
+<style>
+.xmas-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:28px 0;}
+.xmas-card{border:1px solid var(--rrg-line);border-radius:var(--radius);background:#fff;padding:24px 26px;}
+.xmas-card--early{border-top:4px solid var(--rrg-red);}
+.xmas-card--std{border-top:4px solid var(--rrg-text);}
+.xmas-card-label{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--rrg-grey-600);}
+.xmas-card-date{margin:0 0 4px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:44px;line-height:1.05;color:var(--rrg-text);}
+.xmas-card-sub{margin:0 0 14px;font-size:15px;color:var(--rrg-grey-700);}
+.xmas-card ul{margin:0;padding-left:18px;font-size:15px;line-height:1.6;color:var(--rrg-grey-700);}
+.xmas-note{max-width:760px;font-size:14px;color:var(--rrg-grey-600);}
+.xmas-au-pending{margin:28px 0;}
+@media (max-width:760px){.xmas-dates{grid-template-columns:1fr;}.xmas-card-date{font-size:38px;}}
+</style>
+</head>
+<body>
+
+<div data-widget="header"></div>
+<div data-widget="trust-bar" data-placement="top"></div>
+
+<div class="plp-crumbs-row wrap">
+  <div class="rrg-crumbs"><a href="../home/index.html">Home</a> &gt; <span>Christmas Delivery</span></div>
+</div>
+
+<!-- ===== CMS content: everything inside <main> is the page's CMS content. ===== -->
+<main class="wrap" id="xmas-delivery">
+  <section class="page-hero page-hero--text">
+    <div class="page-hero-intro">
+      <h1>Christmas Delivery Dates</h1>
+      <p>Order early to have your roof racks, bike racks and accessories delivered before Christmas.</p>
+    </div>
+  </section>
+
+  <!-- AU store view: dates not supplied yet (Jake, 2026-11-30). Placeholder only. -->
+  <div>
+    <div class="callout xmas-au-pending">
+      <strong>Australian Christmas delivery dates are coming soon.</strong> Check back here for the last day to order for delivery before Christmas.
+    </div>
+  </div>
+
+  <div class="page-hero-ctas" style="margin:8px 0 40px;">
+    <a href="../plp/index.html" class="btn btn-cta">Shop Roof Racks</a>
+    <a href="../store-finder/index.html" class="page-hero-textlink">Find a store</a>
+  </div>
+</main>
+
+<div data-widget="brands-strip"></div>
+<div data-widget="footer"></div>
+
+<script src="../_shared/component-mode.js"></script>
+<script src="../_shared/nav-data.js"></script>
+<script src="../_shared/session-state.js"></script>
+<script src="../_shared/campaign.js"></script>
+<script src="../_shared/widgets.js"></script>
+<script src="../_shared/mega-menu.js"></script>
+<script src="../_shared/admin-panel.js"></script>
+<script src="../_shared/shared.js"></script>
+<script src="../_shared/cart.js"></script>
+<script src="../_shared/plp.js"></script>
+</body>
+</html>

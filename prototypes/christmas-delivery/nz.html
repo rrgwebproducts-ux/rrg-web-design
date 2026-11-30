@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../_shared/favicon.ico">
+<title>Christmas Delivery Dates | Order by 19 December - Roof Racks Galore</title>
+<meta name="description" content="Order by 19 December for Christmas delivery in New Zealand. Rural postcodes and oversized items need to be ordered by 8 December.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&family=Kalam:wght@700&family=Lato:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../_shared/shared.css">
+<link rel="stylesheet" href="../_shared/plp.css">
+<link rel="stylesheet" href="../_shared/mega-menu.css">
+<link rel="stylesheet" href="../_shared/admin-panel.css">
+<link rel="stylesheet" href="../_shared/footer.css">
+<link rel="stylesheet" href="../_shared/campaign.css">
+<!-- ===== Christmas delivery dates (2026-11-30, Jake VD) =====
+     Separate Magento CMS pages per store view: nz.html (NZ) and au.html (AU, dates pending). Everything inside
+     <main> is static HTML, no page script builds it. The same dates can be reused in a pop-up or
+     banner (Simo is designing the banner). The two cut-off dates are from NZ Post's advice:
+     rural postcodes + oversized = 8 Dec, everything else = 19 Dec. The <style> block below is the
+     only page CSS and goes into the theme with the page. -->
+<style>
+.xmas-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:28px 0;}
+.xmas-card{border:1px solid var(--rrg-line);border-radius:var(--radius);background:#fff;padding:24px 26px;}
+.xmas-card--early{border-top:4px solid var(--rrg-red);}
+.xmas-card--std{border-top:4px solid var(--rrg-text);}
+.xmas-card-label{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--rrg-grey-600);}
+.xmas-card-date{margin:0 0 4px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:44px;line-height:1.05;color:var(--rrg-text);}
+.xmas-card-sub{margin:0 0 14px;font-size:15px;color:var(--rrg-grey-700);}
+.xmas-card ul{margin:0;padding-left:18px;font-size:15px;line-height:1.6;color:var(--rrg-grey-700);}
+.xmas-note{max-width:760px;font-size:14px;color:var(--rrg-grey-600);}
+.xmas-au-pending{margin:28px 0;}
+@media (max-width:760px){.xmas-dates{grid-template-columns:1fr;}.xmas-card-date{font-size:38px;}}
+</style>
+</head>
+<body>
+
+<div data-widget="header"></div>
+<div data-widget="trust-bar" data-placement="top"></div>
+
+<div class="plp-crumbs-row wrap">
+  <div class="rrg-crumbs"><a href="../home/index.html">Home</a> &gt; <span>Christmas Delivery</span></div>
+</div>
+
+<!-- ===== CMS content: everything inside <main> is the page's CMS content. ===== -->
+<main class="wrap" id="xmas-delivery">
+  <section class="page-hero page-hero--text">
+    <div class="page-hero-intro">
+      <h1>Order by 19 December for Christmas Delivery</h1>
+      <p>New Zealand Post has advised the dates below to have your order delivered before Christmas. Order after them and it may arrive after Christmas.</p>
+    </div>
+  </section>
+
+  <div>
+    <section class="xmas-dates" aria-label="Last order dates for Christmas delivery">
+      <div class="xmas-card xmas-card--early">
+        <p class="xmas-card-label">Rural postcodes &amp; oversized items</p>
+        <p class="xmas-card-date">Order by 8 December</p>
+        <p class="xmas-card-sub">Delivery before Christmas</p>
+        <ul>
+          <li>Rural delivery postcodes</li>
+          <li>Roof top tents and pods</li>
+          <li>Other oversized items</li>
+        </ul>
+      </div>
+      <div class="xmas-card xmas-card--std">
+        <p class="xmas-card-label">Everything else</p>
+        <p class="xmas-card-date">Order by 19 December</p>
+        <p class="xmas-card-sub">Delivery before Christmas</p>
+        <ul>
+          <li>Roof racks and platforms</li>
+          <li>Bike racks and roof boxes</li>
+          <li>Accessories and parts</li>
+        </ul>
+      </div>
+    </section>
+    <p class="xmas-note">These dates are NZ Post's advice for delivery before Christmas Day. They are a guide, not a guarantee, and delivery times can change with courier volumes over the holiday period.</p>
+  </div>
+
+  <div class="page-hero-ctas" style="margin:8px 0 40px;">
+    <a href="../plp/index.html" class="btn btn-cta">Shop Roof Racks</a>
+    <a href="../store-finder/index.html" class="page-hero-textlink">Find a store</a>
+  </div>
+</main>
+
+<div data-widget="brands-strip"></div>
+<div data-widget="footer"></div>
+
+<script src="../_shared/component-mode.js"></script>
+<script src="../_shared/nav-data.js"></script>
+<script src="../_shared/session-state.js"></script>
+<script src="../_shared/campaign.js"></script>
+<script src="../_shared/widgets.js"></script>
+<script src="../_shared/mega-menu.js"></script>
+<script src="../_shared/admin-panel.js"></script>
+<script src="../_shared/shared.js"></script>
+<script src="../_shared/cart.js"></script>
+<script src="../_shared/plp.js"></script>
+</body>
+</html>
