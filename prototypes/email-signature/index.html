@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Email Signature | Roof Racks Galore</title>
+<link rel="icon" href="../_shared/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#BB0220;--black:#000;--charcoal:#211E20;--text:#232323;--grey:#666;--line:#D8D8D8;--bg:#F5F5F5;--cta:#FFCA48;--cta-hover:#E6B53F;}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Lato',Arial,Helvetica,sans-serif;color:var(--text);background:var(--bg);font-size:15px;line-height:1.5}
+.top{background:var(--black);padding:14px 24px}
+.top img{height:29px;display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 24px 64px}
+h1,h2{font-family:'Barlow Condensed',Arial,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.01em;margin:0}
+h1{font-size:38px;line-height:1.05}
+h1 + p{margin:6px 0 28px;color:var(--grey)}
+h2{font-size:20px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
+.grid>*{min-width:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:6px;padding:22px}
+label,.label{display:block;font-weight:700;font-size:13px;margin:0 0 4px}
+.field{margin-bottom:14px}
+input,select{width:100%;font:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--text)}
+input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;border-color:var(--black)}
+.hint{font-size:12px;color:var(--grey);margin-top:3px}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{flex:1;font:inherit;font-weight:700;font-size:14px;padding:8px 12px;background:#fff;border:0;cursor:pointer;color:var(--text);white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--black);color:#fff}
+.preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.preview-head h2{margin:0}
+.toggles{display:flex;gap:10px;flex-wrap:wrap}
+.email{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.email-bar{background:#fafafa;border-bottom:1px solid var(--line);padding:10px 16px;font-size:13px;color:var(--grey)}
+.email-bar b{color:var(--text)}
+.email-body{padding:22px 22px 28px;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#232323;overflow-x:auto}
+.email-body .msg{margin:0 0 18px}
+/* Dark preview mimics Outlook/Gmail dark mode: text + backgrounds invert, images don't */
+.dark .email-body{background:#fff;filter:invert(1) hue-rotate(180deg)}
+.dark .email-body img{filter:invert(1) hue-rotate(180deg)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{font:inherit;font-weight:700;font-size:15px;padding:11px 18px;border-radius:6px;cursor:pointer;border:1px solid var(--black);background:#fff;color:var(--black)}
+.btn:hover{background:var(--bg)}
+.btn-primary{background:var(--cta);border-color:var(--cta)}
+.btn-primary:hover{background:var(--cta-hover);border-color:var(--cta-hover)}
+.toast{font-size:14px;font-weight:700;color:#1E7A34;align-self:center}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.steps h2{font-size:17px;margin-bottom:8px}
+.steps ol{margin:0;padding-left:18px;font-size:14px}
+.steps li+li{margin-top:4px}
+.note{font-size:13px;color:var(--grey);margin-top:20px}
+@media (max-width:900px){.grid,.steps{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><a href="../home/index.html"><img src="../_shared/headerlogo-white.png" alt="Roof Racks Galore"></a></header>
+<main class="wrap">
+  <h1>Email signature</h1>
+  <p>One signature for every staff member, in Australia and New Zealand.</p>
+
+  <div class="grid">
+    <form class="panel" id="f" autocomplete="off" onsubmit="return false">
+      <h2>Your details</h2>
+      <div class="field"><label for="name">Full name</label><input id="name" value="Jordan Smith"></div>
+      <div class="field"><label for="title">Job title</label><input id="title" value="Store Manager"></div>
+      <div class="field"><span class="label">Country</span>
+        <div class="seg" id="region"><button type="button" data-v="AU" aria-pressed="true">Australia</button><button type="button" data-v="NZ" aria-pressed="false">New Zealand</button></div></div>
+      <div class="field"><label for="store">Location</label><select id="store"></select></div>
+      <div class="field"><label for="mobile">Mobile or direct line</label><input id="mobile" placeholder="0400 000 000"><div class="hint">Optional</div></div>
+      <div class="field"><label for="email">Email</label><input id="email" type="email" value="jordan.smith@roofracksgalore.com.au"></div>
+      <div class="field"><label for="banner">Campaign banner image URL</label><input id="banner" placeholder="https://… (1040 × 200 PNG)"><div class="hint">Optional. New emails only, e.g. Rack Friday or Christmas.</div></div>
+      <div class="field"><label for="bannerLink">Banner link</label><input id="bannerLink" placeholder="https://www.roofracksgalore.com.au/…"></div>
+    </form>
+
+    <section>
+      <div class="panel">
+        <div class="preview-head">
+          <h2>Preview</h2>
+          <div class="toggles">
+            <div class="seg" id="variant"><button type="button" data-v="full" aria-pressed="true">New email</button><button type="button" data-v="reply" aria-pressed="false">Reply</button></div>
+            <div class="seg" id="mode"><button type="button" data-v="light" aria-pressed="true">Light</button><button type="button" data-v="dark" aria-pressed="false">Dark</button></div>
+          </div>
+        </div>
+        <div class="email" id="email-frame">
+          <div class="email-bar"><b>To:</b> sam@example.com &nbsp;·&nbsp; <b>Subject:</b> Your roof rack is ready for pick-up</div>
+          <div class="email-body"><p class="msg">Hi Sam,<br><br>Good news, your rack is in store and ready to go. We're open until 5pm today.<br><br>Cheers,</p><div id="sig"></div></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="copySig">Copy signature</button>
+          <button type="button" class="btn" id="copyHtml">Copy HTML</button>
+          <span class="toast" id="toast" role="status"></span>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="panel"><h2>Outlook (desktop)</h2><ol><li>File › Options › Mail › Signatures</li><li>New, name it "RRG"</li><li>Paste, Save</li><li>Set it for New messages; add the Reply version for Replies/forwards</li></ol></div>
+        <div class="panel"><h2>Outlook (web / new)</h2><ol><li>Settings › Account › Signatures</li><li>New signature, paste, Save</li><li>Choose it under default signatures</li></ol></div>
+        <div class="panel"><h2>Gmail</h2><ol><li>Settings › See all settings › General</li><li>Signature › Create new, paste</li><li>Pick it for new emails and replies</li><li>Save Changes at the bottom</li></ol></div>
+      </div>
+      <p class="note">Tables, inline styles and Arial only, so it holds together in Outlook, Gmail, Apple Mail and on phones. Copy HTML gives IT the raw code for a central rollout through Microsoft 365 or Google Workspace.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+// Staff email signature (2026-12-01). Email-safe: tables + inline styles only, Arial, hosted PNG
+// logo at 2x. Store list copied from RRG_STORE_NETWORK (shared.js) so this page stands alone.
+const STORES = [{"s":"New South Wales","n":"Moorebank","a":"12 Centenary Ave, Moorebank 2170","p":"(02) 9053 8621"},{"s":"New South Wales","n":"Smeaton Grange","a":"3/18 Exchange Parade, Smeaton Grange 2567","p":"(02) 8215 7092"},{"s":"New South Wales","n":"Matraville","a":"35 Raymond Avenue, Matraville 2036","p":"(02) 9159 6777"},{"s":"New South Wales","n":"Warriewood","a":"3 Vuko Place, Warriewood 2102","p":"(02) 8007 6177"},{"s":"New South Wales","n":"Silverwater","a":"1/104 Wetherill St N, Silverwater 2128","p":"(02) 8007 6155"},{"s":"New South Wales","n":"Miranda","a":"132 Wyralla Rd, Miranda 2228","p":"(02) 9526 2777"},{"s":"New South Wales","n":"Castle Hill","a":"3/8 Anella Avenue, Castle Hill 2154","p":"(02) 9899 3256"},{"s":"Victoria","n":"Hoppers Crossing","a":"352 Old Geelong Road, Hoppers Crossing 3029","p":"(03) 9015 8615"},{"s":"Victoria","n":"Frankston","a":"43 New Street, Frankston 3199","p":"(03) 9015 8656"},{"s":"Victoria","n":"Preston","a":"3/1 Bell St, Preston 3072","p":"(03) 9484 3447"},{"s":"Victoria","n":"Geelong","a":"34/8 Lewalan St, Grovedale 3216","p":"(03) 5221 3433"},{"s":"Victoria","n":"Moorabbin","a":"6/265 - 269 Wickham Rd, Moorabbin 3189","p":"(03) 9553 2799"},{"s":"Victoria","n":"Hallam","a":"1/237 Princes Hwy, Hallam 3803","p":"(03) 9703 1295"},{"s":"Victoria","n":"Mitcham","a":"3/660 Whitehorse Rd, Mitcham 3132","p":"(03) 9874 6261"},{"s":"Victoria","n":"Maidstone","a":"3/72 - 80 Hampstead Rd, Maidstone 3012","p":"(03) 9318 5846"},{"s":"Victoria","n":"Epping","a":"8/168 Jersey Dr, Epping 3076","p":"(03) 7006 5180"},{"s":"South Australia","n":"Pooraka","a":"222 Bridge Road, Pooraka 5095","p":"(08) 7078 4574"},{"s":"South Australia","n":"Adelaide City","a":"37 Gilbert St, Adelaide 5000","p":"(08) 8211 7600"},{"s":"South Australia","n":"Lonsdale","a":"8/4 Aldenhoven Rd, Lonsdale 5160","p":"(08) 7081 5535"},{"s":"South Australia","n":"Edinburgh","a":"1/5b Peachey Rd, Edinburgh North 5113","p":"(08) 7081 5550"},{"s":"Tasmania","n":"Hobart","a":"134-136 Main Rd, Moonah 7009","p":"(03) 6273 7555"},{"s":"Queensland","n":"Kedron","a":"Unit 1/14 Boothby Street, Kedron 4031","p":"(07) 3350 3711"},{"s":"Queensland","n":"East Brisbane","a":"46 Caswell St, East Brisbane 4169","p":"(07) 3256 3630"},{"s":"Queensland","n":"Sunshine Coast","a":"1/224 Nicklin Way, Warana 4575","p":"(07) 5408 5040"},{"s":"Queensland","n":"Gold Coast","a":"3/10 Kamholtz Court, Molendinar 4214","p":"(07) 5619 5800"},{"s":"Queensland","n":"Springwood","a":"3/11 Judds Court, Slacks Creek 4127","p":"(07) 3103 8422"},{"s":"Queensland","n":"North Lakes","a":"1/74 Flinders Parade, North Lakes 4509","p":"(07) 3103 8414"},{"s":"Queensland","n":"Burleigh Heads","a":"1/11 Hutchinson Street, Burleigh Heads 4220","p":"(07) 5619 5822"},{"s":"Queensland","n":"Rocklea","a":"Unit 2/1620 Ipswich Road, Rocklea 4106","p":"(07) 3277 5722"},{"s":"Australian Capital Territory","n":"Canberra","a":"107 Wollongong Street, Fyshwick 2609","p":"(02) 6176 1909"},{"s":"Western Australia","n":"Joondalup","a":"Tenancy 4, 27-29 Sundew Rise, Joondalup 6027","p":"(08) 9513 7225"},{"s":"Western Australia","n":"Osborne Park","a":"51 Frobisher Street, Osborne Park 6017","p":"(08) 9444 5061"},{"s":"Western Australia","n":"Welshpool","a":"74 Dowd St, Welshpool 6106","p":"(08) 9258 7663"},{"s":"Western Australia","n":"Malaga","a":"9 Rowe St, Malaga 6090","p":"(08) 6102 6767"},{"s":"Western Australia","n":"Rockingham","a":"6B Leach Crescent, Rockingham 6168","p":"(08) 6102 6722"},{"s":"Western Australia","n":"Cockburn","a":"10/49 Simper Drive, Yangebup 6164","p":"(08) 9566 1922"}];
+const REGIONS = {
+  AU: { phone: '1300 071 264', web: 'roofracksgalore.com.au', url: 'https://www.roofracksgalore.com.au',
+        proof: ['200,000+ racks fitted', '35+ stores nationwide', 'Expert installation'],
+        social: [['Facebook', 'https://www.facebook.com/roofracksgalore'], ['Instagram', 'https://www.instagram.com/roofracksgalore']] },
+  NZ: { phone: '09 481 1919', web: 'roofracksgalore.co.nz', url: 'https://www.roofracksgalore.co.nz',
+        proof: ['200,000+ racks fitted', 'Auckland showroom', 'Expert installation'],
+        social: [['Facebook', 'https://www.facebook.com/roofracksgalore'], ['Instagram', 'https://www.instagram.com/roofracksgalore']] }
+};
+const NZ_STORE = { n: 'Auckland', a: '195A Wairau Road, Wairau Valley, Auckland 0627', p: '09 481 1919' };
+// Hosted logo: 400 × 88 PNG on a solid white tile (shown at 200 × 44, 2x for retina). The white is
+// baked in so the logo survives dark mode, which never inverts images. Move to a company-domain
+// copy before rollout.
+const LOGO = location.protocol === 'file:' ? 'logo-email.png' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/logo-email.png';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const tel = s => 'tel:' + s.replace(/[^0-9+]/g, '');
+const state = { region: 'AU', variant: 'full', mode: 'light' };
+
+function fillStores() {
+  const sel = $('store'); sel.innerHTML = '';
+  const add = (parent, v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; parent.appendChild(o); };
+  if (state.region === 'NZ') { add(sel, 'nz', 'Auckland showroom'); add(sel, '', 'Office / online (no address)'); return; }
+  add(sel, '', 'Head office / online (no address)');
+  const byState = {};
+  STORES.forEach((s, i) => (byState[s.s] = byState[s.s] || []).push([i, s.n]));
+  Object.keys(byState).forEach(st => {
+    const g = document.createElement('optgroup'); g.label = st;
+    byState[st].sort((a, b) => a[1].localeCompare(b[1])).forEach(([i, n]) => add(g, i, n));
+    sel.appendChild(g);
+  });
+  const nl = STORES.findIndex(s => s.n === 'North Lakes');
+  if (nl > -1) sel.value = String(nl);
+}
+
+function data() {
+  const v = $('store').value;
+  return {
+    name: $('name').value.trim(), title: $('title').value.trim(), mobile: $('mobile').value.trim(),
+    email: $('email').value.trim(), banner: $('banner').value.trim(), bannerLink: $('bannerLink').value.trim(),
+    store: v === '' ? null : v === 'nz' ? NZ_STORE : STORES[+v], r: REGIONS[state.region]
+  };
+}
+
+const F = 'font-family:Arial,Helvetica,sans-serif;';
+const TABLE = '<table role="presentation" cellpadding="0" cellspacing="0" border="0"';
+
+function line(label, text, href) {
+  return '<tr><td style="' + F + 'font-size:12px;line-height:19px;padding:0;color:#232323;">'
+    + '<span style="font-weight:bold;color:#BB0220;">' + label + '</span>&nbsp;&nbsp;'
+    + (href ? '<a href="' + esc(href) + '" style="color:#232323;text-decoration:none;">' + esc(text) + '</a>' : esc(text))
+    + '</td></tr>';
+}
+
+function signature(d, variant) {
+  const r = d.r;
+  const storeName = d.store ? 'Roof Racks Galore ' + d.store.n : 'Roof Racks Galore';
+  const mainPhone = d.store && d.store.p ? d.store.p : r.phone;
+  let rows = '';
+  if (d.mobile) rows += line('M', d.mobile, tel(d.mobile));
+  rows += line('P', mainPhone, tel(mainPhone));
+  if (d.email) rows += line('E', d.email, 'mailto:' + d.email);
+  rows += line('W', r.web, r.url);
+  if (d.store && variant === 'full') rows += line('A', d.store.a, null);
+
+  const gap = variant === 'reply' ? 8 : 10;
+  const id = '<tr><td style="' + F + 'font-size:17px;line-height:21px;font-weight:bold;color:#000000;text-transform:uppercase;letter-spacing:0.5px;padding:0;">' + esc(d.name || 'Your Name') + '</td></tr>'
+    + '<tr><td style="' + F + 'font-size:13px;line-height:18px;color:#666666;padding:2px 0 0;">' + (d.title ? esc(d.title) + ' &nbsp;|&nbsp; ' : '') + esc(storeName) + '</td></tr>'
+    + '<tr><td style="padding:' + gap + 'px 0;">' + TABLE + '><tr><td width="36" height="3" style="width:36px;height:3px;background:#BB0220;font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>';
+  const contacts = '<tr><td style="padding:0;">' + TABLE + '>' + rows + '</table></td></tr>';
+
+  if (variant === 'reply') {
+    return TABLE + ' style="border-collapse:collapse;">' + id + contacts
+      + '<tr><td style="padding:12px 0 0;"><a href="' + r.url + '" style="text-decoration:none;"><img src="' + LOGO + '" width="150" height="33" alt="Roof Racks Galore" style="display:block;border:0;width:150px;height:33px;margin-left:-8px;"></a></td></tr>'
+      + '</table>';
+  }
+
+  const dot = '&nbsp;&nbsp;<span style="color:#BEA98A;">&#9679;</span>&nbsp;&nbsp;';
+  const proof = r.proof.map(esc).join(dot);
+  const social = r.social.map(([t, u]) => '<a href="' + u + '" style="color:#ffffff;text-decoration:none;font-weight:bold;">' + t + '</a>').join('&nbsp;&nbsp;<span style="color:#777777;">|</span>&nbsp;&nbsp;');
+  const small = F + 'font-size:11px;line-height:16px;color:#ffffff;';
+  let html = TABLE + ' width="520" style="border-collapse:collapse;width:520px;">'
+    + '<tr>'
+    + '<td valign="top" style="padding:0 18px 16px 0;width:301px;">' + TABLE + '>' + id + contacts + '</table></td>'
+    + '<td width="1" style="width:1px;background:#D8D8D8;font-size:0;line-height:0;padding:0;">&nbsp;</td>'
+    + '<td valign="middle" align="center" style="padding:0 0 16px 8px;width:210px;">'
+    + '<a href="' + r.url + '" style="text-decoration:none;"><img src="' + LOGO + '" width="200" height="44" alt="Roof Racks Galore" style="display:block;border:0;width:200px;height:44px;margin:0 auto;"></a>'
+    + '</td></tr>'
+    + '<tr><td colspan="3" style="background:#211E20;padding:9px 14px;">' + TABLE + ' width="100%"><tr>'
+    + '<td style="' + small + '">' + proof + '</td>'
+    + '<td align="right" style="' + small + 'white-space:nowrap;padding-left:12px;">' + social + '</td>'
+    + '</tr></table></td></tr>';
+  if (d.banner) {
+    const img = '<img src="' + esc(d.banner) + '" width="520" alt="Roof Racks Galore offer" style="display:block;border:0;width:520px;max-width:100%;height:auto;">';
+    html += '<tr><td colspan="3" style="padding:12px 0 0;">' + (d.bannerLink ? '<a href="' + esc(d.bannerLink) + '">' + img + '</a>' : img) + '</td></tr>';
+  }
+  html += '<tr><td colspan="3" style="' + F + 'font-size:10px;line-height:14px;color:#999999;padding:10px 0 0;">This email and any attachments are confidential and intended only for the named recipient. If you received it in error, please tell the sender and delete it.</td></tr>'
+    + '</table>';
+  return html;
+}
+
+function render() { $('sig').innerHTML = signature(data(), state.variant); }
+
+function seg(id, key, after) {
+  $(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state[key] = b.dataset.v;
+    $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    if (after) after();
+    render();
+  });
+}
+seg('region', 'region', () => {
+  fillStores();
+  const e = $('email');
+  e.value = e.value.replace(/@roofracksgalore\.(com\.au|co\.nz)$/, state.region === 'NZ' ? '@roofracksgalore.co.nz' : '@roofracksgalore.com.au');
+});
+seg('variant', 'variant');
+seg('mode', 'mode', () => $('email-frame').classList.toggle('dark', state.mode === 'dark'));
+$('f').addEventListener('input', render);
+
+function toast(t) { $('toast').textContent = t; clearTimeout(toast.t); toast.t = setTimeout(() => { $('toast').textContent = ''; }, 2500); }
+$('copySig').addEventListener('click', async () => {
+  const html = signature(data(), state.variant);
+  try {
+    await navigator.clipboard.write([new ClipboardItem({
+      'text/html': new Blob([html], { type: 'text/html' }),
+      'text/plain': new Blob([$('sig').innerText], { type: 'text/plain' })
+    })]);
+  } catch (err) {
+    const range = document.createRange(); range.selectNode($('sig'));
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    document.execCommand('copy'); sel.removeAllRanges();
+  }
+  toast((state.variant === 'reply' ? 'Reply' : 'New email') + ' signature copied');
+});
+$('copyHtml').addEventListener('click', async () => {
+  await navigator.clipboard.writeText(signature(data(), state.variant));
+  toast('HTML copied');
+});
+
+fillStores();
+render();
+</script>
+</body>
+</html>
