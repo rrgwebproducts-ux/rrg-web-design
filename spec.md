@@ -2077,3 +2077,29 @@ Marc (Slack): the city pages read as a copy of the Store Finder, and a visitor f
 2. ✅ **Example built 2026-11-24:** Perth, at `prototypes/store-city-v2/?city=perth`, a separate page beside the current one so Marc and Graham can compare them. The Fitment Gallery per-photo change from item 1 is done too. The Nationwide bar is page-scoped until it's approved.
    - **Marc approved the direction (2026-11-24)** and asked for the stores higher up and a store photo on each card. Both are done: the stores now sit under the services row, and the shared store card takes an optional `photo` (the Store Finder's cards are unchanged).
 3. ⬜ Brisbane, Sydney, Melbourne and Adelaide once Perth is approved and their question lists are signed off.
+
+## 34. Rack ↔ accessory compatibility: Tim walkthrough (Brenton, Graham, Tim & Scott, 2026-12-01)
+
+Built over 2026-11-24 → 2026-11-30 (commits c3282f0..cfff45f); this section is the first proper write-up. Covers rack ↔ roof box / roof bike rack only. Notes + transcript: Granola "Compatibility (Accessory & Racks)", https://notes.granola.ai/d/f5525b6e-18bc-42cf-837a-74b008b0f7c6.
+
+**What Tim saw (all approved, "looks amazing"):**
+- **Rack range attribute:** every accessory is marked Yes / Yes with an adapter / No per rack range (bars across all brands, from Scott's sheet). A whole range can be assigned, with exclusions for individual bars inside it.
+- **Compatibility tab** on the accessory PDP (ProRide 598): the accessory's own brand first and open, other brands A–Z collapsed. Each range expands to a photo, a description, View, and Shop racks (the Roof Racks PLP narrowed by the hidden `rack_range`, see the 2026-11-30 build).
+- **Compatibility card above Add to Cart:** reads the racks / accessories in the cart, both directions (accessory-first or rack-first), several items at once. Green = compatible, orange = mixed or adapter needed, red = not compatible. Not compatible hides the Package Deal widget.
+- **Adapter pop-up after Add to Cart:** asks which rack the accessory goes on (one page per rack when there are several), adds the adapter at the right quantity, or "None of these". The cart repeats the adapter prompt.
+- **Not compatible pop-up:** a warning only; the order is never blocked.
+
+**Decisions / feedback:**
+1. ⬜ **Rename the tab "Roof Rack Compatibility"** (Tim/Graham). Customers don't know what "ranges" are, and "rack" rather than "bar" because platforms come later.
+2. ⬜ **Not compatible pop-up gets two ways forward** (Tim). Today it has one Continue button. Add an acknowledgement path, e.g. "I understand, I'm not putting it on these racks", alongside a way to find a compatible one. Customers may be buying for a different car or rack. Copy should read as a note or suggestion, not a warning, so it doesn't kill the sale.
+3. ✅ **Brand-first ordering in the tab** confirmed (already built 2026-11-27).
+4. **Demo data:** Tim found the mismatched demo parts confusing; he wants to see it with real data before judging edge cases. No prototype change; the real test is Scott's data in Racket.
+5. **Rollout = one whole category at a time** (Tim). Partial data is worse than none, because customers trust a silent "nothing flagged". Suggested order: rooftop bike carriers and roof boxes (pods) first, then cargo carriers, platforms (Pioneer first, mostly Pioneer-on-Pioneer), awnings. Aim: set yearly targets and chip away, most popular / most problem-causing first.
+6. **Ingestion rule (Scott, ongoing):** a new rack range or a new accessory in a compatibility category gets its compatibility mapped when it's loaded; Racket should flag it.
+
+**Later: quantity / combination suggestions (not now, Graham: "we'll do this bit first"):**
+- Rooftop bike carriers: up to 3 fit pretty much any thru-bar; a 4th in the cart → "check with your local store". On flush bars 2 fit any, a 3rd → the same suggestion. Bar width can't be worked out because it depends on the bike.
+- Roof box + bike carrier: clamp-vs-leg clearance and bar overhang make it complex. Suggest a box with T-track / T-bolt mounting when both are in the cart. A flush bar + box + bike carrier → suggest thru-bars.
+- Always "please note" suggestions, never warnings or gates, and only for common cases; over-warning rare cases suppresses sales.
+
+**Still open from earlier meetings:** disclaimer copy; multi-adapter example; platforms after launch; Marc check on group-cart feasibility; dev-brief write-up (PDP brief + PLP brief for `rack_range`).
