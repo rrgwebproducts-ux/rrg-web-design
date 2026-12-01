@@ -334,6 +334,7 @@
       <div class="plp-merch-sidebar" id="plpMerchSidebar"></div>
     </aside>
     <div class="plp-main">
+      <div class="plp-range-context" id="plpRangeContext" hidden></div>
       <div class="plp-filter-chips" id="plpPriorityChips"></div>
       <div id="plpResults" class="plp-results"></div>
       <div class="plp-pagination" id="plpPaginationDesktop"></div>
@@ -941,6 +942,10 @@ window.PLP_CONFIG = {
   heroFromContent: true,
   // Tab title follows the region: 'Roof Boxes | Roof Racks Galore' / 'Roof Boxes | The Roof Box Company' (QA item 7).
   documentTitle: 'Roof Boxes',
+  // Compatible with a rack (spec.md §34, 2026-12-01): a rack page's "Show compatible …" link opens this PLP with a
+  // hidden ?rack_range=<slug>: only the products known to fit that bar range (plp.js plpCompatOf), a context line + Clear.
+  compatAccessories: true,
+  compatNoun: 'Roof boxes',
   categoryRoot: {
     packageBanner: 'roof-box', // Package Deal banner (plp.js plpRenderPackageBanner, 2026-10-29)
     breadcrumbLabel: 'Roof Boxes',

@@ -331,6 +331,7 @@
       <div class="plp-merch-sidebar" id="plpMerchSidebar"></div>
     </aside>
     <div class="plp-main">
+      <div class="plp-range-context" id="plpRangeContext" hidden></div>
       <div class="plp-filter-chips" id="plpPriorityChips"></div>
       <div id="plpResults" class="plp-results"></div>
       <div class="plp-pagination" id="plpPaginationDesktop"></div>
@@ -762,7 +763,7 @@ const BIKE_RACK_PRODUCTS = [
     relevanceRank: 76, newnessRank: 42, salesRank: 72
   },
   {
-    id: 'p22', sku: '598002', brand: 'Thule', brandLogo: '../_shared/brand-thule.webp', name: 'Thule ProRide 598 Black Roof Mounted Bike Carrier',
+    id: 'p22', sku: '598002', url: '../proride/index.html', brand: 'Thule', brandLogo: '../_shared/brand-thule.webp', name: 'Thule ProRide 598 Black Roof Mounted Bike Carrier',
     image: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/cache/7523b1877f1a63c7cb82ba8541af57bb/t/h/thule-598002-bike-rack-roof-mount_3.jpg', price: 359.96, wasPrice: null, rating: 4.7, reviews: 31, ribbon: null,
     subcategories: ['roof-mounting', 'frame-hold'], stock: 'in_stock',
     facets: { bikeCount: 1, carrierType: 'hang-on', vehicleFitType: 'clamp', barProfile: 'aero', loadRating: 75, colour: 'black', brand: 'Thule' },
@@ -780,7 +781,7 @@ const BIKE_RACK_PRODUCTS = [
     relevanceRank: 44, newnessRank: 52, salesRank: 30
   },
   {
-    id: 'p24', sku: '8002139', brand: 'Yakima', brandLogo: '../_shared/brand-yakima.webp', name: 'Yakima HighRoad Roof Mounted Bike Carrier',
+    id: 'p24', sku: '8002139', url: '../highroad/index.html', brand: 'Yakima', brandLogo: '../_shared/brand-yakima.webp', name: 'Yakima HighRoad Roof Mounted Bike Carrier',
     image: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/cache/7523b1877f1a63c7cb82ba8541af57bb/H/i/Highroad_G8R1IP_1.jpg', price: 364.65, wasPrice: 429.00, rating: 4.6, reviews: 24, ribbon: null,
     subcategories: ['roof-mounting', 'wheel-hold'], stock: 'in_stock',
     facets: { bikeCount: 1, carrierType: 'wheel-support', vehicleFitType: 'clamp', barProfile: 'aero', loadRating: 75, colour: 'black', brand: 'Yakima' },
@@ -826,6 +827,16 @@ const BIKE_RACK_PRODUCTS = [
     specs: [ { icon:'⚖️', label:'Product Weight', value:'3.4kg' } ],
     usps: ['Ute tub mounted wheel-support carrier accessory', 'Mounts into ute tub tie-down points or tracks', 'Low profile design keeps the tub usable for other cargo'],
     relevanceRank: 22, newnessRank: 56, salesRank: 12
+  },
+  {
+    // 2026-12-01: the third roof bike rack in Scott's compatibility sheet ("Race Dark"), real live listing C940-015.
+    id: 'p29', sku: 'C940-015', url: '../cruz-race/index.html', brand: 'CRUZ', brandLogo: '../_shared/brand-cruz.webp', name: 'Cruz Race Black Roof Mounted Bike Carrier',
+    image: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/C/R/CRUZ-940-015-Bike-Rack---Roof-Mount._1_4.jpg', price: 99.00, wasPrice: 189.00, rating: 4.4, reviews: 9, ribbon: null,
+    subcategories: ['roof-mounting', 'frame-hold'], stock: 'in_stock',
+    facets: { bikeCount: 1, carrierType: 'hang-on', vehicleFitType: 'clamp', barProfile: 'aero', loadRating: 75, colour: 'black', brand: 'CRUZ' },
+    specs: [ { icon:'⚖️', label:'Product Weight', value:'3.9kg' } ],
+    usps: ['Holds the bike by the down tube', 'Fits most aero, square and thru-bars', 'Lockable frame clamp'],
+    relevanceRank: 40, newnessRank: 40, salesRank: 30
   }
 ];
 
@@ -897,6 +908,10 @@ window.PLP_CONFIG = {
   heroFromContent: true,
   // Tab title follows the region: 'Bike Racks | Roof Racks Galore' / 'Bike Racks | The Roof Box Company' (QA item 7).
   documentTitle: 'Bike Racks',
+  // Compatible with a rack (spec.md §34, 2026-12-01): a rack page's "Show compatible …" link opens this PLP with a
+  // hidden ?rack_range=<slug>: only the products known to fit that bar range (plp.js plpCompatOf), a context line + Clear.
+  compatAccessories: true,
+  compatNoun: 'Bike racks',
   categoryRoot: {
     breadcrumbLabel: 'Bike Racks',
     heading: 'Bike Racks',

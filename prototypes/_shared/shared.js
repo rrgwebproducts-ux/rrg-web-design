@@ -4397,7 +4397,7 @@ function rrgCompatScenarioChoice(choice) {
   return choice('compatCart', 'Cart contents', opts, cur).replace(/<select /, '<select data-admin-nosave ');
 }
 
-// ==== Compatibility tab (Graham/Scott meeting 2026-11-24, spec.md §34) ============================
+// ==== Roof Rack Compatibility tab (Graham/Scott meeting 2026-11-24, spec.md §34; renamed by Tim 2026-12-01) ====
 // Which roof bars this roof box / bike rack suits, whether or not a rack is in the cart: one row per
 // bar GROUP with Yes / No / Yes with an adapter (the adapter links to its product). Known-only: a
 // product with no compatibility data gets no tab at all. Sits straight after Details (Description),
@@ -4494,9 +4494,9 @@ function rrgCompatTabHTML(d, checked) {
           <div class="cr-body"><div class="cr-img">${i.img ? `<img src="${i.img}" alt="${rrgEsc(r.label || r.group)}" loading="lazy">` : i.svg}</div><div class="cr-text"><p>${rrgEsc(i.text)}</p><div class="cr-ctas">${shopHTML(r)}${i.url ? `<a class="btn btn-outline btn-sm cr-cta" href="${i.url}" target="_blank" rel="noopener">View ${rrgEsc(r.label || r.group)}</a>` : ''}</div></div></div></details>`; };
   const brandHTML = g => `<details class="compat-acc"${g.open ? ' open' : ''}><summary><span>${rrgEsc(g.brand)}</span><em>${g.rows.length} bar range${g.rows.length > 1 ? 's' : ''}</em></summary>
         <div class="compat-ranges">${g.rows.map(rangeHTML).join('')}</div></details>`;
-  return `<input type="radio" name="tabs" id="tCompat"${checked ? ' checked' : ''}><label for="tCompat">Compatibility</label>
+  return `<input type="radio" name="tabs" id="tCompat"${checked ? ' checked' : ''}><label for="tCompat">Roof Rack Compatibility</label>
     <div class="content compat-tab">
-      <p class="compat-intro">Roof bars that suit the <strong>${rrgEsc(d.product)}</strong> ${d.sheet ? '' : '<span class="store-demo-tag">Example data</span>'}</p>
+      <div class="compat-intro"><p>Roof bars that suit the <strong>${rrgEsc(d.product)}</strong> ${d.sheet ? '' : '<span class="store-demo-tag">Example data</span>'}</p>${typeof rrgCompatRacksHref === 'function' ? `<a class="btn btn-outline btn-sm" href="${rrgCompatRacksHref(rrgPdpCartItem().sku)}">Shop all compatible racks</a>` : ''}</div>
       <div class="compat-head"><span>Roof bars</span><span>Fits</span><button type="button" class="compat-expand" data-compat-expand>Expand all</button></div>
       ${brandGroups.map(brandHTML).join('')}
       <p class="compat-foot">Platforms aren't listed yet. If you're not sure about your setup, contact us and we'll check it for you.</p>

@@ -1441,7 +1441,8 @@ body.region-uk .rrg-sticky-header .rrg-logo img{position:absolute;top:-20px;left
 .chip-adapter.is-amber{background:var(--rrg-unknown-bg);}
 .chip-cart{background:var(--rrg-line-soft);margin-left:6px;}
 /* Compatibility tab (spec.md §34): one row per bar group, Yes / No / Yes with an adapter. */
-.compat-intro{margin:0 0 12px;}
+.compat-intro{margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;}
+.compat-intro p{margin:0;}
 .compat-table{width:100%;border-collapse:collapse;font-size:14px;}
 .compat-table th,.compat-table td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--rrg-line);vertical-align:top;}
 .compat-table thead th{font-family:'Barlow Condensed',sans-serif;font-size:14px;text-transform:uppercase;letter-spacing:.03em;color:var(--rrg-grey-600);}

@@ -301,18 +301,79 @@ function rrgRackRangeHref(group, accessory) {
   if (v && v !== 'none') q.set('vehicle', v);
   return `${typeof RRG_PROTO === 'string' ? RRG_PROTO : '../'}plp-roof-racks/index.html?${q}`;
 }
+// ---- Compatible-products listings, both ways (Tim walkthrough 2026-12-01, spec.md §34) ----
+// Accessory -> racks: the Roof Racks PLP with ?compatible_with=<accessory sku>: every rack whose rack_range the
+// accessory fits (yes, or yes with an adapter). Rack -> accessories: the accessory's category PLP with
+// ?rack_range=<slug>&rack=<name>: every accessory known to fit that range. Both hidden, like rack_range on the
+// Roof Racks PLP: a context line + Clear, never a sidebar filter. Known-only: accessories with no data are left out.
+// Bar ranges only; platforms aren't compared yet.
+// { status: 'yes' | 'adapter' | 'no', adapter } for an accessory (by SKU) on a rack range, or null (not known).
+// demo: follow Demo State → Compatibility data (the product being demoed); otherwise Scott's sheet as it stands,
+// so a "not compatible" demo on the ProRide doesn't empty the list of other bike racks.
+function rrgCompatForRange(sku, slug, demo = true) {
+  const range = RRG_RACK_RANGES[slug];
+  if (!range || range.kind !== 'bars') return null;
+  const d = RRG_COMPAT_DATA[sku];
+  const rows = demo ? rrgCompatRows({ sku }) || [] : d ? d.rows.map(r => r.status ? r : { ...r, status: 'yes' }) : [];
+  const row = rows.find(r => rrgRackRangeSlug(r.group) === slug) || rows.find(r => r.match && r.match.test(range.name));
+  return row ? { status: row.status, adapter: row.adapter ? RRG_COMPAT_ADAPTERS[row.adapter] : null } : null;
+}
+const rrgCompatHasData = sku => !!RRG_COMPAT_DATA[sku];
+// Is this accessory (or another listing of the same product) in the cart? Then it's the one the demo is about.
+const rrgCompatInCart = sku => !!RRG_COMPAT_DATA[sku] && rrgCartGet().lines.some(l => RRG_COMPAT_DATA[l.sku] === RRG_COMPAT_DATA[sku]);
+const rrgPlpRegionParam = () => (typeof currentRegion !== 'undefined' && currentRegion ? currentRegion : 'AU').toLowerCase();
+function rrgCompatRacksHref(sku) {
+  const d = RRG_COMPAT_DATA[sku];
+  const q = new URLSearchParams({ compatible_with: sku });
+  if (d) q.set('accessory', d.product);
+  q.set('region', rrgPlpRegionParam());
+  const v = typeof rrgVehicleGet === 'function' ? rrgVehicleGet() : 'none';
+  if (v && v !== 'none') q.set('vehicle', v);
+  return `${typeof RRG_PROTO === 'string' ? RRG_PROTO : '../'}plp-roof-racks/index.html?${q}`;
+}
+const RRG_COMPAT_ACCESSORY_PLP = { 'roof-bike': 'plp/index.html', 'roof-box': 'plp-roof-boxes/index.html' };
+function rrgCompatAccessoriesHref(cat, rack) {
+  const page = RRG_COMPAT_ACCESSORY_PLP[cat];
+  if (!page) return '';
+  const slug = rrgRackRangeOf(rack);
+  const q = new URLSearchParams(slug ? { rack_range: slug } : {});
+  q.set('region', rrgPlpRegionParam());
+  return `${typeof RRG_PROTO === 'string' ? RRG_PROTO : '../'}${page}?${q}`;
+}
+// The filtered listing from `item`'s side, against `other` (the clashing product in the cart).
+function rrgCompatShopLink(item, other) {
+  const cat = rrgPackageCategory(item);
+  if (cat === 'rack') {
+    const oc = rrgPackageCategory(other), href = rrgCompatAccessoriesHref(oc, item);
+    return href ? { href, label: `Show compatible ${RRG_PACKAGE_CATEGORY_LABEL[oc]}s` } : null;
+  }
+  return rrgCompatHasData(item.sku) ? { href: rrgCompatRacksHref(item.sku), label: 'Show compatible roof racks' } : null;
+}
 // Demo kits: how a rack's name reads (specific groups first; the first match wins).
 const RRG_BAR_MATCH = { 'Rhino Rack Vortex Aero Flush Bars': /vortex.*(flush|track|rail)/i, 'Rhino Rack Vortex Aero Thru-Bars': /vortex/i, 'Rhino Rack Reconn-Deck Thru-Bars': /reconn|\brdb\b|\brcp\b|tub system|tub mount|platform/i,
   'Thule WingBar Edge Aero Flush Bars': /wingbar edge/i, 'Thule WingBar Evo Aero Thru-Bars': /wingbar/i, 'Thule SmartRack XT Euro Square Thru-Bars': /smartrack xt euro/i, 'Thule SmartRack XT Aero Thru-Bars': /smartrack/i,
   'Thule Euro SquareBar Evo Thru-Bars': /squarebar evo/i, 'Thule Euro SquareBar Thru-Bars': /squarebar|square bar/i, 'Rhino Rack HD Thru-Bars': /heavy duty|rhino.*\bhd\b/i, 'Prorack HD Thru-Bars': /prorack.*\bhd\b|\bt-?(16|17|18)\b/i };
+// How a rack's name reads for a bar group (demo kits; production: the rack's bar SKU -> group from Scott's first tab).
+function rrgBarGroupMatch(group) {
+  if (RRG_BAR_MATCH[group]) return RRG_BAR_MATCH[group];
+  const brand = RRG_BAR_BRANDS.find(b => group.toLowerCase().startsWith(b[0].toLowerCase()));
+  const core = group.replace(/ (Aero )?(Flush|Thru)[- ]Bars?$/i, '$1').trim();
+  const words = core.slice(brand[0].length).trim().split(/\s+/).filter(Boolean);
+  return new RegExp((brand[0].replace(/ /g, '[ -]?')) + words.map(w => `(?=.*${w})`).join(''), 'i');
+}
+// The rack_range slug of a rack (a cart line or the rack PDP's item), or null. RRG_BAR_MATCH's specific groups first.
+function rrgRackRangeOf(rack) {
+  const name = (rack && (rack.name || rack.title)) || '';
+  const order = [...Object.keys(RRG_BAR_MATCH), ...RRG_BAR_GROUPS.filter(g => !RRG_BAR_MATCH[g])];
+  const g = order.find(gr => rrgBarGroupMatch(gr).test(name));
+  return g ? rrgRackRangeSlug(g) : null;
+}
 function rrgBarRows(key) {
   const codes = RRG_BAR_RESULTS[key].split(' ');
   return RRG_BAR_GROUPS.map((group, i) => {
     const c = codes[i]; if (c === 'T') return null;                       // yet to be confirmed: unknown, no row
     const brand = RRG_BAR_BRANDS.find(b => group.toLowerCase().startsWith(b[0].toLowerCase()));
-    const core = group.replace(/ (Aero )?(Flush|Thru)[- ]Bars?$/i, '$1').trim();
-    const words = core.slice(brand[0].length).trim().split(/\s+/).filter(Boolean);
-    const match = RRG_BAR_MATCH[group] || new RegExp((brand[0].replace(/ /g, '[ -]?')) + words.map(w => `(?=.*${w})`).join(''), 'i');
+    const match = rrgBarGroupMatch(group);
     const row = { group, brand: brand[1], label: group.slice(brand[0].length).trim(), match, status: c === 'Y' ? 'yes' : c === 'N' ? 'no' : 'adapter', adapter: c === 'A1' ? 'square' : c === 'A2' ? 'slot21' : null };
     return row;
   }).filter(Boolean);
@@ -329,7 +390,9 @@ const rrgBarSheet = (product, key) => ({ product, sheet: true, focusAdapter: 'sq
 const RRG_COMPAT_HIGHROAD = rrgBarSheet('Yakima HighRoad', 'highroad');
 const RRG_COMPAT_RACEDARK = rrgBarSheet('Cruz Race Black', 'racedark');
 const RRG_COMPAT_CRUZ = { ...RRG_COMPAT_MOTION_3L, product: 'CRUZ Easy 430', focusAdapter: 'square', mixedFocus: 'yes' };
-const RRG_COMPAT_DATA = { T639700: RRG_COMPAT_MOTION_3L, T639701: RRG_COMPAT_MOTION_3L, 598002: RRG_COMPAT_PRORIDE, Y8002139: RRG_COMPAT_HIGHROAD, 'C940-015': RRG_COMPAT_RACEDARK, 'C940-349U': RRG_COMPAT_CRUZ };
+const RRG_COMPAT_DATA = { T639700: RRG_COMPAT_MOTION_3L, T639701: RRG_COMPAT_MOTION_3L, 598002: RRG_COMPAT_PRORIDE, Y8002139: RRG_COMPAT_HIGHROAD, 'C940-015': RRG_COMPAT_RACEDARK, 'C940-349U': RRG_COMPAT_CRUZ,
+  // The Bike Racks PLP's SKUs for the same products (the silver ProRide; the HighRoad without the Y prefix).
+  598001: RRG_COMPAT_PRORIDE, 8002139: RRG_COMPAT_HIGHROAD };
 // Demo State → "Compatibility data" (Roof Box PDP): unknown | compatible | notcompatible | adapter.
 const RRG_COMPAT_DEMO_KEY = 'rrg-compat-demo';
 function rrgCompatDemoState() {
@@ -541,7 +604,11 @@ function rrgAdapterTasksFor(key, cart = rrgCartGet()) {
 }
 function rrgAdapterModalHTML(t, step) {
   const warnOnly = !!t.warn && !t.choose.length && !t.short.length;
-  const title = warnOnly ? 'Compatibility warning' : t.choose.length ? (t.choose[0].kind === 'rack' ? 'Which accessories are going on it?' : 'Which rack is it going on?') : (t.short.length > 1 ? 'Add the adapters?' : 'Add the adapter?');
+  // Not compatible (Tim 2026-12-01): a "please note", not a warning, with two ways on: carry on (it's for another
+  // rack / accessory) or see the ones that do fit (the filtered PLP, rrgCompatShopLink).
+  const isRack = t.warn && rrgPackageCategory(t.warn.item) === 'rack';
+  const shop = t.warn && rrgCompatShopLink(t.warn.item, t.warn.lines[0]);
+  const title = warnOnly ? 'Please note: these may not fit together' : t.choose.length ? (t.choose[0].kind === 'rack' ? 'Which accessories are going on it?' : 'Which rack is it going on?') : (t.short.length > 1 ? 'Add the adapters?' : 'Add the adapter?');
   const card = n => `<div class="adapter-step-card${rrgAdapterAmber() ? ' is-amber' : ''}"><img src="${n.adapter.image}" alt="">
     <div><span class="cart-line-brand">${rrgEsc(n.adapter.brand)}</span><a class="cart-line-name" href="${n.adapter.pdp}" target="_blank" rel="noopener">${rrgEsc(n.adapter.name)}</a>
     <strong>${rrgMoney(n.adapter.price)}</strong>${n.adapter.wasPrice ? ` <s>${rrgMoney(n.adapter.wasPrice)}</s>` : ''}${n.shortfall > 1 ? ` <span class="am-qty">× ${n.shortfall}</span>` : ''}</div></div>`;
@@ -553,7 +620,8 @@ function rrgAdapterModalHTML(t, step) {
     ${t.choose.map(c => rrgChooseHTML(c, 'modal')).join('')}
     ${t.short.map(n => `<p class="adapter-step-p">${rrgShortageBodyHTML(n)}</p>${card(n)}`).join('')}
     <div class="adapter-modal-actions">
-      ${warnOnly ? '<button type="button" class="btn btn-cta btn-block" data-adapter-modal-no>Continue</button>' : `<button type="button" class="btn btn-cta btn-block" data-adapter-modal-yes${t.choose.length ? ' disabled' : ''}>${t.short.length && !t.choose.length ? (t.short.length > 1 ? 'Yes, add the adapters' : 'Yes, add the adapter') : 'Add adapter'}</button>
+      ${warnOnly ? `<button type="button" class="btn btn-cta btn-block" data-adapter-modal-no>${isRack ? "Got it, they're going on a different rack" : "Got it, I'm using a different rack"}</button>
+      ${shop ? `<a class="btn btn-outline btn-block" href="${shop.href}">${shop.label}</a>` : ''}` : `<button type="button" class="btn btn-cta btn-block" data-adapter-modal-yes${t.choose.length ? ' disabled' : ''}>${t.short.length && !t.choose.length ? (t.short.length > 1 ? 'Yes, add the adapters' : 'Yes, add the adapter') : 'Add adapter'}</button>
       <button type="button" class="btn btn-outline btn-block" ${step && step.i < step.n - 1 ? 'data-adapter-modal-skip>Skip this one' : 'data-adapter-modal-no>No thanks, continue'}</button>`}
     </div></div></div>`;
 }
@@ -662,7 +730,7 @@ function rrgPackageCompatHTML(item, mode = 'banner', cart = rrgCartGet()) {
       if (status === 'adapter') return rrgNoticeCardHTML(rrgAdapterAmber() ? 'unknown' : 'fits', cat === 'rack' ? 'Accessory compatible with an adapter' : 'Rack adapter required',
         `Works with the ${name} in your cart when fitted with the ${rrgAdapterLinkHTML(adapter)}.`, RRG_COMPAT_TIP, 'cart-conflict-banner');
       return rrgNoticeCardHTML(compatible ? 'fits' : 'no_fit', compatible ? 'Compatible' : `This ${cat === 'rack' ? 'rack' : 'accessory'} is not compatible with the ${cat === 'rack' ? 'accessory' : 'rack'} in your cart`,
-        compatible ? `Works with the ${name} in your cart.` : `Not compatible with the ${name} in your cart. Choose a different ${swap}, or contact us and we'll help.`,
+        compatible ? `Works with the ${name} in your cart.` : (shop => `Not compatible with the ${name} in your cart. ${shop ? `<a href="${shop.href}">${shop.label}</a>` : `Choose a different ${swap}`}, or contact us and we'll help.`)(rrgCompatShopLink(item, line)),
         RRG_COMPAT_TIP, 'cart-conflict-banner');
     }
     const name = `<strong>${rrgEsc(rrgShortName(rrgLineName(line)))}</strong>`;

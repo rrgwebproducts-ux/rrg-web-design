@@ -816,3 +816,6 @@ body.region-uk .plp-icon-uk{display:block !important;}
 .plp-range-clear{margin-left:auto;font-weight:700;color:var(--rrg-text);text-decoration:underline;white-space:nowrap;}
 .plp-range-clear:hover{color:var(--rrg-black);}
 @media(max-width:640px){.plp-range-clear{margin-left:0;}}
+/* A card the hidden compatibility filter lets in only with an adapter (spec.md §34, 2026-12-01). */
+.plp-compat-note{margin:2px 0 6px;font-size:13px;font-weight:700;color:var(--rrg-text);}
+.plp-compat-note::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--rrg-unknown,#E8860C);margin-right:6px;vertical-align:1px;}

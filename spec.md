@@ -2090,12 +2090,20 @@ Built over 2026-11-24 → 2026-11-30 (commits c3282f0..cfff45f); this section is
 - **Not compatible pop-up:** a warning only; the order is never blocked.
 
 **Decisions / feedback:**
-1. ⬜ **Rename the tab "Roof Rack Compatibility"** (Tim/Graham). Customers don't know what "ranges" are, and "rack" rather than "bar" because platforms come later.
-2. ⬜ **Not compatible pop-up gets two ways forward** (Tim). Today it has one Continue button. Add an acknowledgement path, e.g. "I understand, I'm not putting it on these racks", alongside a way to find a compatible one. Customers may be buying for a different car or rack. Copy should read as a note or suggestion, not a warning, so it doesn't kill the sale.
+1. ✅ **Rename the tab "Roof Rack Compatibility"** (Tim/Graham; built 2026-12-01). Customers don't know what "ranges" are, and "rack" rather than "bar" because platforms come later.
+2. ✅ **Not compatible pop-up gets two ways forward** (Tim; built 2026-12-01, see 7 below). Today it has one Continue button. Add an acknowledgement path, e.g. "I understand, I'm not putting it on these racks", alongside a way to find a compatible one. Customers may be buying for a different car or rack. Copy should read as a note or suggestion, not a warning, so it doesn't kill the sale.
 3. ✅ **Brand-first ordering in the tab** confirmed (already built 2026-11-27).
 4. **Demo data:** Tim found the mismatched demo parts confusing; he wants to see it with real data before judging edge cases. No prototype change; the real test is Scott's data in Racket.
 5. **Rollout = one whole category at a time** (Tim). Partial data is worse than none, because customers trust a silent "nothing flagged". Suggested order: rooftop bike carriers and roof boxes (pods) first, then cargo carriers, platforms (Pioneer first, mostly Pioneer-on-Pioneer), awnings. Aim: set yearly targets and chip away, most popular / most problem-causing first.
 6. **Ingestion rule (Scott, ongoing):** a new rack range or a new accessory in a compatibility category gets its compatibility mapped when it's loaded; Racket should flag it.
+
+7. ✅ **Built 2026-12-01 (Brenton: "filtered PLP for both sides"):**
+   - **Pop-up:** "Please note: these may not fit together". Gold "Got it, I'm using a different rack" (from a rack: "Got it, they're going on a different rack") closes it and opens the cart as before; outline "Show compatible roof racks" / "Show compatible bike racks / roof boxes" opens the filtered PLP. The not-compatible card above Add to Cart carries the same link.
+   - **Accessory → racks:** Roof Racks PLP `?compatible_with=<accessory sku>&accessory=<name>&region=…[&vehicle=…]`: every rack whose `rack_range` the accessory fits (yes or adapter). Also "Shop all compatible racks" at the top of the tab. Context line "Racks compatible with Thule ProRide 598" + Clear; vehicle chip, tabs, filters and sort work on top; "No compatible racks fit your {model}" → See all compatible racks.
+   - **Rack → accessories:** Bike Racks / Roof Boxes PLP `?rack_range=<slug>&region=…` (`compatAccessories: true` in their PLP_CONFIG): only the accessories known to fit that range (known-only: no data = left out). Context line "Bike racks compatible with Thule WingBar Evo Aero Thru-Bars" + Clear; empty state "No bike racks confirmed for … yet" → See all bike racks. The rack's range comes from its bar group (production: the rack's `rack_range` attribute).
+   - Cards let in only with an adapter say "Fits with the Thule ProRide Square Bar Adapter" (both directions).
+   - Bars only; platforms aren't compared, so a platform range lists nothing yet.
+   - **Demo data:** Cruz Race Black (C940-015, live listing, PDP `cruz-race/`) added to the Bike Racks PLP so all three bike racks in Scott's sheet are listed; ProRide / HighRoad cards link to their PDPs. Demo State → Compatibility data only changes the product in the cart (or the one the link is for); the others use Scott's sheet as it stands.
 
 **Later: quantity / combination suggestions (not now, Graham: "we'll do this bit first"):**
 - Rooftop bike carriers: up to 3 fit pretty much any thru-bar; a 4th in the cart → "check with your local store". On flush bars 2 fit any, a 3rd → the same suggestion. Bar width can't be worked out because it depends on the bike.

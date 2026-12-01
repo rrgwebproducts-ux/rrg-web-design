@@ -91,7 +91,7 @@ function plpProductInRegion(product) {
 function plpMatchesFiltersExcept(product, activeFilters, exceptFacetKey, activeSubcat, activeSubsubcat) {
   if (!plpProductInRegion(product)) return false;
   // Hidden rack_range filter (plpApplyRackRangeUrl): here so the tabs' and sidebar's counts follow it too.
-  if (plpState.rackRange && product.rackRange !== plpState.rackRange) return false;
+  if (!plpHiddenMatch(product)) return false;
   if (!plpMatchesShopBy(product, activeSubcat, activeSubsubcat)) return false;
   // Search-results page only (cfg.isSearch) — gated here, the single choke point both
   // plpFilteredSortedProducts() and every filter option's live count (plpFilterGroupHTML) run
@@ -171,7 +171,8 @@ const plpState = {
   compareSelected: [],   // up to 2 product ids
   vehicleFilterOff: false, // brand pages: the shopper cleared "Fits your {vehicle}" (plpRenderVehicleChip)
   rackRange: null,       // hidden rack_range slug from the URL (plpApplyRackRangeUrl), never a visible filter
-  rackRangeAccessory: '' // the accessory whose Compatibility tab linked here, for the context line
+  rackRangeAccessory: '', // the accessory whose Compatibility tab linked here, for the context line
+  compatWith: null       // Roof Racks PLP: hidden ?compatible_with=<accessory sku>, every rack range it fits (spec.md §34)
 };
 
 // ---- Hidden rack_range filter (2026-11-30, compat → PLP click-through) --------------------------------
@@ -184,40 +185,79 @@ const plpState = {
 // the shopper's); fit=all opens with the vehicle chip off (the 0-results state's "see all" link).
 function plpApplyRackRangeUrl() {
   const cfg = window.PLP_CONFIG;
-  if (!cfg || !cfg.rackRanges) return;
+  if (!cfg || !(cfg.rackRanges || cfg.compatAccessories)) return;
   const q = new URLSearchParams(location.search);
   const slug = (q.get('rack_range') || '').toLowerCase();
-  if (cfg.rackRanges[slug]) { plpState.rackRange = slug; plpState.rackRangeAccessory = q.get('accessory') || ''; }
+  const ranges = cfg.rackRanges || (typeof RRG_RACK_RANGES !== 'undefined' ? RRG_RACK_RANGES : {});
+  if (ranges[slug]) { plpState.rackRange = slug; plpState.rackRangeAccessory = q.get('accessory') || ''; }
+  // Accessory -> racks (2026-12-01): only when no single range was asked for, and only for an accessory with data.
+  const sku = q.get('compatible_with');
+  if (cfg.rackRanges && !plpState.rackRange && sku && typeof rrgCompatHasData === 'function' && rrgCompatHasData(sku)) {
+    plpState.compatWith = sku; plpState.rackRangeAccessory = q.get('accessory') || RRG_COMPAT_DATA[sku].product;
+  }
   const v = q.get('vehicle');
   if (v && typeof rrgSetVehicle === 'function' && (v === 'none' || (typeof RRG_VEHICLES !== 'undefined' && RRG_VEHICLES[v]))) rrgSetVehicle(v);
   if (q.get('fit') === 'all') plpState.vehicleFilterOff = true;
 }
 function plpRackRangeName() {
-  const r = plpState.rackRange && window.PLP_CONFIG.rackRanges[plpState.rackRange];
+  const cfg = window.PLP_CONFIG;
+  const ranges = cfg.rackRanges || (typeof RRG_RACK_RANGES !== 'undefined' ? RRG_RACK_RANGES : {});
+  const r = plpState.rackRange && ranges[plpState.rackRange];
   return r ? r.name : '';
 }
-// This page's URL with the range kept and the given params changed (null removes one).
+// Is a hidden compatibility filter on (rack_range or compatible_with)?
+const plpHiddenFilterOn = () => !!(plpState.rackRange || plpState.compatWith);
+// A product's compatibility under the hidden filter: { status, adapter } or null (not known / not in it).
+//   Roof Racks PLP, compatible_with:  the accessory's result on the rack's range
+//   Accessory PLP, rack_range:        the accessory's result on the range (cfg.compatAccessories)
+function plpCompatOf(product) {
+  const cfg = window.PLP_CONFIG;
+  if (plpState.compatWith) return product.rackRange ? rrgCompatForRange(plpState.compatWith, product.rackRange) : null;
+  if (plpState.rackRange && cfg.compatAccessories) {
+    const sku = product.compatSku || product.sku;
+    return rrgCompatForRange(sku, plpState.rackRange, rrgCompatInCart(sku));
+  }
+  return null;
+}
+// The hidden filter alone (no tabs, sidebar or vehicle): what the empty states test against.
+// Roof Racks PLP + rack_range: the rack is in the range. Otherwise: a known yes, or yes with an adapter.
+function plpHiddenMatch(product) {
+  if (!plpHiddenFilterOn()) return true;
+  if (plpState.rackRange && window.PLP_CONFIG.rackRanges) return product.rackRange === plpState.rackRange;
+  const c = plpCompatOf(product);
+  return !!c && c.status !== 'no';
+}
+// "Fits with the … adapter" on a card the hidden filter lets in only with an adapter.
+function plpCompatNoteHTML(product) {
+  const c = plpHiddenFilterOn() && plpCompatOf(product);
+  if (!c || c.status !== 'adapter' || !c.adapter) return '';
+  return `<p class="plp-compat-note">Fits with the ${rrgEsc(rrgShortName(c.adapter.name))}</p>`;
+}
+// This page's URL with the hidden filter kept and the given params changed (null removes one).
 function plpRackRangeUrl(changes) {
   const q = new URLSearchParams(location.search);
   Object.entries(changes).forEach(([k, v]) => (v === null ? q.delete(k) : q.set(k, v)));
   return `${location.pathname}?${q}`;
 }
+const plpClearHiddenHref = () => { const region = new URLSearchParams(location.search).get('region'); return `${location.pathname}${region ? `?region=${encodeURIComponent(region)}` : ''}`; };
 function plpRenderRangeContext() {
   const el = document.getElementById('plpRangeContext');
   if (!el) return;
-  const name = plpRackRangeName();
-  el.hidden = !name;
-  if (!name) { el.innerHTML = ''; return; }
-  const what = plpState.rackRangeAccessory
-    ? `Racks compatible with <strong>${rrgEsc(plpState.rackRangeAccessory)}</strong> <span class="plp-range-dash">&ndash;</span> <strong>${rrgEsc(name)}</strong>`
+  const cfg = window.PLP_CONFIG;
+  const name = plpRackRangeName(), acc = plpState.rackRangeAccessory;
+  let what = '';
+  if (plpState.compatWith) what = `Racks compatible with <strong>${rrgEsc(acc)}</strong>`;
+  else if (name && cfg.compatAccessories) what = `${rrgEsc(cfg.compatNoun || 'Accessories')} compatible with <strong>${rrgEsc(name)}</strong>`;
+  else if (name) what = acc
+    ? `Racks compatible with <strong>${rrgEsc(acc)}</strong> <span class="plp-range-dash">&ndash;</span> <strong>${rrgEsc(name)}</strong>`
     : `Racks in the <strong>${rrgEsc(name)}</strong> range`;
-  const region = new URLSearchParams(location.search).get('region');
-  el.innerHTML = `<span>${what}</span><a href="${location.pathname}${region ? `?region=${encodeURIComponent(region)}` : ''}" class="plp-range-clear">Clear</a>`;
+  el.hidden = !what;
+  el.innerHTML = what ? `<span>${what}</span><a href="${plpClearHiddenHref()}" class="plp-range-clear">Clear</a>` : '';
 }
-// The range has racks, just none for the session vehicle: say so and offer the whole range without the vehicle.
+// The hidden filter has products, just none for the session vehicle: say so and offer them without the vehicle.
 function plpRackRangeVehicleEmpty() {
-  if (!plpState.rackRange || !plpVehicleFilterActive()) return false;
-  return !window.PLP_CONFIG.products.some(p => plpProductInRegion(p) && p.rackRange === plpState.rackRange && plpMatchesVehicleFilter(p));
+  if (!plpHiddenFilterOn() || !plpVehicleFilterActive()) return false;
+  return !window.PLP_CONFIG.products.some(p => plpProductInRegion(p) && plpHiddenMatch(p) && plpMatchesVehicleFilter(p));
 }
 
 function plpFilteredSortedProducts() {
@@ -1947,6 +1987,7 @@ function plpCardHTML(product, cfg) {
         ${plpBrandHTML(product)}
         <h3 class="plp-card-title"><a href="${product.url || '#'}" class="plp-card-title-link">${product.name}</a></h3>
         ${plpFitStatusHTML(product)}
+        ${plpCompatNoteHTML(product)}
         ${plpRatingHTML(product)}
         ${plpPriceHTML(product)}
         ${plpPackageStripHTML(product)}
@@ -1994,6 +2035,7 @@ function plpListCardHTML(product, cfg) {
         ${plpBrandHTML(product)}
         <h3 class="plp-card-title"><a href="${product.url || '#'}" class="plp-card-title-link">${product.name}</a></h3>
         ${plpFitStatusHTML(product)}
+        ${plpCompatNoteHTML(product)}
         ${plpRatingHTML(product)}
         ${usps}
         ${plpListSpecsHTML(product)}
@@ -2041,14 +2083,20 @@ function plpRenderResults() {
   // say so and offer Clear Filters, instead of an empty grid.
   if (!cfg.isSearch && total === 0) {
     wrap.className = 'plp-results plp-results-empty';
-    const rangeEmpty = plpState.rackRange && !cfg.products.some(p => plpProductInRegion(p) && p.rackRange === plpState.rackRange);
-    if (rangeEmpty) {
-      // No racks in the range at all (in the prototype: a range the mock data doesn't stock), for any vehicle.
-      const region = new URLSearchParams(location.search).get('region');
-      wrap.innerHTML = `<div class="plp-empty-filters"><h3>No ${rrgEsc(plpRackRangeName())} racks listed right now</h3><p>Talk to our team about this range, or browse every roof rack.</p><a class="btn btn-outline btn-sm" href="${location.pathname}${region ? `?region=${encodeURIComponent(region)}` : ''}">See all roof racks</a></div>`;
+    const hiddenEmpty = plpHiddenFilterOn() && !cfg.products.some(p => plpProductInRegion(p) && plpHiddenMatch(p));
+    const noun = (cfg.compatNoun || 'Accessories').toLowerCase();
+    if (hiddenEmpty) {
+      // Nothing in the hidden filter at all, for any vehicle (in the prototype: a range the mock data doesn't stock,
+      // or no accessory in this category checked against the range yet).
+      const range = rrgEsc(plpRackRangeName());
+      wrap.innerHTML = cfg.compatAccessories
+        ? `<div class="plp-empty-filters"><h3>No ${rrgEsc(noun)} confirmed for ${range} yet</h3><p>Talk to our team and we'll check your setup, or browse the full range.</p><a class="btn btn-outline btn-sm" href="${plpClearHiddenHref()}">See all ${rrgEsc(noun)}</a></div>`
+        : `<div class="plp-empty-filters"><h3>${plpState.compatWith ? 'No compatible racks listed right now' : `No ${range} racks listed right now`}</h3><p>Talk to our team about this range, or browse every roof rack.</p><a class="btn btn-outline btn-sm" href="${plpClearHiddenHref()}">See all roof racks</a></div>`;
     } else if (plpRackRangeVehicleEmpty()) {
       const range = rrgEsc(plpRackRangeName()), model = rrgVehicleModel(rrgVehicle());
-      wrap.innerHTML = `<div class="plp-empty-filters"><h3>No racks in this range fit your ${rrgEsc(model)}</h3><p>We don't have a ${range} rack for your ${rrgEsc(rrgVehicle().label)} yet.</p><a class="btn btn-outline btn-sm" href="${plpRackRangeUrl({ fit: 'all' })}">See all ${range} racks</a></div>`;
+      wrap.innerHTML = plpState.compatWith
+        ? `<div class="plp-empty-filters"><h3>No compatible racks fit your ${rrgEsc(model)}</h3><p>We don't have a rack for your ${rrgEsc(rrgVehicle().label)} that suits the ${rrgEsc(plpState.rackRangeAccessory)} yet.</p><a class="btn btn-outline btn-sm" href="${plpRackRangeUrl({ fit: 'all' })}">See all compatible racks</a></div>`
+        : `<div class="plp-empty-filters"><h3>No racks in this range fit your ${rrgEsc(model)}</h3><p>We don't have a ${range} rack for your ${rrgEsc(rrgVehicle().label)} yet.</p><a class="btn btn-outline btn-sm" href="${plpRackRangeUrl({ fit: 'all' })}">See all ${range} racks</a></div>`;
     } else {
       wrap.innerHTML = `<div class="plp-empty-filters"><h3>No products match these filters</h3><p>Try another tab, or clear the filters to see the full range.</p><button type="button" class="btn btn-outline btn-sm" data-plp-empty-clear>Clear Filters</button></div>`;
       wrap.querySelector('[data-plp-empty-clear]').addEventListener('click', plpClearFilters);
