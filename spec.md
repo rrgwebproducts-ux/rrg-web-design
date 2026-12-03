@@ -2133,3 +2133,5 @@ The full write-up is in `docs/checkout/checkout-spec.md` Section 12. Brenton ask
 **Still open:** bank transfer (EFT) as an online method, the Afterpay and Zip limits, lifetime codes, abandoned-checkout consent, and live's "Large Item" note (length and weight in the drawer), which the new design doesn't have yet.
 
 **Team explainer (2026-12-03):** a Claude Doc, "Cart & Checkout: What's Changing", compares live and new side by side with screenshots, using the same two items in both (Site Admin → Demo cart → Motion 3 L + Ranger WingBar Edge).
+
+**Phase split + drawer layouts (Brenton + Graham, 2026-12-03):** Phase 1 = cart drawer + cart page; Phase 2 = checkout + confirmation. Two new drawer layouts to compare (A: just added first, B: tidy list; Site Admin → Drawer layout), plus a fix for the footer saving leaving out the Package Deal. Details in checkout-spec §13.

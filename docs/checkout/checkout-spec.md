@@ -346,3 +346,33 @@ Fire GA4 ecommerce events at each step, with items and value, so drop-off can be
 - **Large Item note:** the live drawer shows "Please Note: This is a Large Item" with length and weight (e.g. Motion 3 L 1.97m, 26kg). The new design doesn't have it yet. Add it?
 - **Lifetime discount codes:** which exist (12.1 #7).
 - **Abandoned-checkout consent:** confirm (12.3).
+
+---
+
+## 13. Phase split + cart drawer layouts (Brenton + Graham, 2026-12-03)
+
+**Phase split:** **Phase 1** = the updated cart drawer (mini-cart) and the cart page. **Phase 2** = the checkout steps and the order confirmation. So the drawer and cart need to be right first.
+
+**Drawer review (Brenton):** the drawer "isn't very clear". The set card's parts list doesn't look professional, and the Package Deal card belongs above the products, not under them. Also found:
+- nothing shows which item was just added
+- a two-item cart is about twice the drawer's height
+- the Package Deal is shown twice: a 4-row price breakdown on the line and a card under the products
+- a bug: the footer's "You're saving" left out the Package Deal ($1.95 shown, $201.85 real). **Fixed in every layout.**
+
+**Two new layouts to compare** (Site Admin → **Drawer layout**; `rrgDrawerLayout` in cart.js; default A):
+- **A: Just added first.** The item just added is at the top, bigger. Under it, "Also in your cart (N)" as compact rows. "Goes well with" shows 2 items. Opened from the header icon, there's no hero: every item is a compact row.
+- **B: Tidy list.** Every item is an equal compact row. "Goes well with" shows 3 items.
+- **Current:** the September 2026 build, for comparison.
+
+**Both A and B:**
+- The Package Deal, adapter and price-change notices sit above the products.
+- Each item is one row:
+  - one price (what they pay, with the struck price)
+  - the deal as one blue line ("Package Deal −$199.90")
+  - a short compatibility line ("✓ Fits the rack in your cart")
+  - fit and stock notes
+  - a small qty stepper and Remove
+- A set is one row with "Set of N items ▾". It opens to a plain list ("2× …", "1× …") ending with the free Standard Rack Guarantee, where **Upgrade to Gold** is a text link. On phones the price moves under the name so the list gets the full width.
+- Footer: Checkout · $total, then PayPal / G Pay, then a "View cart and delivery options ›" text link, then the BNPL line.
+
+Component Library: Mini-cart Drawer → Layout A / Layout B / Current (rack + roof box, Package Deal on).

@@ -3021,6 +3021,61 @@ a.pkg-rack-name:hover{text-decoration:underline;}
 .co-pay-error{margin-bottom:16px;}
 .cart-trust a{color:inherit;}
 
+/* Cart drawer layouts A "focus" + B "tidy" (Brenton 2026-12-03; Site Admin → Drawer layout).
+   Notices on top, one compact row per item (a set is one row with a plain list), a lighter footer. */
+.mini-cart-body.is-dw{padding-top:12px;}
+.dw-notices{display:flex;flex-direction:column;gap:8px;margin-bottom:6px;}
+.dw-notices .rrg-notice{margin:0;padding:10px 12px;}
+.dw-notices .rrg-notice-text{font-size:13px;line-height:1.4;}
+.dw-notices .pkg-cart-notice .actions{margin-top:6px;}
+.dw-list{list-style:none;margin:0;padding:0;}
+.dw-item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--rrg-line);}
+.dw-list:last-of-type .dw-item:last-child{border-bottom:0;}
+.dw-item.is-hero{grid-template-columns:96px minmax(0,1fr) auto;padding:16px 0 18px;}
+.dw-img img{width:100%;aspect-ratio:1;object-fit:contain;border:1px solid var(--rrg-line-soft,#eee);border-radius:var(--radius);background:#fff;display:block;}
+.dw-info{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.dw-name{color:var(--rrg-text);text-decoration:none;font-weight:700;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.dw-item.is-hero .dw-name{font-size:15px;-webkit-line-clamp:3;}
+.dw-name:hover{text-decoration:underline;}
+.dw-meta{font-size:12px;color:var(--rrg-grey-600);}
+.dw-note{font-size:12px;font-weight:700;line-height:1.35;}
+.dw-note.is-ok{color:var(--rrg-fits);} .dw-note.is-warn{color:var(--rrg-unknown);} .dw-note.is-no{color:var(--rrg-nofit);}
+.dw-info .cart-line-fit,.dw-info .cart-line-note{font-size:12px;}
+.dw-deal{font-size:12px;font-weight:700;color:var(--rrg-deal);}
+.dw-deal.is-potential{color:var(--rrg-grey-600);font-weight:400;}
+.dw-set{font-size:12px;margin:2px 0;}
+.dw-set summary{cursor:pointer;color:var(--rrg-grey-700);font-weight:700;list-style:none;display:inline-flex;align-items:center;gap:4px;}
+.dw-set summary::-webkit-details-marker{display:none;}
+.dw-set summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);margin-left:4px;transition:transform .15s;}
+.dw-set[open] summary::after{transform:rotate(225deg) translateY(-1px);}
+.dw-set ul{list-style:none;margin:6px 0 2px;padding:0 0 0 2px;display:flex;flex-direction:column;gap:4px;color:var(--rrg-grey-700);line-height:1.35;}
+.dw-set li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px;}
+.dw-set-qty{color:var(--rrg-grey-600);font-variant-numeric:tabular-nums;}
+.dw-set-guarantee{color:var(--rrg-fits);}
+.dw-set .link-btn{font-size:12px;}
+.dw-set .dw-ginfo{display:inline;color:var(--rrg-grey-600);text-decoration:none;font-size:13px;line-height:1;vertical-align:-1px;}
+.dw-controls{display:flex;align-items:center;gap:12px;margin-top:6px;}
+.qty-stepper--sm button{width:28px;height:28px;font-size:16px;}
+.qty-stepper--sm span{min-width:18px;text-align:center;font-size:13px;}
+.dw-controls .cart-line-remove{font-size:12px;}
+.dw-price{display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:14px;white-space:nowrap;}
+.dw-price s{font-size:12px;color:var(--rrg-grey-500);}
+.dw-item.is-hero .dw-price{font-size:16px;}
+.dw-heading{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--rrg-line);font-size:13px;letter-spacing:.04em;color:var(--rrg-grey-700);}
+.dw-cross li{grid-template-columns:44px minmax(0,1fr) auto;}
+.dw-cross img{width:44px;height:44px;}
+.mini-cart-foot .dw-foot-row .express-pay{margin:0;}
+.mini-cart-foot .dw-foot-row .express-btn{height:38px;}
+.dw-viewcart{text-align:center;font-size:14px;font-weight:700;color:var(--rrg-text);}
+.dw-price-inline{display:none;font-size:14px;}
+.dw-price-inline s{font-size:12px;color:var(--rrg-grey-500);margin-left:4px;}
+/* Phones: the price moves under the name so the details (a set's list) get the whole width. */
+@media (max-width:480px){
+  .dw-item,.dw-item.is-hero{grid-template-columns:60px minmax(0,1fr);}
+  .dw-price{display:none;}
+  .dw-price-inline{display:block;}
+}
+
 /* Order confirmation (spec Section 5). */
 .confirm-main{padding-top:28px;padding-bottom:var(--space-section);}
 .confirm-hero{display:flex;gap:18px;align-items:center;margin-bottom:24px;}

@@ -140,6 +140,14 @@ function buildSiteAdminPanel(currentKey) {
           <option value="custom" disabled>Your own items</option>
         </select>
       </label>
+      <label class="site-admin-select">
+        <span>Drawer layout</span>
+        <select data-admin-drawer-layout>
+          <option value="focus">A: Just added first</option>
+          <option value="tidy">B: Tidy list</option>
+          <option value="current">Current (Sep 2026)</option>
+        </select>
+      </label>
       <div class="site-admin-heading">Build phase</div>
       <div class="site-admin-segment">
         <label><input type="radio" name="rrgBuildPhase" value="1"><span>Phase 1 · launch</span></label>
@@ -286,6 +294,12 @@ function buildSiteAdminPanel(currentKey) {
   syncCartSelect();
   cartSelect.addEventListener('change', () => { if (typeof rrgCartLoadPreset === 'function') rrgCartLoadPreset(cartSelect.value); });
   document.addEventListener('rrg-cart-change', syncCartSelect);
+
+  // Cart drawer layout (cart.js rrgDrawerLayout, Brenton 2026-12-03): A / B / current. Reopens the
+  // drawer so the change shows straight away.
+  const drawerSelect = panel.querySelector('[data-admin-drawer-layout]');
+  drawerSelect.value = typeof rrgDrawerLayout === 'function' ? rrgDrawerLayout() : 'focus';
+  drawerSelect.addEventListener('change', () => { if (window.rrgSetDrawerLayout) { window.rrgSetDrawerLayout(drawerSelect.value); if (typeof rrgOpenMiniCart === 'function') rrgOpenMiniCart(true); } });
 
   // Vehicle finder style (shared.js rrgVehicleFinderStyle / rrgSetVehicleFinderStyle).
   const vfStyleSelect = panel.querySelector('[data-admin-vf-style]');

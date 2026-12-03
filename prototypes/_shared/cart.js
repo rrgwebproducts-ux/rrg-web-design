@@ -856,6 +856,8 @@ function rrgCartAdd(item, { open = true } = {}) {
   else cart.lines.push({ ...item, key, qty: 1 });
   rrgCartSave(cart);
   if (!open) return;
+  // The drawer's "focus" layout leads with what was just added (a set: its group).
+  try { sessionStorage.setItem('rrgLastAdded', item.groupId || key); } catch (e) {}
   // A product with an unresolved adapter need opens the adapter modal first, then the cart drawer.
   const t = rrgAdapterTasksFor(key);
   if (t.choose.length || t.short.length || t.warn) rrgOpenAdapterModal(t); else rrgOpenMiniCart(true);
@@ -1239,7 +1241,10 @@ function rrgRenderMiniCart() {
     return;
   }
   const inCart = new Set(cart.lines.map(l => l.key));
-  const cross = RRG_DEMO_CROSS_SELLS.filter(p => !inCart.has(p.sku)).slice(0, 3);
+  const layout = rrgDrawerLayout();
+  const cross = RRG_DEMO_CROSS_SELLS.filter(p => !inCart.has(p.sku)).slice(0, layout === 'focus' ? 2 : 3);
+  body.classList.toggle('is-dw', layout !== 'current');
+  if (layout !== 'current') { body.innerHTML = rrgDrawerBodyHTML(cart, layout, cross); rrgRenderMiniCartFoot(cart, t, rc, layout); return; }
   body.innerHTML = `
     ${rrgPriceChangeNoticeHTML(cart)}
     <ul class="cart-lines">${rrgCartLinesHTML(cart.lines, { compact: true })}</ul>
@@ -1253,6 +1258,9 @@ function rrgRenderMiniCart() {
             <button type="button" class="btn btn-outline btn-sm" data-cross-sell="${p.sku}" aria-label="Add ${rrgEsc(p.name)} to cart">Add</button></li>`).join('')}
         </ul>
       </div>` : ''}`;
+  rrgRenderMiniCartFoot(cart, t, rc, layout);
+}
+function rrgRenderMiniCartFoot(cart, t, rc, layout) {
   const ctx = typeof rrgStoreContext === 'function' ? rrgStoreContext() : { storeSet: false };
   // Delivery is priced up front (checkout-spec.md §12): the cheapest option for this cart, so
   // freight never first appears at checkout. Click & Collect stays free where it's allowed.
@@ -1260,14 +1268,128 @@ function rrgRenderMiniCart() {
   const fulfil = rc.collect && !rrgCollectBlockedBy(cart)
     ? `<span class="mini-cart-collect"><strong>Free Click &amp; Collect</strong> ${ctx.storeSet ? `from ${ctx.store}` : 'from any store'} · or ${deliveryFrom.toLowerCase()}</span>`
     : `<span class="mini-cart-collect">${deliveryFrom}</span>`;
+  // The saving includes the Package Deal (it used to show only sale savings: $1.95 of $201.85).
+  const saving = t.savings + (t.packageDiscount || 0);
   document.getElementById('miniCartFoot').innerHTML = `
     <div class="mini-cart-subtotal"><span>Subtotal (${t.count} item${t.count === 1 ? '' : 's'})</span><strong>${rrgMoney(t.subtotal)}</strong></div>
-    ${t.savings > 0 ? `<p class="mini-cart-savings">${typeof rrgSavingsLabel === 'function' ? rrgSavingsLabel() : "You're saving"} ${rrgMoney(t.savings)}</p>` : ''}
+    ${saving > 0 ? `<p class="mini-cart-savings">${typeof rrgSavingsLabel === 'function' ? rrgSavingsLabel() : "You're saving"} ${rrgMoney(saving)}</p>` : ''}
     ${fulfil}
+    ${layout === 'current' ? `
     <a class="btn btn-cta btn-block" href="${RRG_PROTO}checkout/index.html">Checkout</a>
     ${rrgExpressPayHTML('')}
-    <a class="btn btn-outline btn-block" href="${RRG_PROTO}cart/index.html">View cart</a>
+    <a class="btn btn-outline btn-block" href="${RRG_PROTO}cart/index.html">View cart</a>` : `
+    <a class="btn btn-cta btn-block" href="${RRG_PROTO}checkout/index.html">Checkout · ${rrgMoney(t.subtotal)}</a>
+    <div class="dw-foot-row">${rrgExpressPayHTML('')}</div>
+    <a class="dw-viewcart" href="${RRG_PROTO}cart/index.html">View cart and delivery options ›</a>`}
     ${rrgBnplHTML(t.subtotal)}`;
+}
+// ---- Drawer layouts (Brenton, 2026-12-03: the drawer "isn't very clear") ----
+// Site Admin → Drawer layout: 'focus' (A: the item just added first, then "Also in your cart"),
+// 'tidy' (B: every item as an equal compact row) or 'current' (as built 2026-09-30).
+// Both new layouts: the Package Deal / adapter notices sit ABOVE the products, a set is one row
+// with a plain "Set of N items" list that opens, the guarantee is a line in that list (Upgrade
+// to Gold is a text link, not a red button), one price per item with the deal as one blue line,
+// a short compatibility line, and a lighter footer (View cart becomes a text link).
+const RRG_DRAWER_LAYOUT_KEY = 'rrgDrawerLayout';
+const rrgDrawerLayout = () => { try { return localStorage.getItem(RRG_DRAWER_LAYOUT_KEY) || 'focus'; } catch (e) { return 'focus'; } };
+function rrgSetDrawerLayout(v) {
+  try { localStorage.setItem(RRG_DRAWER_LAYOUT_KEY, v); } catch (e) {}
+  rrgRenderMiniCart();
+}
+window.rrgSetDrawerLayout = rrgSetDrawerLayout;
+// The cart as drawer entries in cart order: a single product, or one group product (its parts).
+function rrgDrawerEntries(cart) {
+  const seen = new Set();
+  return cart.lines.reduce((out, l) => {
+    if (!l.groupId) out.push({ id: l.key, lines: [l], group: false });
+    else if (!seen.has(l.groupId)) { seen.add(l.groupId); out.push({ id: l.groupId, lines: cart.lines.filter(x => x.groupId === l.groupId), group: true }); }
+    return out;
+  }, []);
+}
+// A short compatibility line for a roof accessory (the full sentence lives on the cart page).
+function rrgDrawerCompatHTML(line, cart) {
+  if (!rrgIsRoofAccessory(line) || !rrgPackageOn()) return '';
+  const r = rrgPackageCompatInCart(line, cart)[0];
+  if (!r) return '';
+  const have = r.status === 'adapter' && rrgAdapterInCart(r.adapter, cart);
+  if (r.status === 'adapter' && !have) return `<span class="dw-note is-warn">Needs a rack adapter</span>`;
+  return r.compatible ? `<span class="dw-note is-ok">✓ Fits the rack in your cart</span>` : `<span class="dw-note is-no">Not compatible with the rack in your cart</span>`;
+}
+function rrgDrawerItemHTML(entry, cart, deal, hero = false) {
+  const head = entry.lines[0];
+  const qty = entry.group ? rrgGroupQty(entry.lines) : head.qty;
+  const ours = entry.lines.reduce((n, l) => n + l.price * l.qty, 0);
+  const was = entry.group
+    ? (head.groupWasPrice ? head.groupWasPrice * qty : entry.lines.reduce((n, l) => n + (l.wasPrice || l.price) * l.qty, 0))
+    : (head.wasPrice || head.price) * head.qty;
+  const save = rrgPackageOn() ? entry.lines.reduce((n, l) => n + (deal.matched.some(m => m.key === l.key) ? (deal.lines[l.key] || 0) : 0), 0) : 0;
+  const potential = rrgPackageOn() && !save ? entry.lines.reduce((n, l) => n + (rrgPackageRole(l) === 'rmp' && (l.key in deal.lines) ? deal.lines[l.key] : 0), 0) : 0;
+  const pay = ours - save;
+  const struck = Math.max(was, ours) > pay + 0.004 ? Math.max(was, ours) : 0;
+  const vehicle = typeof rrgVehicle === 'function' ? rrgVehicle() : null;
+  const fit = head.fitsVehicle
+    ? (vehicle && typeof rrgVehicleGet === 'function' && rrgVehicleGet() === head.fitsVehicle
+      ? `<span class="dw-note is-ok">✓ Fits your ${vehicle.label}</span>`
+      : `<span class="dw-note is-warn">Check fit: made for the ${RRG_VEHICLES[head.fitsVehicle].label}</span>`)
+    : '';
+  const parts = entry.group ? `
+    <details class="dw-set"${hero ? ' open' : ''}>
+      <summary>Set of ${entry.lines.reduce((n, l) => n + (l.perSet || 1), 0)} items</summary>
+      <ul>
+        ${entry.lines.map(l => `<li><span class="dw-set-qty">${l.perSet || 1}×</span><span>${rrgEsc(l.name)}</span></li>`).join('')}
+        ${head.fitsVehicle ? (rrgGuaranteeGold()
+          ? `<li class="dw-set-guarantee"><span class="dw-set-qty">+</span><span>Gold Rack Guarantee: our team will quote fitting. <button type="button" class="link-btn" data-guarantee-set="standard">Revert to Standard</button></span></li>`
+          : `<li class="dw-set-guarantee"><span class="dw-set-qty">+</span><span>Free Standard Rack Guarantee (DIY) · <button type="button" class="link-btn" data-guarantee-set="gold">Upgrade to Gold</button> <button type="button" class="link-btn dw-ginfo" data-guarantee-open aria-label="About the Rack Guarantee">ⓘ</button></span></li>`) : ''}
+      </ul>
+    </details>` : '';
+  const dataAttr = entry.group ? `data-cart-group="${rrgEsc(entry.id)}"` : `data-cart-key="${rrgEsc(head.key)}"`;
+  return `
+    <li class="dw-item${hero ? ' is-hero' : ''}" ${dataAttr}>
+      <a class="dw-img" href="${rrgPath(head.url || '#')}"><img src="${entry.group ? (head.groupImage || head.image) : head.image}" alt="" loading="lazy"></a>
+      <div class="dw-info">
+        <a class="dw-name" href="${rrgPath(head.url || '#')}">${rrgEsc(entry.group ? (head.groupName || head.name) : head.name)}</a>
+        <span class="dw-price-inline"><strong>${rrgMoney(pay)}</strong>${struck ? ` <s>${rrgMoney(struck)}</s>` : ''}</span>
+        ${head.variant ? `<span class="dw-meta">${rrgEsc(head.variant)}</span>` : ''}
+        ${parts}
+        ${fit}
+        ${entry.group ? '' : rrgCartLineStockNoteHTML(head)}
+        ${entry.lines.map(l => rrgDrawerCompatHTML(l, cart)).join('')}
+        ${save > 0 ? `<span class="dw-deal">${RRG_PACKAGE_DEAL.name} −${rrgMoney(save)}</span>` : potential > 0 ? `<span class="dw-deal is-potential">Save ${rrgMoney(potential)} with a roof rack</span>` : ''}
+        <div class="dw-controls">
+          <div class="qty-stepper qty-stepper--sm" role="group" aria-label="Quantity">
+            <button type="button" ${entry.group ? 'data-cart-group-qty' : 'data-cart-qty'}="-1" aria-label="Decrease quantity">−</button>
+            <span aria-live="polite">${qty}</span>
+            <button type="button" ${entry.group ? 'data-cart-group-qty' : 'data-cart-qty'}="1" aria-label="Increase quantity">+</button>
+          </div>
+          <button type="button" class="cart-line-remove" ${entry.group ? 'data-cart-group-remove' : 'data-cart-remove'}>Remove</button>
+        </div>
+      </div>
+      <div class="dw-price"><strong>${rrgMoney(pay)}</strong>${struck ? `<s>${rrgMoney(struck)}</s>` : ''}</div>
+    </li>`;
+}
+function rrgDrawerBodyHTML(cart, layout, cross) {
+  const deal = rrgPackageDeal(cart);
+  const entries = rrgDrawerEntries(cart);
+  let lastId = null;
+  try { lastId = sessionStorage.getItem('rrgLastAdded'); } catch (e) {}
+  const hero = layout === 'focus' && rrgMiniCartJustAdded
+    ? (entries.find(e => e.id === lastId) || entries[entries.length - 1]) : null;
+  const rest = entries.filter(e => e !== hero);
+  const notices = `${rrgPriceChangeNoticeHTML(cart)}${rrgAdapterNoticeHTML(cart)}${rrgPackageCartNoticeHTML(cart)}`;
+  return `
+    ${notices ? `<div class="dw-notices">${notices}</div>` : ''}
+    ${hero ? `<ul class="dw-list">${rrgDrawerItemHTML(hero, cart, deal, true)}</ul>` : ''}
+    ${rest.length ? `
+      ${hero ? `<h3 class="dw-heading">Also in your cart (${rest.length})</h3>` : ''}
+      <ul class="dw-list">${rest.map(e => rrgDrawerItemHTML(e, cart, deal)).join('')}</ul>` : ''}
+    ${cross.length ? `
+      <div class="mini-cart-cross dw-cross">
+        <h3>Goes well with</h3>
+        <ul>${cross.map(p => `
+          <li><img src="${p.image}" alt="" loading="lazy"><span><a href="${rrgPath(p.url)}">${rrgEsc(p.name)}</a><strong>${rrgMoney(p.price)}</strong></span>
+            <button type="button" class="btn btn-outline btn-sm" data-cross-sell="${p.sku}" aria-label="Add ${rrgEsc(p.name)} to cart">Add</button></li>`).join('')}
+        </ul>
+      </div>` : ''}`;
 }
 function rrgOpenMiniCart(justAdded = false) {
   rrgBuildMiniCart();
