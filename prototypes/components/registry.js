@@ -46,6 +46,9 @@ const S = {
 // A template's Demo State choices, as the Demo State panel saves them.
 const demo = (template, state) => ({ ['rrgDemo:' + template]: JSON.stringify(state) });
 const v = (label, page, sel, opts = {}) => ({ label, page, sel, ...opts });
+// Checkout state presets (checkout-spec.md §12): delivery rates shown in the cart; step 2 ready.
+const CO_DELIVERY = { rrgCheckout: JSON.stringify({ method: 'standard', postcode: '4509' }) };
+const CO_PAY = (method, extra = {}) => ({ rrgCheckout: JSON.stringify({ method, store: 'North Lakes', postcode: '4509', street: '12 Main St', suburb: 'North Lakes', region: 'QLD', email: 'sam@example.com', first: 'Sam', last: 'Lee', phone: '0400 000 000', shippingDone: true, deliveryChosen: true, ...extra }) });
 
 const RRG_GROUPS = [
   { id: 'global', title: 'Global: header, footer, drawers' },
@@ -144,6 +147,8 @@ const RRG_COMPONENTS = [
       v('Items in the cart', 'header', '.mini-cart-backdrop', { cart: 'full', do: 'call:rrgOpenMiniCart', h: 760 }),
       v('Just added', 'header', '.mini-cart-backdrop', { cart: 'accessories', do: 'call:rrgOpenMiniCart|true', h: 760 }),
       v('Empty', 'header', '.mini-cart-backdrop', { do: 'call:rrgOpenMiniCart', h: 520 }),
+      v('Prices changed (sale ended)', 'header', '.mini-cart-backdrop', { cart: 'priceChanged', do: 'call:rrgOpenMiniCart', h: 760 }),
+      v('NZ (PayPal only, no Afterpay/Zip)', 'header', '.mini-cart-backdrop', { cart: 'full', ls: S.nz, do: 'call:rrgOpenMiniCart', h: 760 }),
       v('Package Deal applied', 'header', '.mini-cart-backdrop', { ls: S.phase2, cart: 'packageDeal', do: 'call:rrgOpenMiniCart', h: 760 }),
       v('Package Deal available (no rack)', 'header', '.mini-cart-backdrop', { ls: S.phase2, cart: 'roofBox', do: 'call:rrgOpenMiniCart', h: 760 }),
       v('Package Deal available (rack, no accessory)', 'header', '.mini-cart-backdrop', { ls: S.phase2, cart: 'thuleRackOnly', do: 'call:rrgOpenMiniCart|true', h: 760 }),
@@ -458,6 +463,8 @@ const RRG_COMPONENTS = [
     variants: [
       v('Cart (editable)', 'cart', '#cartLines', { cart: 'full' }),
       v('Checkout summary (compact)', 'checkout', '#coSummary', { selM: '#coSummaryMobile', do: 'click:#coSummaryMobile summary', cart: 'full' }),
+      v('Stock issues (discontinued, clearance shipping-only, special order)', 'cart', '#cartLines', { cart: 'stockIssues' }),
+      v('Prices changed (sale ended)', 'cart', '.cart-panel', { cart: 'priceChanged' }),
       v('Package Deal — compatible', 'cart', '#cartLines', { ls: S.phase2, cart: 'packageDeal' }),
       v('Package Deal — not compatible', 'cart', '#cartLines', { ls: S.phase2, cart: 'notCompatible' }),
     ] },
@@ -475,6 +482,10 @@ const RRG_COMPONENTS = [
       v('AU', 'cart', '.cart-summary', { cart: 'full' }),
       v('NZ', 'cart', '.cart-summary', { cart: 'full', ls: S.nz }),
       v('UK', 'cart', '.cart-summary', { cart: 'full', ls: S.uk }),
+      v('Delivery rates (oversized freight, express off)', 'cart', '.cart-summary', { cart: 'full', ls: CO_DELIVERY }),
+      v('Under the Afterpay limit', 'cart', '.cart-summary', { cart: 'small' }),
+      v('Click & Collect blocked (shipping-only item)', 'cart', '.cart-summary', { cart: 'stockIssues', ls: { rrgCheckout: '{}' } }),
+      v('Choosing a store (postcode search)', 'cart', '.cart-summary', { cart: 'small', ls: { rrgCheckout: JSON.stringify({ method: 'collect', cartChangingStore: true, storePostcode: '3000' }) } }),
       v('Sale on (Rack Friday)', 'cart', '.cart-summary', { cart: 'full', ls: S.sale }),
       v('Package Deal applied', 'cart', '.cart-summary', { ls: S.phase2, cart: 'packageDeal' }),
       v('Package Deal available (no rack)', 'cart', '.cart-summary', { ls: S.phase2, cart: 'roofBox' }),
@@ -495,6 +506,15 @@ const RRG_COMPONENTS = [
       v('Logged in', 'checkout', '#stepShipping', { cart: 'full' }),
       v('Guest', 'checkout', '#stepShipping', { cart: 'full', ls: S.guest }),
       v('UK', 'checkout', '#stepShipping', { cart: 'full', ls: S.uk }),
+      v('Click & Collect blocked + oversized freight', 'checkout', '#stepShipping', { cart: 'stockIssues', ls: { rrgCheckout: '{}' } }),
+    ] },
+  { id: 'checkout-payment', group: 'cart', name: 'Checkout — Payment', build: 'copied', usedOn: ['checkout'],
+    source: 'Inline in checkout (renderPayment); rrgBnplOk / RRG_BNPL_LIMITS (cart.js)',
+    variants: [
+      v('Over the Afterpay limit (greyed)', 'checkout', '#stepPayment', { cart: 'full', ls: CO_PAY('standard'), do: 'call:rrgCheckoutShowPayment' }),
+      v('Click & Collect: billing postcode only', 'checkout', '#stepPayment', { cart: 'small', ls: CO_PAY('collect'), do: 'call:rrgCheckoutShowPayment' }),
+      v('Card declined', 'checkout', '#stepPayment', { cart: 'full', ls: CO_PAY('standard', { payError: { kind: 'declined', provider: 'Credit or debit card' } }), do: 'call:rrgCheckoutShowPayment' }),
+      v('Came back from PayPal without paying', 'checkout', '#stepPayment', { cart: 'full', ls: CO_PAY('standard', { payment: 'paypal', payError: { kind: 'cancelled', provider: 'PayPal' } }), do: 'call:rrgCheckoutShowPayment' }),
     ] },
   { id: 'order-summary', group: 'cart', name: 'Order Summary Panel', build: 'copied', usedOn: ['checkout', 'order-confirmation'],
     source: 'Inline in checkout and order-confirmation',

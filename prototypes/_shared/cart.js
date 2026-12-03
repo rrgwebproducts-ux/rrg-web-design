@@ -44,6 +44,66 @@ function rrgRegionCheckout() {
   return RRG_REGION_CHECKOUT[typeof currentRegion === 'undefined' ? 'AU' : currentRegion] || RRG_REGION_CHECKOUT.AU;
 }
 
+// ---- Freight (checkout-spec.md §12, Brenton 2026-12-03) ----
+// DEMO figures that show the design, not a rate engine: each line has a freight class, and the
+// order pays ONE delivery charge at its biggest item's rate. No free-shipping threshold (none
+// offered). Production: carrier rates by postcode, weight and size (Marc).
+// Express isn't offered for oversized freight (null).
+const RRG_FREIGHT = {
+  AU: { standard: { parcel: 14.95, bulky: 29.95, oversized: 69.95 }, express: { parcel: 24.95, bulky: 44.95, oversized: null } },
+  NZ: { standard: { parcel: 12.00, bulky: 25.00, oversized: 59.00 } },
+  UK: { standard: { parcel: 6.95, bulky: 14.95, oversized: 29.95 }, express: { parcel: 12.95, bulky: 24.95, oversized: null } }
+};
+const RRG_FREIGHT_RANK = { parcel: 0, bulky: 1, oversized: 2 };
+const RRG_FREIGHT_LABEL = { parcel: 'Standard parcel', bulky: 'Bulky item', oversized: 'Oversized freight' };
+const RRG_FREIGHT_OVERSIZED_RE = /roof box|roof top tent|rooftop tent|\btent\b|platform|awning|canopy|\btub\b|kayak|canoe/i;
+const RRG_FREIGHT_BULKY_RE = /rack|\bbars?\b|carrier|ladder|tank|holder|backbone|tracks?\b|basket|tray/i;
+function rrgFreightClass(line) {
+  if (line.freight) return line.freight;
+  const name = `${line.name || ''} ${line.groupName || ''}`;
+  if (RRG_FREIGHT_OVERSIZED_RE.test(name)) return 'oversized';
+  if (RRG_FREIGHT_BULKY_RE.test(name)) return 'bulky';
+  return 'parcel';
+}
+// The order's freight class = its biggest item's. Returns { cls, line } (line = the item that sets it).
+function rrgCartFreight(cart = rrgCartGet()) {
+  return cart.lines.reduce((best, l) => {
+    const cls = rrgFreightClass(l);
+    return !best || RRG_FREIGHT_RANK[cls] > RRG_FREIGHT_RANK[best.cls] ? { cls, line: l } : best;
+  }, null) || { cls: 'parcel', line: null };
+}
+// The region's delivery options priced for this cart: { ...option, price, available, reason }.
+function rrgDeliveryOptions(cart = rrgCartGet()) {
+  const region = typeof currentRegion === 'undefined' ? 'AU' : currentRegion;
+  const rates = RRG_FREIGHT[region] || RRG_FREIGHT.AU;
+  const { cls, line } = rrgCartFreight(cart);
+  return rrgRegionCheckout().delivery.map(d => {
+    const price = rates[d.key] ? rates[d.key][cls] : d.price;
+    return price === null || price === undefined
+      ? { ...d, price: null, available: false, reason: line ? `Not available for oversized items like the ${rrgEsc(rrgShortName(rrgLineName(line)))}` : 'Not available for oversized items' }
+      : { ...d, price, available: true };
+  });
+}
+const rrgDeliveryOption = (key, cart = rrgCartGet()) => rrgDeliveryOptions(cart).find(d => d.key === key && d.available) || rrgDeliveryOptions(cart).find(d => d.available);
+// The cheapest available delivery for this cart (the "Delivery from $X" figure).
+const rrgDeliveryFrom = (cart = rrgCartGet()) => Math.min(...rrgDeliveryOptions(cart).filter(d => d.available).map(d => d.price));
+// One line under the delivery figure saying why it costs what it does (cart, checkout).
+function rrgFreightNoteHTML(cart = rrgCartGet()) {
+  const { cls, line } = rrgCartFreight(cart);
+  if (cls === 'parcel' || !line) return '';
+  return `<p class="cart-freight-note">${RRG_FREIGHT_LABEL[cls]} rate for the ${rrgEsc(rrgShortName(rrgLineName(line)))}. One delivery charge per order.</p>`;
+}
+// Oversized and bulky freight can't go to a PO Box or parcel locker (checkout validation).
+const rrgCartNeedsStreetAddress = (cart = rrgCartGet()) => rrgCartFreight(cart).cls !== 'parcel';
+const RRG_PO_BOX_RE = /\b(p\.?\s*o\.?\s*box|post\s*office\s*box|locked\s*bag|parcel\s*locker|parcel\s*collect|gpo\s*box)\b/i;
+
+// ---- Buy now, pay later limits (checkout-spec.md §12) ----
+// The most a shopper can put through each provider on one order. Over it, the option isn't
+// offered (the cart line drops it, the payment step greys it out with the reason) instead of
+// declining at the last click. CONFIRM with each provider's merchant settings before launch.
+const RRG_BNPL_LIMITS = { afterpay: 2000, zip: 5000 };
+const rrgBnplOk = (p, total) => !RRG_BNPL_LIMITS[p] || total <= RRG_BNPL_LIMITS[p];
+
 // ---- Demo products (real live products, prices as live 2026-09-29/30) ----
 const RRG_DEMO_CART_ITEMS = {
   platformKit: { sku: 'GP01M1TZZ', brand: 'Rhino-Rack', name: 'Rhino Rack Pioneer 6 Platform Kit — Toyota Hilux N80 (2015–2026), Bare Roof', price: 1893.09, wasPrice: 2137.00,
@@ -97,8 +157,25 @@ const RRG_DEMO_CROSS_SELLS = [
   { sku: '31130', brand: 'Rhino-Rack', name: 'Rhino Rack Awning Extension 2M - 31130', price: 179.00, image: RRG_CART_IMG('r/h/rhino-rack-awning-extension-31130_1.webp'), url: '#' },
   RRG_DEMO_CART_ITEMS.wheelHolder
 ];
+// Stock + price states in the cart (checkout-spec.md §12, 2026-12-03; Scott's caution rules,
+// spec.md §23.6). Real products, DEMO statuses:
+//   stock      the shared rrgStockStatus() key (special_order etc.)
+//   caution    'tbd' (To Be Discontinued) | 'clearance' (Clearance Line / Overstock Clearance)
+//   stockQty   units on hand: the quantity can't go above it (no back-order at a clearance price)
+//   stateStock false = none in the shopper's state, so the order can't be Click & Collect
+//   addedPrice the price when it went in the cart (a sale ended since)
+Object.assign(RRG_DEMO_CART_ITEMS, {
+  bikeRackTbd: { ...RRG_DEMO_CART_ITEMS.bikeRack, caution: 'tbd', stockQty: 1 },
+  waterTankClearance: { ...RRG_DEMO_CART_ITEMS.waterTank, caution: 'clearance', stateStock: false, stockQty: 2 },
+  showerSpecial: { ...RRG_DEMO_CART_ITEMS.showerBundle, stock: 'special_order' },
+  bikeRackSaleEnded: { ...RRG_DEMO_CART_ITEMS.bikeRack, price: 1199.95, wasPrice: null, addedPrice: 799.00 },
+  waterTankSaleEnded: { ...RRG_DEMO_CART_ITEMS.waterTank, price: 350.00, wasPrice: null, addedPrice: 299.00 }
+});
 const RRG_DEMO_CARTS = {
   empty: [],
+  small: ['waterTank'],                                   // under the Afterpay limit, bulky freight
+  stockIssues: ['platformKit', 'bikeRackTbd', 'waterTankClearance', 'showerSpecial'], // §12: stock + caution rules
+  priceChanged: ['bikeRackSaleEnded', 'waterTankSaleEnded'], // §12: a sale ended while it sat in the cart
   accessories: ['waterTank', 'wheelHolder'],
   full: ['platformKit', 'bikeRack', 'showerBundle', 'waterTank'],
   roofBox: ['roofBox'],                  // Package Deal: accessory, no rack yet (potential saving)
@@ -801,7 +878,7 @@ function rrgCartTotals(cart = rrgCartGet(), method = null) {
   const deal = rrgPackageDeal(cart);
   const packageDiscount = Math.round(deal.discount * 100) / 100;
   const subtotal = lines - packageDiscount;
-  const opt = rc.delivery.find(d => d.key === method);
+  const opt = method && method !== 'collect' ? rrgDeliveryOption(method, cart) : null;
   const delivery = method === 'collect' ? 0 : opt ? opt.price : null;
   const total = subtotal + (delivery || 0);
   return { count: rrgCartCount(cart), subtotal, fullSubtotal: Math.max(was, lines), savings: Math.max(0, was - lines), delivery, total, tax: total * rc.taxFraction, taxName: rc.taxName,
@@ -904,7 +981,7 @@ document.addEventListener('click', e => {
   if (b.dataset.guaranteeSet === 'gold') cart.guarantee = 'gold'; else delete cart.guarantee;
   rrgCartSave(cart);
 });
-function rrgCartLineHTML(line, { editable = true, compact = false, deal = rrgPackageDeal(), paid = false } = {}) {
+function rrgCartLineHTML(line, { editable = true, compact = false, deal = rrgPackageDeal(), paid = false, stockFn = null } = {}) {
   const vehicle = typeof rrgVehicle === 'function' ? rrgVehicle() : null;
   const fit = line.fitsVehicle
     ? (vehicle && typeof rrgVehicleGet === 'function' && rrgVehicleGet() === line.fitsVehicle
@@ -920,6 +997,8 @@ function rrgCartLineHTML(line, { editable = true, compact = false, deal = rrgPac
         ${line.variant ? `<span class="cart-line-meta">${rrgEsc(line.variant)}</span>` : ''}
         ${line.parts ? `<span class="cart-group-tag">Product set · ${line.parts.length} items</span><ul class="cart-group-items" aria-label="Included in this set">${line.parts.map(rrgPartRowHTML).join('')}${line.fitsVehicle ? rrgGuaranteeRowHTML(line.url, editable) : ''}</ul>` : ''}
         ${fit}
+        ${stockFn ? stockFn(line) : '' /* the cart page's stock line, above any stock warning */}
+        ${rrgCartLineStockNoteHTML(line, !!stockFn)}
         ${rrgIsRoofAccessory(line) ? rrgPackageCompatHTML(line, 'line') : '' /* Package Deal compatibility — on the accessory's line only, so each pairing shows once */}
         ${compact ? '' : `<span class="cart-line-meta">SKU ${rrgEsc(line.sku || '')}</span>`}
         ${editable ? `
@@ -1017,10 +1096,76 @@ function rrgPackageLineHTML(line, deal = rrgPackageDeal(), paid = false) {
   return `<dl class="cart-line-breakdown${active ? ' is-active' : ''}" aria-label="${RRG_PACKAGE_DEAL.name} price breakdown">${rows}</dl>`;
 }
 // BNPL line per region (AU: Afterpay 4 payments, Zip from $10/week). NZ/UK have none on live.
+// The instalment line, offering only the providers that will take this total (RRG_BNPL_LIMITS).
 function rrgBnplHTML(total) {
   const rc = rrgRegionCheckout();
   if (!rc.bnpl.length || !total) return '';
-  return `<p class="cart-bnpl">or 4 interest-free payments of <strong>${rrgMoney(total / 4)}</strong> with <b>Afterpay</b> · or from $10/week with <b>Zip</b></p>`;
+  const after = rc.bnpl.includes('afterpay') && rrgBnplOk('afterpay', total);
+  const zip = rc.bnpl.includes('zip') && rrgBnplOk('zip', total);
+  const parts = [
+    after ? `or 4 interest-free payments of <strong>${rrgMoney(total / 4)}</strong> with <b>Afterpay</b>` : '',
+    zip ? `${after ? '' : 'or '}from $10/week with <b>Zip</b>` : ''
+  ].filter(Boolean);
+  if (!parts.length) return '';
+  return `<p class="cart-bnpl">${parts.join(' · or ')}</p>`;
+}
+
+// ---- Express pay (PayPal / Google Pay per region): cart, mini-cart, checkout step 1 ----
+function rrgExpressPayHTML(label = 'or pay with') {
+  const ex = rrgRegionCheckout().express;
+  if (!ex.length) return '';
+  return `<div class="express-pay">${label ? `<span class="express-pay-label">${label}</span>` : ''}<div>${ex.map(p =>
+    `<button type="button" class="express-btn express-${p}" data-express="${p}" aria-label="Pay with ${RRG_PAYMENT_LABELS[p]}">${p === 'paypal' ? '<b>Pay</b>Pal' : '<b>G</b> Pay'}</button>`).join('')}</div>
+    <p class="express-pay-msg" role="status"></p></div>`;
+}
+document.addEventListener('click', e => {
+  const x = e.target.closest('[data-express]');
+  if (!x) return;
+  const msg = x.closest('.express-pay')?.querySelector('.express-pay-msg');
+  if (msg) msg.textContent = `Prototype: ${RRG_PAYMENT_LABELS[x.dataset.express]} opens its own payment window here, with the delivery address and contact details from your ${RRG_PAYMENT_LABELS[x.dataset.express]} account.`;
+});
+
+// ---- Stores: nearest to a postcode (cart + checkout share the Store Finder's approach) ----
+const rrgCartStores = () => RRG_STORE_NETWORK.flatMap(g => g.stores.map(st => ({ ...st, state: g.state })));
+function rrgNearestStores(postcode, from, n = 5) {
+  const stores = rrgCartStores();
+  let origin = stores.find(x => x.name === from);
+  const state = postcode && typeof postcodeToState === 'function' ? postcodeToState(postcode) : null;
+  if (state) origin = stores.find(x => x.state === state) || origin;
+  if (!origin) origin = stores.find(x => x.name === 'North Lakes');
+  return stores.map(x => ({ x, km: rrgKmBetween(origin, x) })).sort((a, b) => a.km - b.km).slice(0, n).map(r => r.x.name);
+}
+const rrgCheckoutSaved = () => { try { return JSON.parse(localStorage.getItem('rrgCheckout') || '{}'); } catch (e) { return {}; } };
+// The shopper's state for the caution-stock rules: their chosen collect store, else the saved store.
+function rrgShopperState() {
+  const name = rrgCheckoutSaved().store || (typeof rrgStoreContext === 'function' ? rrgStoreContext().store : 'North Lakes');
+  const st = rrgCartStores().find(x => x.name === name);
+  return st ? RRG_STATE_ABBR[st.state] : 'your state';
+}
+
+// ---- Stock + price notes on a cart line (spec.md §23.6, checkout-spec.md §12) ----
+// hasStockLine: the cart page already shows the stock status (incl. Special Order), so skip that note.
+function rrgCartLineStockNoteHTML(line, hasStockLine = false) {
+  const notes = [];
+  if (line.stock === 'special_order' && !hasStockLine) notes.push('<span class="cart-line-fit check">⏱ Special order: ready in 5–7 business days</span>');
+  if (line.stateStock === false) notes.push(`<span class="cart-line-fit check">Shipping only: none in stock at ${rrgShopperState()} stores</span>`);
+  if (line.caution && line.stockQty && line.qty >= line.stockQty) {
+    notes.push(`<span class="cart-line-fit check">${line.caution === 'tbd'
+      ? `Only ${line.stockQty} left. This item is being discontinued, so no more are coming.`
+      : `Only ${line.stockQty} left at this clearance price.`}</span>`);
+  }
+  if (line.addedPrice && line.addedPrice !== line.price) notes.push(`<span class="cart-line-note">Was ${rrgMoney(line.addedPrice)} when you added it</span>`);
+  return notes.join('');
+}
+// Click & Collect can't be chosen when any caution item has no stock in the shopper's state.
+const rrgCollectBlockedBy = (cart = rrgCartGet()) => cart.lines.find(l => l.stateStock === false) || null;
+const rrgCollectBlockedReason = line => `The ${rrgEsc(rrgShortName(rrgLineName(line)))} isn't in stock at ${rrgShopperState()} stores, so this order ships from our warehouse.`;
+// A sale ended while items sat in the cart: say so once, above the lines.
+function rrgPriceChangeNoticeHTML(cart = rrgCartGet()) {
+  const changed = cart.lines.filter(l => l.addedPrice && l.addedPrice !== l.price);
+  if (!changed.length) return '';
+  return rrgNoticeCardHTML('unknown', 'Prices have changed',
+    `${changed.length === 1 ? '1 item' : `${changed.length} items`} in your cart ${changed.length === 1 ? 'has' : 'have'} a new price since you added ${changed.length === 1 ? 'it' : 'them'}, because a sale has ended. The prices below are today's.`, '', 'cart-price-notice');
 }
 // Qty / remove buttons, delegated — works in the mini-cart and on the cart page.
 document.addEventListener('click', e => {
@@ -1040,7 +1185,9 @@ document.addEventListener('click', e => {
   if (!current) return;
   if (e.target.closest('[data-cart-remove]')) rrgCartSetQty(key, 0);
   const step = e.target.closest('[data-cart-qty]');
-  if (step) rrgCartSetQty(key, Math.max(0, current.qty + Number(step.dataset.cartQty)));
+  // Caution stock (spec.md §23.6 items 6–7): never more than we hold — no back-order at a clearance
+  // price, nothing more to come on a discontinued line. The line's note says why.
+  if (step) rrgCartSetQty(key, Math.max(0, Math.min(current.qty + Number(step.dataset.cartQty), current.caution && current.stockQty ? current.stockQty : Infinity)));
 });
 
 // ---- Mini-cart drawer (spec Section 2) ----
@@ -1083,6 +1230,7 @@ function rrgRenderMiniCart() {
   const inCart = new Set(cart.lines.map(l => l.key));
   const cross = RRG_DEMO_CROSS_SELLS.filter(p => !inCart.has(p.sku)).slice(0, 3);
   body.innerHTML = `
+    ${rrgPriceChangeNoticeHTML(cart)}
     <ul class="cart-lines">${rrgCartLinesHTML(cart.lines, { compact: true })}</ul>
     ${rrgAdapterNoticeHTML(cart)}
     ${rrgPackageCartNoticeHTML(cart)}
@@ -1095,14 +1243,18 @@ function rrgRenderMiniCart() {
         </ul>
       </div>` : ''}`;
   const ctx = typeof rrgStoreContext === 'function' ? rrgStoreContext() : { storeSet: false };
-  const fulfil = rc.collect
-    ? `<span class="mini-cart-collect"><strong>Free Click &amp; Collect</strong> ${ctx.storeSet ? `from ${ctx.store}` : 'from any store'}</span>`
-    : '<span class="mini-cart-collect">Delivery calculated at checkout</span>';
+  // Delivery is priced up front (checkout-spec.md §12): the cheapest option for this cart, so
+  // freight never first appears at checkout. Click & Collect stays free where it's allowed.
+  const deliveryFrom = `Delivery from ${rrgMoney(rrgDeliveryFrom(cart))}`;
+  const fulfil = rc.collect && !rrgCollectBlockedBy(cart)
+    ? `<span class="mini-cart-collect"><strong>Free Click &amp; Collect</strong> ${ctx.storeSet ? `from ${ctx.store}` : 'from any store'} · or ${deliveryFrom.toLowerCase()}</span>`
+    : `<span class="mini-cart-collect">${deliveryFrom}</span>`;
   document.getElementById('miniCartFoot').innerHTML = `
     <div class="mini-cart-subtotal"><span>Subtotal (${t.count} item${t.count === 1 ? '' : 's'})</span><strong>${rrgMoney(t.subtotal)}</strong></div>
     ${t.savings > 0 ? `<p class="mini-cart-savings">${typeof rrgSavingsLabel === 'function' ? rrgSavingsLabel() : "You're saving"} ${rrgMoney(t.savings)}</p>` : ''}
     ${fulfil}
     <a class="btn btn-cta btn-block" href="${RRG_PROTO}checkout/index.html">Checkout</a>
+    ${rrgExpressPayHTML('')}
     <a class="btn btn-outline btn-block" href="${RRG_PROTO}cart/index.html">View cart</a>
     ${rrgBnplHTML(t.subtotal)}`;
 }

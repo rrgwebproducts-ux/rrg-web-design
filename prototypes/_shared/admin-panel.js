@@ -121,6 +121,9 @@ function buildSiteAdminPanel(currentKey) {
           <option value="empty">Empty</option>
           <option value="accessories">Accessories (2 items)</option>
           <option value="full">Rack, bike rack, bundle + tank</option>
+          <option value="small">Water tank only (under Afterpay limit)</option>
+          <option value="stockIssues">Stock issues (discontinued, clearance, special order)</option>
+          <option value="priceChanged">Prices changed (sale ended)</option>
           <option value="roofBox">Roof box only (Package Deal)</option>
           <option value="packageDeal">Rack + roof box (Package Deal)</option>
           <option value="platformOnly">Pioneer platform only</option>

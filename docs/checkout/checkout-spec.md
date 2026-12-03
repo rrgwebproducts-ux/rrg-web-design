@@ -221,3 +221,126 @@ A roof rack + a qualifying roof-mounted accessory (roof boxes, roof-mounted bike
 - **Cart lines:** a qualifying accessory's price column is a **price breakdown** (2026-10-08, Brenton: a near-RRP sale price made "after-deal price over RRP struck" read as % off RRP). Applied: **RRP** (struck, only when on sale) / **Our price** / **Package Deal (10%)** −$X in the Package Deal colour / **You pay** in sale red ("You paid" on the order confirmation). No rack yet: RRP / **Our price** / greyed "Package Deal (10%) with a roof rack −$X". The deal is always worked out on our (sale) price. Compact lines (mini-cart, checkout, confirmation) run it full width under the line details. Spec.md §19.2 #12. All cart-line notes (compatibility, fit, stock) are 13px, plus the compatibility note (PDP brief 4.19).
 - **Unlike roofbox.co.uk:** no package SKUs, nothing blocks checkout, and either item can be removed on its own (the saving recalculates).
 - Demo presets (Site Admin → Demo cart): Roof box only · Rack + roof box · Platform + Motion 3 L (not compatible — still gets the discount, both lines carry the note).
+
+---
+
+## 12. Leak review: where the cart and checkout lose orders (Brenton, 2026-12-03; spec.md §36)
+
+Brenton asked for a pass over the cart and checkout for the gaps where we'd expect abandoned checkouts and lost conversions, then for all of them to be fixed in the design. Built and Playwright-checked the same day.
+
+### 12.1 Decisions (Brenton, 2026-12-03)
+
+| # | Leak | Decision |
+|---|---|---|
+| 1 | Freight first appeared at checkout, as a flat $19.95 that real oversized freight would never be | **Believable demo figures only, no postcode rate engine** ("it's just to show the designed mark"). **No free-shipping threshold**: we don't offer free shipping. |
+| 2 | Afterpay and Zip offered on any total, so a big order is declined at the last click | **Cap them at each provider's order limit.** |
+| 3 | Shoppers who leave checkout are gone for good | **Save the email as soon as it's typed**, before anything is submitted. Abandoned-checkout flow in Klaviyo. |
+| 4 | No way to see where people drop off | **Funnel events per step**: for the dev brief (12.4). |
+| 5 | Click & Collect skipped the address at step 1, then a card payment asked for a full billing address at step 2 | **A postcode, not an address.** The store is already chosen by postcode at step 1. |
+| 6 | Express pay only on the cart page; the mini-cart's Checkout skips it | **Express pay in the mini-cart too** (and at the top of checkout step 1). |
+| 7 | An open "Discount or gift card code" field sends shoppers off-site hunting for codes | Hide it when no code campaign is running. **But lifetime codes still exist** (Brenton unsure), so for now it's a quiet **"Have a code?"** link, collapsed. *Open: list the live codes; if none are lifetime, show the field only while a code campaign runs.* |
+| 8 | The cart's store picker was a 7-state dropdown | **Fix**: the checkout's postcode search. |
+| 9 | Everything else on the list (stock, caution rules, fitting, payment errors, price changes, PO boxes) | **Fix all of it.** |
+
+### 12.2 What changed
+
+**Freight (cart.js `RRG_FREIGHT`, `rrgFreightClass`, `rrgDeliveryOptions`).** Every line has a freight class worked out from its name (or a `freight` field): **parcel**, **bulky** (racks, bars, bike carriers, ladders, tanks) or **oversized** (roof boxes, rooftop tents, platforms, awnings, tubs). The order pays **one** delivery charge at its biggest item's rate.
+
+| | Parcel | Bulky | Oversized |
+|---|---|---|---|
+| AU Standard (1–3 metro, 3–5 regional) | $14.95 | $29.95 | $69.95 |
+| AU Express (next business day, metro) | $24.95 | $44.95 | not offered |
+| NZ Standard (2–5 business days) | $12.00 | $25.00 | $59.00 |
+| UK Standard (2–4 working days) | £6.95 | £14.95 | £29.95 |
+| UK Express (next working day) | £12.95 | £24.95 | not offered |
+
+DEMO figures that show the design. **Production (Marc):** carrier rates by postcode, weight and size.
+
+Where it shows:
+- **Mini-cart:** "Free Click & Collect from North Lakes · or delivery from $69.95" (AU), or "Delivery from $X". It replaces "Delivery calculated at checkout".
+- **Cart:** the Delivery choice says "From $X". The postcode field (**Get rates**) lists the options with their prices. Express is greyed out for oversized items, with the reason ("Not available for oversized items like the Rhino-Rack Pioneer 6 Platform Kit"). One line under the options explains the rate ("Oversized freight rate for the … One delivery charge per order."). Before a postcode, the Delivery row reads "From $X" and the total is labelled **Total before delivery**.
+- **Checkout step 1:** the same priced options, the same greyed Express and the same freight line.
+
+**Afterpay / Zip limits (`RRG_BNPL_LIMITS`: Afterpay $2,000, Zip $5,000; confirm both with the providers' merchant settings).**
+- The instalment line (mini-cart, cart) only names a provider that will take the total.
+- At step 2, an over-limit option is greyed out: "Available on orders up to $2,000".
+- A previously picked over-limit option falls back to card.
+
+**Express pay (`rrgExpressPayHTML`).**
+- Mini-cart: under Checkout.
+- Cart: as before, now shared code.
+- Checkout step 1: a new **Express checkout** section above Contact, with "or check out below".
+- Per region: AU and UK have PayPal and Google Pay, NZ has PayPal only.
+- The prototype shows a one-line note on click instead of the old browser alert.
+
+**Click & Collect billing.** A card payment on a Click & Collect order asks for the **billing postcode only** ("As on your card statement"). Delivery orders keep "Same as delivery address".
+
+**Store picker in the cart.** The chosen store shows with **Change**. Change opens a postcode search that lists the 3 nearest stores (`rrgNearestStores`, shared with checkout).
+
+**Stock on cart lines.**
+- Each line shows its own status. The cart used to say In Stock for every line.
+- Scott's caution rules (spec.md §23.6) are in:
+  - **Shipping only:** a caution item with no stock in the shopper's state says "Shipping only: none in stock at QLD stores". Click & Collect is then **greyed out in the cart and at checkout**, with the reason.
+  - **No back-order at a clearance price / nothing more to come:** the quantity can't go above stock on hand, and the line says why:
+    - "Only 1 left. This item is being discontinued, so no more are coming."
+    - "Only 2 left at this clearance price."
+  - **Special order** says "ready in 5–7 business days".
+- The shopper's state comes from their chosen collect store, else the saved store.
+- *Not built:* splitting one SKU into a clearance line and a full-price line (§23.6 item 7). The quantity cap covers it for now.
+
+**Price changed since it went in the cart.** When a sale ends while items sit in the cart:
+- the cart and mini-cart show a "Prices have changed" notice card
+- each affected line says "Was $799.00 when you added it"
+
+**PO boxes.** With bulky or oversized freight in the order, a PO Box, locked bag or parcel locker in the street field is an inline error: "We can't deliver oversized freight to a PO Box or parcel locker. Use a street address, or choose Click & Collect."
+
+**Payment errors (step 2).** Each is a notice card at the top of step 2, nothing typed is lost, and the card fields are cleared:
+- **Payment declined:** "Your card was declined, so no money has been taken…"
+- **Payment not finished:** "You left PayPal before paying, so your order hasn't been placed…"
+
+**Fitting reassurance.** The cart's trust row adds **Fitting at our stores** (links to Installation; AU and NZ only). Fitting is still booked on the confirmation page (decision 4). This only answers "can I get it fitted?" before they buy.
+
+**Discount code.** **Have a code?** as a quiet underlined link that opens the field (see 12.1 #7).
+
+### 12.3 Abandoned checkout: save the email early (for Marc)
+
+- **When:** on blur of the email field, as soon as it holds a valid address, before Continue is pressed. Not on every keystroke.
+- **What:**
+  - Save it to the Magento quote, as the guest email.
+  - Identify the shopper in Klaviyo with the cart: the **Started Checkout** event, carrying the cart lines, total and a checkout link that restores the cart.
+- **Flow:** Klaviyo's abandoned-checkout flow, with a cart-restore link. It ends when the order is placed.
+- **Consent:** abandoned-checkout emails are commercial messages. Check that they meet the Spam Act (AU), the Unsolicited Electronic Messages Act (NZ) and PECR (UK). The marketing opt-in stays unticked and is separate from this. Every email carries an unsubscribe. *Open: Brenton to confirm with whoever owns compliance.*
+- The prototype saves the email (and `emailCaptured`) on blur. There's nothing to see.
+
+### 12.4 Funnel events (for Marc; dev brief)
+
+Fire GA4 ecommerce events at each step, with items and value, so drop-off can be measured per step and per device:
+
+| Step | Event |
+|---|---|
+| Mini-cart opened / cart page viewed | `view_cart` |
+| Checkout started (step 1 shown) | `begin_checkout` |
+| Delivery or Click & Collect chosen + Continue | `add_shipping_info` (`shipping_tier`: collect / standard / express) |
+| Payment method chosen + Place order pressed | `add_payment_info` (`payment_type`) |
+| Express pay button pressed (any page) | `add_payment_info` with `payment_type` paypal / googlepay and a `location` param (minicart / cart / checkout) |
+| Payment declined / returned unpaid | custom `payment_failed` (`reason`: declined / cancelled, `payment_type`) |
+| Order placed | `purchase` |
+| Email captured on blur | custom `checkout_email_captured` (no email in the payload) |
+
+### 12.5 Demo controls
+
+- **Site Admin → Demo cart:**
+  - **Water tank only (under Afterpay limit)**
+  - **Stock issues (discontinued, clearance, special order)**
+  - **Prices changed (sale ended)**
+- **Payment results:** `checkout/index.html?payresult=declined` (card) or `?payresult=cancelled` (PayPal, Google Pay, Afterpay, Zip). Each shows once, then the order goes through.
+- **Component Library:**
+  - new **Checkout — Payment** widget (over the Afterpay limit, Click & Collect billing postcode, card declined, back from PayPal unpaid)
+  - new variants on Cart Line (stock issues, prices changed), Cart Summary (delivery rates, under the Afterpay limit, Click & Collect blocked, choosing a store), Checkout — Details (blocked + oversized) and the Mini-cart (prices changed, NZ)
+
+### 12.6 Still open
+
+- **Bank transfer (EFT):** keep it as an online method? Orders sit unpaid until the money clears (Section 9).
+- **Afterpay and Zip limits:** confirm the real figures.
+- **Lifetime discount codes:** which exist (12.1 #7).
+- **Abandoned-checkout consent:** confirm (12.3).

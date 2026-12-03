@@ -49,6 +49,9 @@
     <div class="checkout-forms">
       <!-- Step 1 — Details & delivery -->
       <form class="checkout-step" id="stepShipping" novalidate>
+        <!-- Express checkout (checkout-spec.md §12): the mini-cart's Checkout skips the cart page, so
+             wallet shoppers need the one-tap option here too. Per region: AU/UK PayPal + Google Pay, NZ PayPal. -->
+        <section class="co-section co-express" id="coExpress"></section>
         <section class="co-section">
           <h2>Contact</h2>
           <div id="coContact"></div>
@@ -121,12 +124,15 @@ const coRegion = () => (typeof currentRegion === 'undefined' ? 'AU' : currentReg
 // Nothing to check out → back to the (empty) cart, as Magento does.
 if (!rrgCartGet().lines.length) location.replace('../cart/index.html');
 
+// Click & Collect is off when a caution item has no stock in the shopper's state (spec.md §23.6),
+// and a delivery option is off when it can't carry the cart (express + oversized freight).
+const coCanCollect = () => rrgRegionCheckout().collect && !rrgCollectBlockedBy();
 function coMethod() {
-  const rc = rrgRegionCheckout();
   const m = co().method;
-  if (m === 'collect' && rc.collect) return 'collect';
-  if (m && m !== 'collect' && rc.delivery.some(d => d.key === m)) return m;
-  return rc.collect ? 'collect' : rc.delivery[0].key;
+  const opts = rrgDeliveryOptions().filter(d => d.available);
+  if (m === 'collect' && coCanCollect()) return 'collect';
+  if (m && m !== 'collect' && opts.some(d => d.key === m)) return m;
+  return coCanCollect() ? 'collect' : opts[0].key;
 }
 function coStore() {
   const s = co().store;
@@ -195,13 +201,7 @@ function storeCardHTML(name, { selectable = false, checked = false } = {}) {
 }
 // Stores nearest a postcode (its state's first store as the anchor, then by distance) or, with
 // no postcode, nearest the currently chosen store — the Store Finder's approach, not 7 accordions.
-function nearestStores(postcode, from) {
-  let origin = CO_STORES.find(x => x.name === from);
-  const state = postcode && typeof postcodeToState === 'function' ? postcodeToState(postcode) : null;
-  if (state) origin = CO_STORES.find(x => x.state === state) || origin;
-  if (!origin) origin = CO_STORES.find(x => x.name === 'North Lakes');
-  return CO_STORES.map(x => ({ x, km: rrgKmBetween(origin, x) })).sort((a, b) => a.km - b.km).slice(0, 5).map(r => r.x.name);
-}
+const nearestStores = (postcode, from) => rrgNearestStores(postcode, from, 5); // shared with the cart (cart.js)
 
 function renderMethod() {
   const rc = rrgRegionCheckout();
@@ -209,13 +209,15 @@ function renderMethod() {
   const method = coMethod();
   const store = coStore();
   $('coMethodHeading').textContent = rc.collect ? 'How do you want to get it?' : 'Delivery';
+  const blockedBy = rc.collect ? rrgCollectBlockedBy() : null;
   const choice = rc.collect ? `
     <div class="co-method-choice" role="radiogroup" aria-label="Delivery method">
-      <label class="co-method${method === 'collect' ? ' is-selected' : ''}"><input type="radio" name="coMethod" value="collect"${method === 'collect' ? ' checked' : ''}>
-        <span><strong>Click &amp; Collect</strong><span>Free · from one of our stores</span></span></label>
+      <label class="co-method${method === 'collect' ? ' is-selected' : ''}${blockedBy ? ' is-disabled' : ''}"><input type="radio" name="coMethod" value="collect"${method === 'collect' ? ' checked' : ''}${blockedBy ? ' disabled' : ''}>
+        <span><strong>Click &amp; Collect</strong><span>${blockedBy ? 'Not available for this order' : 'Free · from one of our stores'}</span></span></label>
       <label class="co-method${method !== 'collect' ? ' is-selected' : ''}"><input type="radio" name="coMethod" value="delivery"${method !== 'collect' ? ' checked' : ''}>
-        <span><strong>Delivery</strong><span>To your door, from ${rrgMoney(rc.delivery[0].price)}</span></span></label>
-    </div>` : '';
+        <span><strong>Delivery</strong><span>To your door, from ${rrgMoney(rrgDeliveryFrom())}</span></span></label>
+    </div>
+    ${blockedBy ? `<p class="cart-fulfil-blocked">${rrgCollectBlockedReason(blockedBy)}</p>` : ''}` : '';
   let detail;
   if (method === 'collect') {
     const changing = s.changingStore || !store;
@@ -236,7 +238,8 @@ function renderMethod() {
         <p class="co-note">We'll SMS you when it's ready. Orders are held for 14 days.</p>
       </div>`;
   } else {
-    const opt = rc.delivery.find(d => d.key === method) || rc.delivery[0];
+    const opts = rrgDeliveryOptions();
+    const opt = rrgDeliveryOption(method);
     detail = `
       <div class="booking-grid co-address">
         ${field('street', 'Street address', 'autocomplete="address-line1" required', true)}
@@ -251,9 +254,10 @@ function renderMethod() {
       </div>
       <fieldset class="co-ship-options" data-field="deliveryOption">
         <legend>Delivery option</legend>
-        ${rc.delivery.map(d => `
-          <label class="co-ship-option${d.key === opt.key ? ' is-selected' : ''}"><input type="radio" name="coShip" value="${d.key}"${d.key === opt.key ? ' checked' : ''}>
-            <span><strong>${d.label}</strong><span>${d.eta}</span></span><b>${rrgMoney(d.price)}</b></label>`).join('')}
+        ${opts.map(d => `
+          <label class="co-ship-option${d.key === opt.key ? ' is-selected' : ''}${d.available ? '' : ' is-disabled'}"><input type="radio" name="coShip" value="${d.key}"${d.key === opt.key ? ' checked' : ''}${d.available ? '' : ' disabled'}>
+            <span><strong>${d.label}</strong><span>${d.available ? d.eta : d.reason}</span></span><b>${d.available ? rrgMoney(d.price) : ''}</b></label>`).join('')}
+        ${rrgFreightNoteHTML()}
       </fieldset>`;
   }
   $('coMethod').innerHTML = choice + detail;
@@ -270,6 +274,9 @@ function renderDetails() {
 }
 
 function renderShipping() {
+  $('coExpress').innerHTML = rrgRegionCheckout().express.length
+    ? `<h2>Express checkout</h2>${rrgExpressPayHTML('')}<p class="co-or"><span>or check out below</span></p>` : '';
+  $('coExpress').hidden = !rrgRegionCheckout().express.length;
   renderContact();
   renderMethod();
   renderDetails();
@@ -282,10 +289,19 @@ document.addEventListener('input', e => {
   if (!f || !e.target.name || e.target.type === 'radio') return;
   coSave({ [e.target.name]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 });
+// Abandoned-checkout capture (checkout-spec.md §12): the email is kept the moment a valid one is
+// typed (on blur), before Continue is pressed. Production: Magento saves it to the quote and
+// identifies the shopper in Klaviyo (Started Checkout), so the abandoned-checkout flow can reach them.
+document.addEventListener('focusout', e => {
+  if (e.target.name !== 'email' || !e.target.closest('#coContact')) return;
+  const email = e.target.value.trim();
+  if (/^\S+@\S+\.\S+$/.test(email)) coSave({ email, emailCaptured: new Date().toISOString() });
+});
 document.addEventListener('change', e => {
   if (e.target.name === 'coMethod') {
-    const rc = rrgRegionCheckout();
-    coSave({ method: e.target.value === 'collect' ? 'collect' : (co().lastDelivery || rc.delivery[0].key), deliveryChosen: e.target.value === 'collect' ? co().deliveryChosen : true });
+    const opts = rrgDeliveryOptions().filter(d => d.available);
+    const last = co().lastDelivery;
+    coSave({ method: e.target.value === 'collect' ? 'collect' : (opts.some(d => d.key === last) ? last : opts[0].key), deliveryChosen: e.target.value === 'collect' ? co().deliveryChosen : true });
     renderMethod(); renderDetails(); renderSummary();
   } else if (e.target.name === 'coShip') {
     coSave({ method: e.target.value, lastDelivery: e.target.value, deliveryChosen: true });
@@ -338,6 +354,8 @@ $('stepShipping').addEventListener('submit', e => {
     if (!coStore() || s.changingStore) errors.store = 'Choose the store you’ll collect from.';
   } else {
     if (!(s.street || '').trim()) errors.street = 'Enter your street address.';
+    // Bulky and oversized freight goes by courier to a street address only.
+    else if (rrgCartNeedsStreetAddress() && RRG_PO_BOX_RE.test(s.street)) errors.street = `We can't deliver ${RRG_FREIGHT_LABEL[rrgCartFreight().cls].toLowerCase()} to a PO Box or parcel locker. Use a street address${coCanCollect() ? ', or choose Click & Collect' : ''}.`;
     if (!(s.suburb || '').trim()) errors.suburb = coRegion() === 'UK' ? 'Enter your town or city.' : 'Enter your suburb.';
     if (rrgRegionCheckout().regionOptions && !s.region) errors.region = `Choose your ${rrgRegionCheckout().regionLabel.toLowerCase()}.`;
     if (!(s.postcode || '').trim()) errors.postcode = `Enter your ${rrgRegionCheckout().postcodeLabel.toLowerCase()}.`;
@@ -357,26 +375,52 @@ function renderPayment() {
   const s = co();
   const method = coMethod();
   const t = renderSummary();
-  const opt = rc.delivery.find(d => d.key === method);
-  $('coReview').innerHTML = `
+  const opt = method === 'collect' ? null : rrgDeliveryOption(method);
+  $('coReview').innerHTML = `${payResultHTML()}
     <div class="co-review-row"><span>Contact</span><p>${esc(s.email || '')}<br>${esc([s.first, s.last].filter(Boolean).join(' '))} · ${esc(s.phone || '')}</p><a href="#shipping">Change</a></div>
     <div class="co-review-row"><span>${method === 'collect' ? 'Collect from' : 'Deliver to'}</span><p>${method === 'collect'
       ? `<strong>${esc(coStore())}</strong> · Ready within 2 business days<br>Free Click &amp; Collect`
       : `${esc(s.street || '')}, ${esc(s.suburb || '')} ${esc(s.region || '')} ${esc(s.postcode || '')}<br>${opt.label} · ${opt.eta} · ${rrgMoney(opt.price)}`}</p><a href="#shipping">Change</a></div>`;
-  const pay = rc.payments.includes(s.payment) ? s.payment : 'card';
-  $('coPayments').innerHTML = rc.payments.map(p => `
-    <label class="co-pay${p === pay ? ' is-selected' : ''}">
-      <input type="radio" name="coPay" value="${p}"${p === pay ? ' checked' : ''}>
+  const pay = coPayMethod(t.total);
+  // Afterpay / Zip over their order limit (RRG_BNPL_LIMITS) are shown greyed with the reason,
+  // not offered and then declined at the last click.
+  $('coPayments').innerHTML = rc.payments.map(p => {
+    const ok = rrgBnplOk(p, t.total);
+    return `
+    <label class="co-pay${p === pay ? ' is-selected' : ''}${ok ? '' : ' is-disabled'}">
+      <input type="radio" name="coPay" value="${p}"${p === pay ? ' checked' : ''}${ok ? '' : ' disabled'}>
       <span class="co-pay-label"><strong>${RRG_PAYMENT_LABELS[p]}</strong>${p === 'card' ? `<span class="co-pay-cards">${rc.cards.map(c => `<i>${PAY_ICONS[c]}</i>`).join('')}</span>` : ''}
-        ${p === 'afterpay' ? `<span>4 interest-free payments of ${rrgMoney(t.total / 4)}</span>` : ''}${p === 'zip' ? '<span>Buy now, pay later from $10/week</span>' : ''}</span>
+        ${!ok ? `<span>Available on orders up to ${rrgMoney(RRG_BNPL_LIMITS[p])}</span>`
+          : p === 'afterpay' ? `<span>4 interest-free payments of ${rrgMoney(t.total / 4)}</span>` : p === 'zip' ? '<span>Buy now, pay later from $10/week</span>' : ''}</span>
     </label>
-    ${p === pay ? `<div class="co-pay-detail">${payDetail(p)}</div>` : ''}`).join('');
+    ${p === pay ? `<div class="co-pay-detail">${payDetail(p)}</div>` : ''}`;
+  }).join('');
   // Wallets and buy-now-pay-later collect billing themselves.
   const needsBilling = ['card', 'eft'].includes(pay);
   $('coBillingSection').hidden = !needsBilling;
+  // Click & Collect: no address was asked for, so card billing is the postcode only (checkout-spec
+  // §12, Brenton 2026-12-03) — the gateway's address check only needs that.
   $('coBilling').innerHTML = method !== 'collect' ? `
     <label class="co-check"><input type="checkbox" name="billingSame"${s.billingSame !== false ? ' checked' : ''}> Same as delivery address</label>
-    ${s.billingSame === false ? billingFields() : ''}` : `<p class="co-sub">Needed for card payments.</p>${billingFields()}`;
+    ${s.billingSame === false ? billingFields() : ''}` : `<div class="booking-grid">${field('billPostcode', `Billing ${rc.postcodeLabel.toLowerCase()}`, 'autocomplete="billing postal-code" required', false, 'As on your card statement.')}</div>`;
+}
+// The chosen payment method, falling back to card if it isn't offered (or is over its limit).
+function coPayMethod(total) {
+  const rc = rrgRegionCheckout();
+  const p = co().payment;
+  return rc.payments.includes(p) && rrgBnplOk(p, total) ? p : 'card';
+}
+// Payment result states (checkout-spec.md §12), shown at the top of step 2. Demo: ?payresult=
+// declined (the card is declined) or cancelled (the shopper came back from PayPal / Afterpay /
+// Zip / Google Pay without paying). Nothing typed is lost; card fields are cleared.
+const PAY_RESULT = new URLSearchParams(location.search).get('payresult');
+function payResultHTML() {
+  const r = co().payError;
+  if (!r) return '';
+  const body = r.kind === 'declined'
+    ? 'Your card was declined, so no money has been taken. Check the details, try another card, or choose a different way to pay.'
+    : `You left ${esc(r.provider)} before paying, so your order hasn't been placed. Choose how you'd like to pay and try again.`;
+  return rrgNoticeCardHTML('no_fit', r.kind === 'declined' ? 'Payment declined' : 'Payment not finished', body, '', 'co-pay-error');
 }
 function billingFields() {
   const rc = rrgRegionCheckout();
@@ -401,14 +445,13 @@ function payDetail(p) {
   return '';
 }
 document.addEventListener('change', e => {
-  if (e.target.name === 'coPay') { coSave({ payment: e.target.value }); renderPayment(); }
+  if (e.target.name === 'coPay') { coSave({ payment: e.target.value, payError: null }); renderPayment(); }
   if (e.target.name === 'billingSame') { coSave({ billingSame: e.target.checked }); renderPayment(); }
 });
 $('stepPayment').addEventListener('submit', e => {
   e.preventDefault();
   const s = co();
-  const rc = rrgRegionCheckout();
-  const pay = rc.payments.includes(s.payment) ? s.payment : 'card';
+  const pay = coPayMethod(rrgCartTotals(rrgCartGet(), coMethod()).total);
   const errors = {};
   if (pay === 'card') {
     if ((s.cardNumber || '').replace(/\s/g, '').length < 12) errors.cardNumber = 'Enter your card number.';
@@ -416,13 +459,26 @@ $('stepPayment').addEventListener('submit', e => {
     if (!/^\d{3,4}$/.test((s.cardCvc || '').trim())) errors.cardCvc = 'Enter the 3 or 4 digit code.';
     if (!(s.cardName || '').trim()) errors.cardName = 'Enter the name on the card.';
   }
-  const billingNeeded = ['card', 'eft'].includes(pay) && (coMethod() === 'collect' || s.billingSame === false);
-  if (billingNeeded) {
+  const billingCard = ['card', 'eft'].includes(pay);
+  if (billingCard && coMethod() === 'collect') {
+    if (!(s.billPostcode || '').trim()) errors.billPostcode = 'Enter the billing postcode.';
+  } else if (billingCard && s.billingSame === false) {
     if (!(s.billStreet || '').trim()) errors.billStreet = 'Enter the billing street address.';
     if (!(s.billSuburb || '').trim()) errors.billSuburb = 'Enter the billing suburb.';
     if (!(s.billPostcode || '').trim()) errors.billPostcode = 'Enter the billing postcode.';
   }
   if (!showErrors(e.target, errors)) return;
+  // Demo payment results (?payresult=declined | cancelled) — once each, then the order goes through.
+  const redirect = ['paypal', 'googlepay', 'afterpay', 'zip'].includes(pay);
+  if (PAY_RESULT && !co().payResultShown && ((PAY_RESULT === 'declined' && pay === 'card') || (PAY_RESULT === 'cancelled' && redirect))) {
+    coSave({ payResultShown: true, cardNumber: '', cardExpiry: '', cardCvc: '',
+      payError: { kind: PAY_RESULT, provider: RRG_PAYMENT_LABELS[pay] } });
+    renderPayment();
+    window.scrollTo(0, 0);
+    document.querySelector('.co-pay-error')?.setAttribute('tabindex', '-1');
+    document.querySelector('.co-pay-error')?.focus();
+    return;
+  }
   placeOrder(pay);
 });
 
@@ -432,7 +488,7 @@ function placeOrder(pay) {
   const cart = rrgCartGet();
   const method = coMethod();
   const t = rrgCartTotals(cart, method);
-  const opt = rrgRegionCheckout().delivery.find(d => d.key === method);
+  const opt = method === 'collect' ? null : rrgDeliveryOption(method, cart);
   const order = {
     number: String(100045000 + Math.floor(Math.random() * 999)), placed: new Date().toISOString(), region: coRegion(),
     email: s.email, first: s.first, last: s.last, phone: s.phone,
@@ -465,6 +521,8 @@ function showStep() {
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', showStep);
+// Component Library: open step 2 (the frame seeds rrgCheckout with shippingDone + details).
+window.rrgCheckoutShowPayment = () => { coSave({ shippingDone: true }); location.hash = '#payment'; };
 ['rrg-region-change', 'rrg-session-change', 'rrg-cart-change'].forEach(ev => document.addEventListener(ev, () => {
   if (!rrgCartGet().lines.length) { location.replace('../cart/index.html'); return; }
   if (location.hash === '#payment' && co().shippingDone) renderPayment(); else renderShipping();

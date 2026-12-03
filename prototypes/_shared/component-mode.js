@@ -50,8 +50,7 @@
   if (orderMethod) lazy.rrgLastOrder = () => {
     if (typeof rrgCartGet !== 'function') return;
     const cart = rrgCartGet();
-    const options = rrgRegionCheckout().delivery;
-    const opt = options.find(d => d.key === 'standard') || options[0];
+    const opt = rrgDeliveryOption('standard', cart); // priced for the cart's freight class (cart.js)
     const method = orderMethod === 'collect' ? 'collect' : opt.key;
     local.setItem('rrgLastOrder', JSON.stringify({
       number: '100045123', placed: new Date().toISOString(), region: 'AU',

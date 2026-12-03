@@ -2111,3 +2111,23 @@ Built over 2026-11-24 → 2026-11-30 (commits c3282f0..cfff45f); this section is
 - Always "please note" suggestions, never warnings or gates, and only for common cases; over-warning rare cases suppresses sales.
 
 **Still open from earlier meetings:** disclaimer copy; multi-adapter example; platforms after launch; Marc check on group-cart feasibility; dev-brief write-up (PDP brief + PLP brief for `rack_range`).
+
+## 36. Cart + checkout leak review (Brenton, 2026-12-03). BUILT, IN REVIEW
+
+The full write-up is in `docs/checkout/checkout-spec.md` Section 12. Brenton asked where the current cart and checkout design would lose orders, then for all of it to be fixed. (§35 is skipped: the cart code already cites a §35 for group products that was never written up.)
+
+1. ✅ **Freight shown up front:** believable demo rates by freight class (parcel / bulky / oversized), one charge per order. "Delivery from $X" in the mini-cart. Priced options in the cart and checkout. Express is off for oversized items. **No free-shipping threshold** (not offered). No postcode rate engine: that's Marc's carrier integration.
+2. ✅ **Afterpay ($2,000) and Zip ($5,000) capped:** only offered under their limits, greyed out with the reason at payment. Limits to confirm.
+3. ✅ **Abandoned checkout:** the email is saved on blur, before submit. Klaviyo Started Checkout + abandoned-checkout flow for Marc. Consent to confirm.
+4. ✅ **Funnel events** per step for the dev brief (checkout-spec 12.4).
+5. ✅ **Click & Collect billing:** postcode only.
+6. ✅ **Express pay** in the mini-cart and at the top of checkout step 1.
+7. ✅ **"Have a code?"** quiet link. **Open:** which lifetime codes exist. If none, show the field only during code campaigns.
+8. ✅ **Cart store picker:** a postcode search for the nearest stores, not a 7-state dropdown.
+9. ✅ **Stock on cart lines** + Scott's caution rules (§23.6): shipping-only items block Click & Collect in the cart and checkout, and the quantity is capped at stock on hand for discontinued and clearance lines. Special order says so.
+10. ✅ **Price changed** since it went in the cart (a sale ended): a notice + "Was $X when you added it".
+11. ✅ **No PO Box / parcel locker** for bulky or oversized freight.
+12. ✅ **Payment declined / returned unpaid** states at step 2.
+13. ✅ **"Fitting at our stores"** in the cart's trust row (AU and NZ).
+
+**Still open:** bank transfer (EFT) as an online method, the Afterpay and Zip limits, lifetime codes, abandoned-checkout consent.
