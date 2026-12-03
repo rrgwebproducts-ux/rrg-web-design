@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../_shared/favicon.ico">
+<title>Cart &amp; Checkout: What's Changing | Roof Racks Galore</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Lato:wght@400;700;900&display=swap">
+<!-- Team explainer: the live cart + checkout vs the redesign, side by side (spec.md §36,
+     docs/checkout/checkout-spec.md §12). Same content as the Claude Doc of the same name.
+     Live checked 2026-12-03 (no order placed, cart emptied afterwards). Not indexed. -->
+<style>
+  :root{--red:#C8102E;--text:#1A1A1A;--grey:#5C5C5C;--line:#E2E2E2;--bg:#F6F6F6;--live:#7A7A7A;--new:#1E7A34;--gold:#FFC845;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:Lato,system-ui,sans-serif;color:var(--text);background:#fff;line-height:1.55;font-size:16px;}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px;}
+  header.top{border-bottom:4px solid var(--red);padding:28px 0 22px;}
+  header.top img{height:34px;display:block;margin-bottom:18px;}
+  h1,h2,h3{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.01em;line-height:1.1;margin:0;}
+  h1{font-size:44px;}
+  h2{font-size:32px;margin:56px 0 10px;padding-top:12px;border-top:1px solid var(--line);}
+  h3{font-size:22px;margin:28px 0 10px;}
+  .meta{color:var(--grey);font-size:14px;margin-top:8px;}
+  .lead{font-size:19px;max-width:820px;margin:16px 0 0;}
+  p{max-width:860px;}
+  nav.toc{margin:24px 0 0;display:flex;flex-wrap:wrap;gap:8px;}
+  nav.toc a{font-size:14px;font-weight:700;color:var(--text);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:#fff;}
+  nav.toc a:hover{border-color:var(--text);}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:18px 0 8px;align-items:start;}
+  .pair.single{grid-template-columns:minmax(0,760px);}
+  figure{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px;}
+  figure a{display:block;max-height:720px;overflow:hidden;border-radius:4px;border:1px solid var(--line);background:#fff;position:relative;}
+  figure a.tall::after{content:"Click to see the full page";position:absolute;left:0;right:0;bottom:0;padding:40px 0 10px;text-align:center;font-size:13px;font-weight:700;color:var(--text);background:linear-gradient(transparent,#fff 70%);}
+  figure img{display:block;width:100%;height:auto;}
+  figure a.whole{max-height:none;max-width:460px;margin:0 auto;}
+  figcaption{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;}
+  .tag{display:inline-block;font-size:12px;font-weight:900;padding:3px 8px;border-radius:3px;color:#fff;}
+  .tag.live{background:var(--live);} .tag.new{background:var(--new);}
+  figcaption span.note{font-weight:400;text-transform:none;letter-spacing:0;color:var(--grey);font-size:13px;}
+  table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:15px;}
+  th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line);}
+  thead th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--grey);border-bottom:2px solid var(--text);}
+  tbody th{font-weight:900;width:20%;}
+  td.live{color:#444;width:36%;} td.new{width:44%;}
+  thead th.live{color:var(--live);} thead th.new{color:var(--new);}
+  .callout{border-left:4px solid var(--gold);background:#FFF8E1;padding:12px 16px;border-radius:0 6px 6px 0;max-width:860px;margin:16px 0;}
+  ul,ol{max-width:860px;padding-left:22px;} li{margin:4px 0;}
+  ul.checks{list-style:none;padding-left:0;} ul.checks li{padding-left:28px;position:relative;margin:8px 0;}
+  ul.checks li::before{content:"";position:absolute;left:0;top:3px;width:16px;height:16px;border:2px solid var(--text);border-radius:3px;}
+  .phase2{display:inline-block;font-size:11px;font-weight:900;text-transform:uppercase;background:#E8EEF7;color:#0A4FA0;padding:2px 7px;border-radius:3px;margin-left:6px;vertical-align:2px;}
+  footer{margin:64px 0 0;padding:24px 0 40px;border-top:1px solid var(--line);color:var(--grey);font-size:14px;}
+  footer a{color:var(--text);}
+  @media (max-width:820px){
+    .pair{grid-template-columns:1fr;}
+    h1{font-size:34px;} h2{font-size:26px;}
+    table{font-size:14px;} th,td{padding:8px 6px;}
+    tbody th{width:auto;}
+    .scroll{overflow-x:auto;} .scroll table{min-width:620px;}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <img src="../_shared/headerlogo.png" alt="Roof Racks Galore">
+    <h1>Cart &amp; Checkout: What's Changing</h1>
+    <p class="meta">Live site checked 3 December 2026 · Prepared by Brenton Cooley</p>
+    <p class="lead">The new cart and checkout show the full cost earlier, ask for less, and stop shoppers hitting dead ends at the last step. This page compares the live roofracksgalore.com.au flow with the redesign, one step at a time, so everyone knows what's coming before Marc builds it.</p>
+    <p>Every screenshot uses the same two items on both sides: a <strong>Thule Motion 3 L roof box</strong> and a <strong>Thule WingBar Edge roof rack for the Ford Ranger</strong>. No live order was placed, and the live cart was emptied afterwards. Anything marked <span class="phase2">Phase 2</span> is designed but won't be in the first launch.</p>
+    <nav class="toc" aria-label="On this page">
+      <a href="#glance">At a glance</a>
+      <a href="#drawer">1. Cart drawer</a>
+      <a href="#cart">2. Cart page</a>
+      <a href="#step1">3. Checkout: details</a>
+      <a href="#step2">4. Checkout: payment</a>
+      <a href="#confirm">5. Confirmation</a>
+      <a href="#behind">6. Behind the scenes</a>
+      <a href="#later">7. Later + open questions</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<h2 id="glance">At a glance</h2>
+<p>The ten changes the team will notice most:</p>
+<div class="scroll"><table>
+  <thead><tr><th>What</th><th class="live">Live site today</th><th class="new">New design</th></tr></thead>
+  <tbody>
+    <tr><th>After Add to Cart</th><td class="live">Drawer with <strong>Proceed to Cart</strong> only, plus a fitting promo</td><td class="new">Drawer with <strong>Checkout</strong>, PayPal / Google Pay and <strong>View cart</strong>; no promo</td></tr>
+    <tr><th>Delivery cost</th><td class="live">Found by opening "Estimate Shipping and Tax" in the cart</td><td class="new">"Delivery from $X" in the drawer; priced options in the cart</td></tr>
+    <tr><th>Tax</th><td class="live">"Tax" shown as its own line, which reads like an extra charge</td><td class="new">One total, with "Includes GST of $X" under it</td></tr>
+    <tr><th>Stock on cart lines</th><td class="live">Not shown</td><td class="new">Each line shows its stock, plus shipping-only and last-units warnings</td></tr>
+    <tr><th>Click &amp; Collect</th><td class="live">Full delivery address first, then 7 state accordions to find a store</td><td class="new">Choose Click &amp; Collect <strong>first</strong>, pick a store by postcode, no address</td></tr>
+    <tr><th>Afterpay / Zip</th><td class="live">Afterpay "available for orders between $1 – $20,000"; Zip on every total</td><td class="new">Same limits, but an over-limit option is greyed out with the reason instead of failing at the last click</td></tr>
+    <tr><th>Discount code</th><td class="live">An open field in the cart</td><td class="new">A small "Have a code?" link</td></tr>
+    <tr><th>Payment problems</th><td class="live">Not checked (it needs a real payment)</td><td class="new">Clear "Payment declined" and "Payment not finished" messages</td></tr>
+    <tr><th>Fitting</th><td class="live">Promoted in the drawer, before the sale</td><td class="new">Booked on the order confirmation page, after the sale</td></tr>
+    <tr><th>Bundles and sets</th><td class="live">Split into their separate parts in the cart</td><td class="new">One card for the set, with its parts listed under it</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="drawer">1. Adding to cart (the cart drawer)</h2>
+<p>The drawer now lets shoppers go straight to checkout, and shows what delivery will roughly cost.</p>
+<div class="pair">
+  <figure><figcaption><span class="tag live">Live today</span><span class="note">Proceed to Cart only; the rack arrives as bars, legs and a $0 guarantee line</span></figcaption><a class="whole" href="img/live-drawer.png" target="_blank" rel="noopener"><img src="img/live-drawer.png" alt="Live cart drawer: Item Added To Your Cart, the rack split into separate bars, legs and guarantee lines, Proceed to Cart" loading="lazy"></a></figure>
+  <figure><figcaption><span class="tag new">New design</span><span class="note">Checkout + express pay; the rack is one set card</span></figcaption><a class="whole" href="img/new-drawer.png" target="_blank" rel="noopener"><img src="img/new-drawer.png" alt="New cart drawer: the two items, the rack as one set card, delivery from $69.95, Checkout, PayPal and Google Pay, View cart" loading="lazy"></a></figure>
+</div>
+<div class="scroll"><table>
+  <thead><tr><th></th><th class="live">Live site today</th><th class="new">New design</th></tr></thead>
+  <tbody>
+    <tr><th>Main button</th><td class="live"><strong>Proceed to Cart</strong> (one more page before checkout)</td><td class="new"><strong>Checkout</strong>, with <strong>View cart</strong> underneath</td></tr>
+    <tr><th>Express pay</th><td class="live">None</td><td class="new">PayPal and Google Pay buttons (NZ: PayPal)</td></tr>
+    <tr><th>Delivery</th><td class="live">Not mentioned</td><td class="new">"Free Click &amp; Collect from North Lakes · or delivery from $69.95"</td></tr>
+    <tr><th>Savings</th><td class="live">Was-price on the line</td><td class="new">"You're saving $X" under the subtotal</td></tr>
+    <tr><th>Add-ons</th><td class="live">"Frequently Bought Together" carousel</td><td class="new">"Goes well with": up to 3 matching accessories, one-tap Add</td></tr>
+    <tr><th>Promo</th><td class="live">"Nationwide expert fitting" banner</td><td class="new">Removed: fitting moves to after the sale (section 5)</td></tr>
+    <tr><th>Price changes</th><td class="live">—</td><td class="new">If a sale ends while items sit in the cart: a "Prices have changed" notice, and "Was $X when you added it" on the line</td></tr>
+  </tbody>
+</table></div>
+<p>The same drawer opens from every Add to Cart on the site (product pages, listing cards, home and store carousels) and from the cart icon in the header.</p>
+<div class="callout"><strong>Live has one thing the new drawer doesn't:</strong> a "Please Note: This is a Large Item" box with the length and weight (e.g. 1.97m, 26kg on the Motion 3 L). Worth keeping. See the open questions.</div>
+
+<h2 id="cart">2. The cart page</h2>
+<p>The cart answers the three questions shoppers leave to check: will it fit, is it in stock, and what will it cost delivered.</p>
+<div class="pair">
+  <figure><figcaption><span class="tag live">Live today</span><span class="note">Four lines for two products; Tax as its own line</span></figcaption><a class="tall" href="img/live-cart.png" target="_blank" rel="noopener"><img src="img/live-cart.png" alt="Live cart page: a table with the guarantee, roof box, bars and legs as separate lines; Estimate Shipping and Tax; Subtotal, Tax, Order Total" loading="lazy"></a></figure>
+  <figure><figcaption><span class="tag new">New design</span><span class="note">Stock and fit on each line; delivery priced; one total</span></figcaption><a class="tall" href="img/new-cart.png" target="_blank" rel="noopener"><img src="img/new-cart.png" alt="New cart page: two items with stock lines, the rack as a set card, Delivery chosen with postcode 4509 and priced options, total with GST noted, PayPal and Google Pay" loading="lazy"></a></figure>
+</div>
+<h3>Cart lines</h3>
+<div class="scroll"><table>
+  <thead><tr><th></th><th class="live">Live site today</th><th class="new">New design</th></tr></thead>
+  <tbody>
+    <tr><th>Layout</th><td class="live">A table of price, qty and line total</td><td class="new">A card per item: image, brand, name, SKU, qty, Remove</td></tr>
+    <tr><th>Fitment</th><td class="live">Not shown</td><td class="new">"✓ Fits your Toyota Hilux", or "Check fit: made for the …"</td></tr>
+    <tr><th>Stock</th><td class="live">Not shown</td><td class="new">Each item's own status: In Stock Online, Special Order (ready in 5–7 business days)</td></tr>
+    <tr><th>Clearance and discontinued items</th><td class="live">Can order more than we hold ("we'll back order the remaining 1")</td><td class="new">Quantity stops at what we hold, with the reason: "Only 1 left. This item is being discontinued…"</td></tr>
+    <tr><th>No stock in the shopper's state</th><td class="live">Click &amp; Collect still offered</td><td class="new">"Shipping only: none in stock at QLD stores", and Click &amp; Collect is switched off for that order</td></tr>
+    <tr><th>Bundles and sets</th><td class="live">Split into their separate parts</td><td class="new">One card for the set, its parts listed underneath; qty and Remove apply to the whole set</td></tr>
+    <tr><th>Vehicle-specific rack kits</th><td class="live">A separate "Standard Rack Guarantee (DIY)" line at $0.00, with Upgrade to Gold</td><td class="new">The same guarantee and Upgrade to Gold, inside the rack's set card</td></tr>
+  </tbody>
+</table></div>
+<h3>Summary panel</h3>
+<div class="scroll"><table>
+  <thead><tr><th></th><th class="live">Live site today</th><th class="new">New design</th></tr></thead>
+  <tbody>
+    <tr><th>How do you want it?</th><td class="live">"Estimate Shipping and Tax" (collapsed)</td><td class="new"><strong>Click &amp; Collect</strong> (free) or <strong>Delivery</strong> (from $X), chosen up front (AU; NZ and UK are delivery only)</td></tr>
+    <tr><th>Choosing a store</th><td class="live">A dropdown of every store by state</td><td class="new">Search by postcode, pick from the 3 nearest</td></tr>
+    <tr><th>Delivery cost</th><td class="live">After the estimate is opened</td><td class="new">Enter a postcode and the options show with prices; Express is greyed out for oversized items like roof boxes and platforms</td></tr>
+    <tr><th>Totals</th><td class="live">Subtotal, <strong>Tax</strong>, Order Total</td><td class="new">Subtotal (full price), "You're saving −$X", Delivery, Total, then "Includes GST of $X"</td></tr>
+    <tr><th>Discount code</th><td class="live">An open "Apply Discount Code" field</td><td class="new">A small "Have a code?" link that opens the field</td></tr>
+    <tr><th>Express pay</th><td class="live">Buy with Google Pay</td><td class="new">PayPal and Google Pay (NZ: PayPal)</td></tr>
+    <tr><th>Buy now, pay later</th><td class="live">Afterpay and Zip lines</td><td class="new">Only the providers that will accept the order's total</td></tr>
+    <tr><th>Reassurance</th><td class="live">—</td><td class="new">Secure checkout · 90 Day Exchange · Price Guarantee · Fitting at our stores · phone number</td></tr>
+  </tbody>
+</table></div>
+<p><strong>Also new:</strong></p>
+<ul>
+  <li><strong>Phones:</strong> a sticky "Checkout · $X" bar follows the shopper down the page.</li>
+  <li><strong>Under the items:</strong> "You Might Also Need" replaces live's "More Choices" carousel, with compatible accessories.</li>
+  <li><strong>Empty cart:</strong> no longer a dead end. It shows the vehicle finder and the main categories.</li>
+</ul>
+<h3>Empty cart</h3>
+<div class="pair">
+  <figure><figcaption><span class="tag live">Live today</span><span class="note">A dead end</span></figcaption><a href="img/live-empty.png" target="_blank" rel="noopener"><img src="img/live-empty.png" alt="Live empty cart: You have no items in your shopping cart. Click here to continue shopping." loading="lazy"></a></figure>
+  <figure><figcaption><span class="tag new">New design</span><span class="note">The shopper's vehicle and the categories</span></figcaption><a href="img/new-empty.png" target="_blank" rel="noopener"><img src="img/new-empty.png" alt="New empty cart: Shopping for your Ford Ranger? and Shop by Category tiles" loading="lazy"></a></figure>
+</div>
+
+<h2 id="step1">3. Checkout step 1: details and delivery</h2>
+<p>The biggest fix: a Click &amp; Collect shopper no longer types a delivery address they don't need. They choose how they want it <strong>first</strong>.</p>
+<div class="pair">
+  <figure><figcaption><span class="tag live">Live today</span><span class="note">Name and full address first; Click &amp; Collect underneath as 7 state accordions</span></figcaption><a class="tall" href="img/live-checkout.png" target="_blank" rel="noopener"><img src="img/live-checkout.png" alt="Live checkout step 1: email, name, street, state, city, postcode, phone, then a Click and Collect section of state accordions, Next" loading="lazy"></a></figure>
+  <figure><figcaption><span class="tag new">New design</span><span class="note">Express checkout, then Click &amp; Collect or Delivery chosen first</span></figcaption><a class="tall" href="img/new-checkout.png" target="_blank" rel="noopener"><img src="img/new-checkout.png" alt="New checkout step 1: Express checkout, Contact, How do you want to get it with Click and Collect selected and North Lakes pre-chosen, Your details, Continue to payment" loading="lazy"></a></figure>
+</div>
+<div class="scroll"><table>
+  <thead><tr><th></th><th class="live">Live site today</th><th class="new">New design</th></tr></thead>
+  <tbody>
+    <tr><th>The page around it</th><td class="live">The full site header, with the menu and search</td><td class="new">A quiet header: logo, "Secure checkout", help phone number. No menu, search or promos</td></tr>
+    <tr><th>Steps</th><td class="live">Shipping → Review &amp; Payments</td><td class="new">1 Details &amp; delivery → 2 Payment</td></tr>
+    <tr><th>Express pay</th><td class="live">—</td><td class="new"><strong>Express checkout</strong> (PayPal, Google Pay) at the top, "or check out below"</td></tr>
+    <tr><th>Email</th><td class="live">Email, "You can create an account after checkout"</td><td class="new">Same, guest by default, with "Already have an account? Sign in" inline. Marketing tick box stays unticked</td></tr>
+    <tr><th>Order</th><td class="live">Name → full address → phone → <strong>then</strong> Click &amp; Collect</td><td class="new"><strong>How do you want to get it?</strong> (two big choices) → then only what that choice needs</td></tr>
+    <tr><th>Click &amp; Collect</th><td class="live">7 state accordions, under the address</td><td class="new">The saved store pre-selected, or search by postcode for the 5 nearest; "We'll SMS you when it's ready. Orders are held for 14 days"</td></tr>
+    <tr><th>Click &amp; Collect blocked</th><td class="live">Can be picked even with no local stock</td><td class="new">Greyed out, with the reason, when an item has no stock in the shopper's state</td></tr>
+    <tr><th>Delivery</th><td class="live">Address fields, then shipping methods</td><td class="new">Address (autocomplete in production), then Standard / Express with price and time; Express greyed out for oversized freight</td></tr>
+    <tr><th>PO Boxes</th><td class="live">Not checked</td><td class="new">Bulky and oversized orders can't go to a PO Box or parcel locker: an inline error says so</td></tr>
+    <tr><th>Contact</th><td class="live">First name, last name, phone</td><td class="new">First name, last name, mobile, with why: "For the SMS when your order is ready" or "For the courier"</td></tr>
+    <tr><th>Order summary</th><td class="live">Collapsed: "Order Summary · 5 Items in Cart"</td><td class="new">Always open on the right (folds away at the top on phones), with "Edit cart"</td></tr>
+  </tbody>
+</table></div>
+<p>Errors show next to the field and the page jumps to the first one. Everything typed is kept if the shopper goes back.</p>
+
+<h2 id="step2">4. Checkout step 2: payment</h2>
+<p>We can't screenshot the live payment step without entering real details. The new one is built to avoid a failed last click.</p>
+<div class="pair single">
+  <figure><figcaption><span class="tag new">New design</span><span class="note">Click &amp; Collect order, so billing is a postcode only</span></figcaption><a class="tall" href="img/new-payment.png" target="_blank" rel="noopener"><img src="img/new-payment.png" alt="New checkout step 2: Contact and Collect from with Change links, payment options card, PayPal, Google Pay, Afterpay 4 payments of $644.74, Zip, Bank transfer, Billing postcode, Place order $2,578.95" loading="lazy"></a></figure>
+</div>
+<div class="scroll"><table>
+  <thead><tr><th></th><th class="new">New design</th></tr></thead>
+  <tbody>
+    <tr><th>Recap</th><td class="new">Contact and delivery (or collect store and ready time) at the top, each with <strong>Change</strong></td></tr>
+    <tr><th>Payment methods</th><td class="new">Big option cards, per region: AU card, PayPal, Google Pay, Afterpay, Zip, bank transfer · NZ card, PayPal, bank transfer · UK card (incl. Amex), PayPal, Google Pay</td></tr>
+    <tr><th>Afterpay and Zip</th><td class="new">Shows the instalment amount; greyed out with "Available on orders up to $20,000" when the order is over the limit</td></tr>
+    <tr><th>Billing address</th><td class="new">Delivery: "Same as delivery address" ticked. Click &amp; Collect: <strong>billing postcode only</strong></td></tr>
+    <tr><th>Card declined</th><td class="new">"Payment declined: no money has been taken. Check the details, try another card, or choose a different way to pay." Nothing typed is lost</td></tr>
+    <tr><th>Came back from PayPal / Afterpay / Zip without paying</th><td class="new">"Payment not finished: your order hasn't been placed. Choose how you'd like to pay and try again."</td></tr>
+    <tr><th>Button</th><td class="new"><strong>Place order · $X</strong>, with the Terms and Privacy line underneath</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="confirm">5. Order confirmation and fitting</h2>
+<p>Fitting moves from a promo before the sale to an offer right after it, when the shopper has already committed. We didn't place a live order, so this shows the new page only.</p>
+<div class="pair single">
+  <figure><figcaption><span class="tag new">New design</span><span class="note">Click &amp; Collect order at North Lakes</span></figcaption><a class="tall" href="img/new-confirmation.png" target="_blank" rel="noopener"><img src="img/new-confirmation.png" alt="New order confirmation: Thanks Sam, What happens next timeline, North Lakes store card with map, Book a fitting at North Lakes, Save your details for next time, order summary" loading="lazy"></a></figure>
+</div>
+<ol>
+  <li><strong>"Thanks, Sam. Your order is confirmed."</strong> Order number, and where the receipt was emailed.</li>
+  <li><strong>What happens next</strong>, as a short timeline:
+    <ul>
+      <li>Click &amp; Collect: we're getting it ready → SMS when ready → collect within 14 days, with the store card, hours and directions.</li>
+      <li>Delivery: dispatched next business day → tracking email → delivered in 1–3 business days.</li>
+    </ul>
+  </li>
+  <li><strong>Book fitting at {store}</strong>: "Your products are locked in, now let's get them fitted." It only shows when the order has something fittable (racks, bike racks, boxes, awnings). <strong>Book a Fitting</strong> opens a short form in place:
+    <ul>
+      <li>name, mobile and email are already known, so they aren't asked again</li>
+      <li>the order's fittable items are ticked</li>
+      <li>the vehicle is prefilled</li>
+      <li>the shopper picks a preferred date and time (no Sundays, Saturday mornings only, no public holidays)</li>
+      <li>no prices: the store confirms them</li>
+    </ul>
+  </li>
+  <li><strong>Order summary</strong>: items, delivery, payment method, total with GST.</li>
+  <li><strong>Create an account</strong> (guests only): just a password, since we already have their email.</li>
+</ol>
+<p>The UK doesn't get the fitting card. The confirmation email should repeat the same summary, next steps and fitting card (for Marc).</p>
+
+<h2 id="behind">6. Behind the scenes</h2>
+<p>Two changes the shopper won't see, but the team will feel.</p>
+<ul>
+  <li><strong>Abandoned-checkout emails.</strong> The email is saved as soon as a valid one is typed, before the shopper presses anything. Shoppers who leave can then get a Klaviyo reminder with a link that restores their cart.</li>
+  <li><strong>Drop-off tracking.</strong> Each step reports to Google Analytics (cart viewed, checkout started, delivery chosen, payment chosen, payment failed, order placed). We'll be able to see exactly where people leave, by device.</li>
+</ul>
+<h3>Regions</h3>
+<div class="scroll"><table>
+  <thead><tr><th></th><th>AU</th><th>NZ</th><th>UK</th></tr></thead>
+  <tbody>
+    <tr><th>Click &amp; Collect</th><td>Yes</td><td>No (delivery only)</td><td>No (delivery only)</td></tr>
+    <tr><th>Express pay</th><td>PayPal, Google Pay</td><td>PayPal</td><td>PayPal, Google Pay</td></tr>
+    <tr><th>Afterpay / Zip</th><td>Yes, within limits</td><td>No</td><td>No</td></tr>
+    <tr><th>Tax note</th><td>Includes GST</td><td>Includes GST</td><td>Includes VAT</td></tr>
+    <tr><th>Fitting card</th><td>Yes</td><td>Yes (Auckland)</td><td>No</td></tr>
+  </tbody>
+</table></div>
+<p><strong>Delivery prices in the prototype are examples.</strong> They show how prices will appear, by size: a small parcel, a bulky item like a rack or bike carrier, or oversized freight like a roof box or platform. One delivery charge per order, at the biggest item's rate (AU $14.95 / $29.95 / $69.95 standard). There's no free-shipping threshold. Real prices will come from the carrier, by postcode.</p>
+
+<h2 id="later">7. Coming later, and what we still need to decide</h2>
+<h3>Designed, but Phase 2 (not in the first launch)</h3>
+<ul>
+  <li><strong>Package Deal in the cart:</strong> a rack plus a roof-mounted accessory takes 10% off the accessory (15% on CRUZ), shown as its own saving, with "Choose a rack" / "Add an accessory" prompts in the drawer and cart.</li>
+  <li><strong>Rack and accessory compatibility in the cart:</strong> a note when an accessory needs an adapter for the rack in the cart, with an "Add adapters" step.</li>
+  <li><strong>Store-level ready times:</strong> "Ready today at North Lakes" instead of "Ready within 2 business days", once per-store stock is available.</li>
+  <li><strong>Fitting bookings sent from the confirmation page:</strong> the form is designed. Where the request goes needs the same backend as the Installation page form.</li>
+</ul>
+<h3>Open questions</h3>
+<ul class="checks">
+  <li><strong>Bank transfer (EFT):</strong> keep it as an online payment method? Orders sit unpaid until the money clears.</li>
+  <li><strong>Afterpay and Zip limits:</strong> confirm our real limits. Live says Afterpay $1–$20,000 and shows Zip on every total, so the prototype now uses those.</li>
+  <li><strong>Discount codes:</strong> which lifetime codes are still live? If none, show the code field only during code campaigns.</li>
+  <li><strong>Abandoned-checkout emails:</strong> confirm they're compliant in AU, NZ and the UK before they go live.</li>
+  <li><strong>Click &amp; Collect before the address:</strong> Marc to confirm Magento can do it (it needs a checkout customisation).</li>
+  <li><strong>Address autocomplete:</strong> which provider (Google Places, Loqate or AddressFinder): a cost and privacy call.</li>
+  <li><strong>Terms tick box:</strong> does Legal need one before Place order?</li>
+  <li><strong>Large Item note:</strong> live's drawer shows "This is a Large Item" with length and weight. Add it to the new drawer and cart lines?</li>
+</ul>
+
+</main>
+<footer>
+  <div class="wrap">
+    Try the new flow yourself: <a href="../cart/index.html">Cart</a> · <a href="../checkout/index.html">Checkout</a> · <a href="../order-confirmation/index.html">Order confirmation</a>. To load the same two items, open <strong>Site Admin → Demo cart → Motion 3 L + Ranger WingBar Edge (live comparison)</strong>. All prototype pages: <a href="../index.html">prototype index</a>.
+  </div>
+</footer>
+</body>
+</html>
