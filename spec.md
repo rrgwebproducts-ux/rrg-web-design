@@ -2117,7 +2117,7 @@ Built over 2026-11-24 → 2026-11-30 (commits c3282f0..cfff45f); this section is
 The full write-up is in `docs/checkout/checkout-spec.md` Section 12. Brenton asked where the current cart and checkout design would lose orders, then for all of it to be fixed. (§35 is skipped: the cart code already cites a §35 for group products that was never written up.)
 
 1. ✅ **Freight shown up front:** believable demo rates by freight class (parcel / bulky / oversized), one charge per order. "Delivery from $X" in the mini-cart. Priced options in the cart and checkout. Express is off for oversized items. **No free-shipping threshold** (not offered). No postcode rate engine: that's Marc's carrier integration.
-2. ✅ **Afterpay ($2,000) and Zip ($5,000) capped:** only offered under their limits, greyed out with the reason at payment. Limits to confirm.
+2. ✅ **Afterpay and Zip capped at their order limits:** greyed out with the reason at payment. *Corrected the same day from the live cart:* Afterpay $1–$20,000, and Zip shows on every total, so no Zip cap. Limits to confirm.
 3. ✅ **Abandoned checkout:** the email is saved on blur, before submit. Klaviyo Started Checkout + abandoned-checkout flow for Marc. Consent to confirm.
 4. ✅ **Funnel events** per step for the dev brief (checkout-spec 12.4).
 5. ✅ **Click & Collect billing:** postcode only.
@@ -2130,4 +2130,6 @@ The full write-up is in `docs/checkout/checkout-spec.md` Section 12. Brenton ask
 12. ✅ **Payment declined / returned unpaid** states at step 2.
 13. ✅ **"Fitting at our stores"** in the cart's trust row (AU and NZ).
 
-**Still open:** bank transfer (EFT) as an online method, the Afterpay and Zip limits, lifetime codes, abandoned-checkout consent.
+**Still open:** bank transfer (EFT) as an online method, the Afterpay and Zip limits, lifetime codes, abandoned-checkout consent, and live's "Large Item" note (length and weight in the drawer), which the new design doesn't have yet.
+
+**Team explainer (2026-12-03):** a Claude Doc, "Cart & Checkout: What's Changing", compares live and new side by side with screenshots, using the same two items in both (Site Admin → Demo cart → Motion 3 L + Ranger WingBar Edge).

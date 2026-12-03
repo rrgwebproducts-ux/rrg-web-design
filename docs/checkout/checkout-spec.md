@@ -261,7 +261,7 @@ Where it shows:
 - **Cart:** the Delivery choice says "From $X". The postcode field (**Get rates**) lists the options with their prices. Express is greyed out for oversized items, with the reason ("Not available for oversized items like the Rhino-Rack Pioneer 6 Platform Kit"). One line under the options explains the rate ("Oversized freight rate for the … One delivery charge per order."). Before a postcode, the Delivery row reads "From $X" and the total is labelled **Total before delivery**.
 - **Checkout step 1:** the same priced options, the same greyed Express and the same freight line.
 
-**Afterpay / Zip limits (`RRG_BNPL_LIMITS`: Afterpay $2,000, Zip $5,000; confirm both with the providers' merchant settings).**
+**Afterpay / Zip limits (`RRG_BNPL_LIMITS`).** *Corrected 2026-12-03 from a live check:* the live cart says Afterpay is "available for orders between $1 - $20,000", and Zip shows on every total checked ($2,578.95 and $4,199.95). So the limits are Afterpay $20,000 and no Zip cap (it was $2,000 / $5,000, a guess). Confirm both with the providers.
 - The instalment line (mini-cart, cart) only names a provider that will take the total.
 - At step 2, an over-limit option is greyed out: "Available on orders up to $2,000".
 - A previously picked over-limit option falls back to card.
@@ -330,7 +330,8 @@ Fire GA4 ecommerce events at each step, with items and value, so drop-off can be
 ### 12.5 Demo controls
 
 - **Site Admin → Demo cart:**
-  - **Water tank only (under Afterpay limit)**
+  - **Motion 3 L + Ranger WingBar Edge (live comparison)**: the same items as the live screenshots in the team explainer doc
+  - **Water tank only**
   - **Stock issues (discontinued, clearance, special order)**
   - **Prices changed (sale ended)**
 - **Payment results:** `checkout/index.html?payresult=declined` (card) or `?payresult=cancelled` (PayPal, Google Pay, Afterpay, Zip). Each shows once, then the order goes through.
@@ -341,6 +342,7 @@ Fire GA4 ecommerce events at each step, with items and value, so drop-off can be
 ### 12.6 Still open
 
 - **Bank transfer (EFT):** keep it as an online method? Orders sit unpaid until the money clears (Section 9).
-- **Afterpay and Zip limits:** confirm the real figures.
+- **Afterpay and Zip limits:** confirm the real figures (live: Afterpay $1–$20,000; Zip on every total).
+- **Large Item note:** the live drawer shows "Please Note: This is a Large Item" with length and weight (e.g. Motion 3 L 1.97m, 26kg). The new design doesn't have it yet. Add it?
 - **Lifetime discount codes:** which exist (12.1 #7).
 - **Abandoned-checkout consent:** confirm (12.3).

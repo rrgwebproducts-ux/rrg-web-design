@@ -483,7 +483,7 @@ const RRG_COMPONENTS = [
       v('NZ', 'cart', '.cart-summary', { cart: 'full', ls: S.nz }),
       v('UK', 'cart', '.cart-summary', { cart: 'full', ls: S.uk }),
       v('Delivery rates (oversized freight, express off)', 'cart', '.cart-summary', { cart: 'full', ls: CO_DELIVERY }),
-      v('Under the Afterpay limit', 'cart', '.cart-summary', { cart: 'small' }),
+      v('Live comparison cart (Motion 3 L + Ranger rack)', 'cart', '.cart-summary', { cart: 'liveCompare' }),
       v('Click & Collect blocked (shipping-only item)', 'cart', '.cart-summary', { cart: 'stockIssues', ls: { rrgCheckout: '{}' } }),
       v('Choosing a store (postcode search)', 'cart', '.cart-summary', { cart: 'small', ls: { rrgCheckout: JSON.stringify({ method: 'collect', cartChangingStore: true, storePostcode: '3000' }) } }),
       v('Sale on (Rack Friday)', 'cart', '.cart-summary', { cart: 'full', ls: S.sale }),
@@ -511,7 +511,7 @@ const RRG_COMPONENTS = [
   { id: 'checkout-payment', group: 'cart', name: 'Checkout — Payment', build: 'copied', usedOn: ['checkout'],
     source: 'Inline in checkout (renderPayment); rrgBnplOk / RRG_BNPL_LIMITS (cart.js)',
     variants: [
-      v('Over the Afterpay limit (greyed)', 'checkout', '#stepPayment', { cart: 'full', ls: CO_PAY('standard'), do: 'call:rrgCheckoutShowPayment' }),
+      v('Delivery, card', 'checkout', '#stepPayment', { cart: 'liveCompare', ls: CO_PAY('standard'), do: 'call:rrgCheckoutShowPayment' }),
       v('Click & Collect: billing postcode only', 'checkout', '#stepPayment', { cart: 'small', ls: CO_PAY('collect'), do: 'call:rrgCheckoutShowPayment' }),
       v('Card declined', 'checkout', '#stepPayment', { cart: 'full', ls: CO_PAY('standard', { payError: { kind: 'declined', provider: 'Credit or debit card' } }), do: 'call:rrgCheckoutShowPayment' }),
       v('Came back from PayPal without paying', 'checkout', '#stepPayment', { cart: 'full', ls: CO_PAY('standard', { payment: 'paypal', payError: { kind: 'cancelled', provider: 'PayPal' } }), do: 'call:rrgCheckoutShowPayment' }),

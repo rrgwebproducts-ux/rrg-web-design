@@ -100,8 +100,10 @@ const RRG_PO_BOX_RE = /\b(p\.?\s*o\.?\s*box|post\s*office\s*box|locked\s*bag|par
 // ---- Buy now, pay later limits (checkout-spec.md §12) ----
 // The most a shopper can put through each provider on one order. Over it, the option isn't
 // offered (the cart line drops it, the payment step greys it out with the reason) instead of
-// declining at the last click. CONFIRM with each provider's merchant settings before launch.
-const RRG_BNPL_LIMITS = { afterpay: 2000, zip: 5000 };
+// declining at the last click. Afterpay = the live cart's own message (2026-12-03): "available for
+// orders between $1 - $20,000". Zip shows on every live total checked ($2,578.95, $4,199.95), so no
+// cap here. CONFIRM both with the providers' merchant settings before launch.
+const RRG_BNPL_LIMITS = { afterpay: 20000 };
 const rrgBnplOk = (p, total) => !RRG_BNPL_LIMITS[p] || total <= RRG_BNPL_LIMITS[p];
 
 // ---- Demo products (real live products, prices as live 2026-09-29/30) ----
@@ -145,6 +147,14 @@ const RRG_DEMO_CART_ITEMS = {
     image: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/R/h/Rhino-Rack-RCP86-BK-Roof-Rack---Fitting-Kit-1._1.jpg', url: '#', fitsVehicle: 'ranger', pkgCategory: null, perSet: 1, groupId: 'GP01V7AE6' },
   tubLegs: { sku: 'RHRX300H-4', brand: 'Rhino-Rack', name: 'Rhino Rack RX300 High Locking Leg x4 - RX300H-4', price: 159.20, wasPrice: 199.00,
     image: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/r/h/rhino-rack-rx300-high-locking-leg-x4-rx300h-4-9ed4629f623d.jpg', url: '#', fitsVehicle: 'ranger', pkgCategory: null, perSet: 1, groupId: 'GP01V7AE6' },
+  // Live comparison cart (2026-12-03, the team explainer): the same two items as the screenshots of the live
+  // site — the Motion 3 L above + this Ranger rack, a group product live splits into bars, legs and guarantee.
+  edgeBars: { sku: '721420', brand: 'Thule', name: 'Thule 721420 Black WingBar Edge, 95cm (1-pack)', price: 115.00, wasPrice: 115.50,
+    image: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/t/h/thule-wingbar-edge-black-2-bar-roof-rack-229bd8a0bc67_63.jpg', url: '#', fitsVehicle: 'ranger', pkgCategory: 'rack', perSet: 2,
+    groupId: 'GP0355TKB', groupName: 'Thule 7204 WingBar Edge Black 2 Bar Roof Rack for Ford Ranger P703 Wildtrak 4dr Ute with Raised Roof Rail (2022 onwards)', groupBrand: 'Thule', groupWasPrice: 580.95,
+    groupImage: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/t/h/thule-wingbar-edge-black-2-bar-roof-rack-229bd8a0bc67_63.jpg' },
+  edgeLegs: { sku: '720400', brand: 'Thule', name: 'Thule Edge Raised Rail legs (4-pack) 720400', price: 349.95,
+    image: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/t/h/thule-720400-roof-rack-legs-9777ee9d9fa9_135.jpg', url: '#', fitsVehicle: 'ranger', pkgCategory: null, perSet: 1, groupId: 'GP0355TKB' },
   smartRack: { sku: '730402', brand: 'Thule', name: 'Thule SmartRack XT Silver 2 Bar Roof Rack for Toyota Hilux N80', price: 379.95,
     image: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/cache/7523b1877f1a63c7cb82ba8541af57bb/T/h/Thule-730402-Roof-Rack---Bars--Legs._1_269.jpg', url: 'vplp/index.html', fitsVehicle: 'hilux', pkgCategory: 'rack' },
   wheelHolder: { sku: '547001', brand: 'Thule', name: 'Thule Front Wheel Holder - 547001', price: 199.00, wasPrice: 239.95,
@@ -173,6 +183,7 @@ Object.assign(RRG_DEMO_CART_ITEMS, {
 });
 const RRG_DEMO_CARTS = {
   empty: [],
+  liveCompare: ['motionBox', 'edgeBars', 'edgeLegs'],    // the team explainer: same items as the live screenshots
   small: ['waterTank'],                                   // under the Afterpay limit, bulky freight
   stockIssues: ['platformKit', 'bikeRackTbd', 'waterTankClearance', 'showerSpecial'], // §12: stock + caution rules
   priceChanged: ['bikeRackSaleEnded', 'waterTankSaleEnded'], // §12: a sale ended while it sat in the cart
