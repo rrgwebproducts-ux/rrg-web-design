@@ -93,7 +93,6 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
         <stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#fff"/>
       </linearGradient>
       <mask id="m2"><rect width="560" height="280" fill="url(#fade2)"/></mask>
-      <clipPath id="redzone"><path d="M470 0 H560 V280 H400 C 440 220, 430 120, 470 0 Z"/></clipPath>
     </defs>
     <g id="topobg-soft" mask="url(#m2)"></g>
   </svg>
@@ -149,8 +148,10 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
     for (const p of hills) v += p.h * Math.exp(-((x - p.x) ** 2 / (2 * p.sx ** 2) + (y - p.y) ** 2 / (2 * p.sy ** 2)));
     return v + 0.07 * Math.sin(x / 31 + y / 47) + 0.05 * Math.sin(y / 19 - x / 57) + 0.03 * Math.sin((x + y) / 11);
   }
+  // ZOOM > 1 magnifies the terrain around the top-right corner: bigger, more spread-out lines.
+  const ZOOM = 1.5;
   const cols = W / S + 1, rows = H / S + 1, grid = [];
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) grid[j * cols + i] = height(i * S, j * S);
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) grid[j * cols + i] = height(W - (W - i * S) / ZOOM, (j * S) / ZOOM);
   function contour(level) {
     let d = '';
     const lerp = (a, b) => (level - a) / (b - a);
@@ -171,16 +172,15 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
     p.setAttribute('stroke-width', w); p.setAttribute('stroke-linecap', 'round');
     parent.appendChild(p);
   };
-  const redGroup = document.createElementNS(NS, 'g');
-  redGroup.setAttribute('clip-path', 'url(#redzone)');
+  const RED_LEVELS = [9, 19];
   let n = 0;
-  for (let level = -0.08; level < 1.3; level += 0.045, n++) {
+  for (let level = -0.08; level < 1.3; level += 0.038, n++) {
     const d = contour(level);
     if (!d) continue;
-    add(g2, d, 'rgba(160,155,150,.36)', 0.55);
-    if (n % 9 === 4) add(redGroup, d, 'rgba(187,2,32,.45)', 0.6);
+    // Each whole line is either red or grey, never both
+    if (RED_LEVELS.includes(n)) add(g2, d, 'rgba(187,2,32,.5)', 0.65);
+    else add(g2, d, 'rgba(160,155,150,.38)', 0.55);
   }
-  g2.appendChild(redGroup);
 
   for (let k = 1; k <= 16; k++) ring(470, 40, k * 15, k, k === 4 || k === 5 || k === 9 ? 'rgba(187,2,32,.55)' : (k % 4 === 0 ? 'rgba(150,140,125,.55)' : 'rgba(150,140,125,.32)'), k % 4 === 0 ? 1.2 : 0.9);
   for (let k = 1; k <= 9; k++) ring(530, 290, k * 16, k + 5, 'rgba(150,140,125,.32)', 0.9);
