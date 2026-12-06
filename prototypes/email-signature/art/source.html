@@ -83,6 +83,21 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
   </svg>
 </div>
 
+<!-- Topo card v2 (Brenton's 2nd mockup): fainter, finer lines, right half only -->
+<div data-out="topo-bg-soft" style="width:560px;height:240px;background:transparent">
+  <svg width="560" height="240" viewBox="0 0 560 240">
+    <defs>
+      <linearGradient id="fade2" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#000"/><stop offset=".45" stop-color="#000"/>
+        <stop offset=".75" stop-color="#fff"/><stop offset="1" stop-color="#fff"/>
+      </linearGradient>
+      <mask id="m2"><rect width="560" height="240" fill="url(#fade2)"/></mask>
+    </defs>
+    <g id="topobg-soft" mask="url(#m2)"></g>
+  </svg>
+</div>
+<div data-out="ic-pin" class="glyph"><svg viewBox="0 0 24 24"><path fill="#BB0220" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div>
+
 <!-- Topo card icons: red glyphs on transparent, 16px shown (Material icon shapes) -->
 <div data-out="ic-mobile" class="glyph"><svg viewBox="0 0 24 24"><path fill="#BB0220" d="M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg></div>
 <div data-out="ic-phone" class="glyph"><svg viewBox="0 0 24 24"><path fill="#BB0220" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.61 21 3 13.39 3 4c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div>
@@ -113,6 +128,13 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
     p.setAttribute('stroke', color); p.setAttribute('stroke-width', width);
     g.appendChild(p);
   }
+  // v2: soft lines. Same ring maths, drawn into the second group.
+  const g2 = document.getElementById('topobg-soft');
+  const ringSoft = (cx, cy, r, k, color) => { ring(cx, cy, r, k, color, 0.8); g2.appendChild(g.lastChild); };
+  for (let k = 1; k <= 14; k++) ringSoft(500, 60, k * 13, k, k === 5 || k === 10 ? 'rgba(187,2,32,.45)' : 'rgba(150,140,125,.28)');
+  for (let k = 1; k <= 9; k++) ringSoft(560, 240, k * 14, k + 4, k === 4 ? 'rgba(187,2,32,.4)' : 'rgba(150,140,125,.24)');
+  for (let k = 1; k <= 7; k++) ringSoft(360, 250, k * 15, k + 2, 'rgba(150,140,125,.2)');
+
   for (let k = 1; k <= 16; k++) ring(470, 40, k * 15, k, k === 4 || k === 5 || k === 9 ? 'rgba(187,2,32,.55)' : (k % 4 === 0 ? 'rgba(150,140,125,.55)' : 'rgba(150,140,125,.32)'), k % 4 === 0 ? 1.2 : 0.9);
   for (let k = 1; k <= 9; k++) ring(530, 290, k * 16, k + 5, 'rgba(150,140,125,.32)', 0.9);
   for (let k = 1; k <= 10; k++) ring(250, 300, k * 16, k + 2, k === 6 ? 'rgba(187,2,32,.45)' : 'rgba(150,140,125,.3)', 0.9);
