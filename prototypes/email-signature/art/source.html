@@ -83,15 +83,17 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
   </svg>
 </div>
 
-<!-- Topo card v2 (Brenton's 2nd mockup): fainter, finer lines, right half only -->
-<div data-out="topo-bg-soft" style="width:560px;height:240px;background:transparent">
-  <svg width="560" height="240" viewBox="0 0 560 240">
+<!-- Topo card v2/v3 (Brenton's 2nd mockup): a real contour map (height field + marching squares),
+     hairline pale-grey lines, a few red lines only toward the right edge, fading in from mid-card -->
+<div data-out="topo-bg-soft" style="width:560px;height:280px;background:transparent">
+  <svg width="560" height="280" viewBox="0 0 560 280">
     <defs>
       <linearGradient id="fade2" x1="0" x2="1" y1="0" y2="0">
-        <stop offset="0" stop-color="#000"/><stop offset=".45" stop-color="#000"/>
-        <stop offset=".75" stop-color="#fff"/><stop offset="1" stop-color="#fff"/>
+        <stop offset="0" stop-color="#000"/><stop offset=".5" stop-color="#000"/>
+        <stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#fff"/>
       </linearGradient>
-      <mask id="m2"><rect width="560" height="240" fill="url(#fade2)"/></mask>
+      <mask id="m2"><rect width="560" height="280" fill="url(#fade2)"/></mask>
+      <clipPath id="redzone"><path d="M470 0 H560 V280 H400 C 440 220, 430 120, 470 0 Z"/></clipPath>
     </defs>
     <g id="topobg-soft" mask="url(#m2)"></g>
   </svg>
@@ -128,12 +130,57 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
     p.setAttribute('stroke', color); p.setAttribute('stroke-width', width);
     g.appendChild(p);
   }
-  // v2: soft lines. Same ring maths, drawn into the second group.
+  // Soft topo: a terrain height field (a few hills, a ridge, small knolls, gentle sine
+  // undulation), contoured with marching squares at even heights, like a real map. Fixed numbers,
+  // so every render is identical.
   const g2 = document.getElementById('topobg-soft');
-  const ringSoft = (cx, cy, r, k, color) => { ring(cx, cy, r, k, color, 0.8); g2.appendChild(g.lastChild); };
-  for (let k = 1; k <= 14; k++) ringSoft(500, 60, k * 13, k, k === 5 || k === 10 ? 'rgba(187,2,32,.45)' : 'rgba(150,140,125,.28)');
-  for (let k = 1; k <= 9; k++) ringSoft(560, 240, k * 14, k + 4, k === 4 ? 'rgba(187,2,32,.4)' : 'rgba(150,140,125,.24)');
-  for (let k = 1; k <= 7; k++) ringSoft(360, 250, k * 15, k + 2, 'rgba(150,140,125,.2)');
+  const W = 560, H = 280, S = 2;
+  const hills = [
+    { x: 520, y: 10, h: 1.0, sx: 110, sy: 70 },  // big hill off the top-right corner
+    { x: 430, y: 150, h: 0.45, sx: 34, sy: 24 }, // knoll mid-right (small closed loops)
+    { x: 505, y: 190, h: 0.55, sx: 40, sy: 30 }, // knoll lower right
+    { x: 380, y: 290, h: 0.7, sx: 90, sy: 50 },  // hill off the bottom
+    { x: 575, y: 125, h: 0.5, sx: 30, sy: 70 },  // ridge on the right edge
+    { x: 330, y: 60, h: 0.35, sx: 60, sy: 40 },  // low rise top-middle
+    { x: 470, y: 95, h: 0.22, sx: 16, sy: 12 }   // tiny knoll
+  ];
+  function height(x, y) {
+    let v = 0;
+    for (const p of hills) v += p.h * Math.exp(-((x - p.x) ** 2 / (2 * p.sx ** 2) + (y - p.y) ** 2 / (2 * p.sy ** 2)));
+    return v + 0.07 * Math.sin(x / 31 + y / 47) + 0.05 * Math.sin(y / 19 - x / 57) + 0.03 * Math.sin((x + y) / 11);
+  }
+  const cols = W / S + 1, rows = H / S + 1, grid = [];
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) grid[j * cols + i] = height(i * S, j * S);
+  function contour(level) {
+    let d = '';
+    const lerp = (a, b) => (level - a) / (b - a);
+    for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) {
+      const a = grid[j * cols + i], b = grid[j * cols + i + 1], c = grid[(j + 1) * cols + i + 1], e = grid[(j + 1) * cols + i];
+      const k = (a > level) * 8 + (b > level) * 4 + (c > level) * 2 + (e > level);
+      if (k === 0 || k === 15) continue;
+      const x = i * S, y = j * S;
+      const T = [x + S * lerp(a, b), y], R = [x + S, y + S * lerp(b, c)], B = [x + S * lerp(e, c), y + S], L = [x, y + S * lerp(a, e)];
+      const segs = {1:[[L,B]],2:[[B,R]],3:[[L,R]],4:[[T,R]],5:[[L,T],[B,R]],6:[[T,B]],7:[[L,T]],8:[[L,T]],9:[[T,B]],10:[[T,R],[L,B]],11:[[T,R]],12:[[L,R]],13:[[B,R]],14:[[L,B]]}[k];
+      for (const [p, q] of segs) d += 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + 'L' + q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+    }
+    return d;
+  }
+  const add = (parent, d, stroke, w) => {
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', stroke);
+    p.setAttribute('stroke-width', w); p.setAttribute('stroke-linecap', 'round');
+    parent.appendChild(p);
+  };
+  const redGroup = document.createElementNS(NS, 'g');
+  redGroup.setAttribute('clip-path', 'url(#redzone)');
+  let n = 0;
+  for (let level = -0.08; level < 1.3; level += 0.045, n++) {
+    const d = contour(level);
+    if (!d) continue;
+    add(g2, d, 'rgba(160,155,150,.36)', 0.55);
+    if (n % 9 === 4) add(redGroup, d, 'rgba(187,2,32,.45)', 0.6);
+  }
+  g2.appendChild(redGroup);
 
   for (let k = 1; k <= 16; k++) ring(470, 40, k * 15, k, k === 4 || k === 5 || k === 9 ? 'rgba(187,2,32,.55)' : (k % 4 === 0 ? 'rgba(150,140,125,.55)' : 'rgba(150,140,125,.32)'), k % 4 === 0 ? 1.2 : 0.9);
   for (let k = 1; k <= 9; k++) ring(530, 290, k * 16, k + 5, 'rgba(150,140,125,.32)', 0.9);
