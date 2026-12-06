@@ -67,7 +67,57 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
 <div data-out="icon-instagram" class="icon"><img src="icon-instagram.svg" alt=""></div>
 <div data-out="icon-youtube" class="icon"><img src="icon-youtube.svg" alt=""></div>
 
+<!-- Topo card: contour lines for the whole signature's background. Transparent PNG (no white
+     fill) so the lines still read when a dark-mode client turns the card dark. The left side fades
+     out so the logo and name sit on clean space. -->
+<div data-out="topo-bg" class="topobg" style="width:540px;height:300px;background:transparent">
+  <svg id="topobg" width="540" height="300" viewBox="0 0 540 300">
+    <defs>
+      <linearGradient id="fade" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#000"/><stop offset=".22" stop-color="#000"/>
+        <stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#fff"/>
+      </linearGradient>
+      <mask id="m"><rect width="540" height="300" fill="url(#fade)"/></mask>
+    </defs>
+    <g id="topobg-lines" mask="url(#m)"></g>
+  </svg>
+</div>
+
+<!-- Topo card icons: red glyphs on transparent, 16px shown (Material icon shapes) -->
+<div data-out="ic-mobile" class="glyph"><svg viewBox="0 0 24 24"><path fill="#BB0220" d="M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg></div>
+<div data-out="ic-phone" class="glyph"><svg viewBox="0 0 24 24"><path fill="#BB0220" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.61 21 3 13.39 3 4c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div>
+<div data-out="ic-email" class="glyph"><svg viewBox="0 0 24 24"><path fill="#BB0220" d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></div>
+<div data-out="ic-web" class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="#BB0220" stroke-width="2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg></div>
+<div data-out="ic-slash" class="glyph" style="width:10px;height:14px"><i style="position:absolute;left:2px;top:1px;width:5px;height:12px;background:#BB0220;transform:skewX(-20deg)"></i></div>
+
+<style>
+.glyph{width:16px;height:16px;background:transparent}
+.glyph svg{display:block;width:100%;height:100%}
+</style>
+
 <script>
+// Topo card background: three peaks (top right, bottom right, bottom middle) in warm grey, with a
+// few of the top-right rings in brand red like the mockup.
+(function () {
+  const g = document.getElementById('topobg-lines');
+  const NS = 'http://www.w3.org/2000/svg';
+  function ring(cx, cy, r, k, color, width) {
+    let d = '';
+    for (let i = 0; i <= 96; i++) {
+      const a = i / 96 * Math.PI * 2;
+      const rr = r * (1 + 0.14 * Math.sin(3 * a + k * 0.45) + 0.07 * Math.sin(5 * a + 1.1 + k * 0.25) + 0.04 * Math.sin(9 * a + k));
+      d += (i ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy + rr * 0.72 * Math.sin(a)).toFixed(1);
+    }
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', d + 'Z'); p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', color); p.setAttribute('stroke-width', width);
+    g.appendChild(p);
+  }
+  for (let k = 1; k <= 16; k++) ring(470, 40, k * 15, k, k === 4 || k === 5 || k === 9 ? 'rgba(187,2,32,.55)' : (k % 4 === 0 ? 'rgba(150,140,125,.55)' : 'rgba(150,140,125,.32)'), k % 4 === 0 ? 1.2 : 0.9);
+  for (let k = 1; k <= 9; k++) ring(530, 290, k * 16, k + 5, 'rgba(150,140,125,.32)', 0.9);
+  for (let k = 1; k <= 10; k++) ring(250, 300, k * 16, k + 2, k === 6 ? 'rgba(187,2,32,.45)' : 'rgba(150,140,125,.3)', 0.9);
+})();
+
 // Contour rings around two "peaks", wobbled with sines so they read as terrain, plus a dashed
 // red route that ends in a pin. Fixed numbers, so every render is identical.
 const svg = document.getElementById('topo');

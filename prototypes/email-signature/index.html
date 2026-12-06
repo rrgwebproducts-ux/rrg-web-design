@@ -82,7 +82,7 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
           <h2>Preview</h2>
           <div class="toggles">
             <div class="seg" id="variant"><button type="button" data-v="full" aria-pressed="true">New email</button><button type="button" data-v="reply" aria-pressed="false">Reply</button></div>
-            <div class="seg" id="style"><button type="button" data-v="slash" aria-pressed="true">Slash</button><button type="button" data-v="topo" aria-pressed="false">Topo</button><button type="button" data-v="night" aria-pressed="false">Night</button></div>
+            <div class="seg" id="style"><button type="button" data-v="card" aria-pressed="true">Topo card</button><button type="button" data-v="slash" aria-pressed="false">Slash</button><button type="button" data-v="topo" aria-pressed="false">Topo</button><button type="button" data-v="night" aria-pressed="false">Night</button></div>
             <div class="seg" id="mode"><button type="button" data-v="light" aria-pressed="true">Light</button><button type="button" data-v="dark" aria-pressed="false">Dark</button></div>
           </div>
         </div>
@@ -131,7 +131,7 @@ const LOGO = location.protocol === 'file:' ? 'logo-email.png' : 'https://rrg-web
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const tel = s => 'tel:' + s.replace(/[^0-9+]/g, '');
-const state = { region: 'AU', variant: 'full', mode: 'light', style: 'slash' };
+const state = { region: 'AU', variant: 'full', mode: 'light', style: 'card' };
 // Abstract artwork, rendered to PNG from art/source.html: the logo panel for each style, the
 // strip's red-to-charcoal slant and the round social icons. Images, because Outlook can't draw shapes.
 const ART = location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/';
@@ -195,6 +195,8 @@ function signature(d, variant) {
   }
 
   const dot = '&nbsp;&nbsp;<span style="color:#BEA98A;">&#9679;</span>&nbsp;&nbsp;';
+  if (state.style === 'card') return topoCard(d, r, storeName, mainPhone);
+
   const [lead, ...rest] = r.proof.map(esc);
   const small = F + 'font-size:11px;line-height:16px;color:#ffffff;';
   const icons = r.social.map(([t, u]) => '<td width="28" style="padding:0 0 0 6px;"><a href="' + u + '" style="text-decoration:none;">'
@@ -218,6 +220,66 @@ function signature(d, variant) {
   }
   html += '<tr><td colspan="2" style="' + F + 'font-size:10px;line-height:14px;color:#999999;padding:10px 0 0;">This email and any attachments are confidential and intended only for the named recipient. If you received it in error, please tell the sender and delete it.</td></tr>'
     + '</table>';
+  return html;
+}
+
+// Topo card (Brenton's mockup, 2026-12-07): contour lines behind the whole signature. The lines are
+// a transparent background image, which classic Outlook for Windows ignores (and some signature
+// editors strip), so everything else is real content: without the lines it's still a finished
+// white card with the red name marker, red rule and red icons.
+function topoCard(d, r, storeName, mainPhone) {
+  const BG = ART + 'topo-bg.png';
+  const ic = (name, alt) => '<img src="' + ART + 'ic-' + name + '.png" width="16" height="16" alt="' + alt + '" style="display:inline-block;border:0;width:16px;height:16px;vertical-align:middle;">';
+  const contact = (text, href, icon, alt) => '<tr><td align="right" style="' + F + 'font-size:13px;line-height:22px;color:#232323;white-space:nowrap;padding:0;">'
+    + (href ? '<a href="' + esc(href) + '" style="color:#232323;text-decoration:none;">' + esc(text) + '</a>' : esc(text))
+    + '&nbsp;&nbsp;' + ic(icon, alt) + '</td></tr>';
+  let contacts = '';
+  if (d.mobile) contacts += contact(d.mobile, tel(d.mobile), 'mobile', 'Mobile');
+  contacts += contact(mainPhone, tel(mainPhone), 'phone', 'Phone');
+  if (d.email) contacts += contact(d.email, 'mailto:' + d.email, 'email', 'Email');
+  contacts += contact(r.web, r.url, 'web', 'Website');
+  const icons = r.social.map(([t, u]) => '<td width="28" style="padding:0 0 0 6px;"><a href="' + u + '" style="text-decoration:none;">'
+    + '<img src="' + ART + 'icon-' + t.toLowerCase() + '.png" width="22" height="22" alt="' + t + '" style="display:block;border:0;width:22px;height:22px;"></a></td>').join('');
+  const slash = '<img src="' + ART + 'ic-slash.png" width="10" height="14" alt="" style="display:inline-block;border:0;width:10px;height:14px;vertical-align:middle;">';
+  const caps = F + 'font-size:11px;line-height:16px;color:#232323;text-transform:uppercase;letter-spacing:0.6px;';
+  // Address on two deliberate lines: street, then suburb + postcode
+  const addr = d.store ? d.store.a.split(/,\s*(?=[^,]+$)/).map(esc).join('<br>') : esc(storeName);
+  const bar = '<td width="6" style="width:6px;min-width:6px;background:#BB0220;font-size:0;line-height:0;">&nbsp;</td>';
+
+  let html = TABLE + ' width="540" bgcolor="#ffffff" background="' + BG + '" style="border-collapse:collapse;width:540px;background:#ffffff url(' + BG + ') no-repeat right top;background-size:540px auto;border:1px solid #EEEEEE;">'
+    // Logo
+    + '<tr><td colspan="2" style="padding:18px 0 12px 22px;"><a href="' + r.url + '" style="text-decoration:none;"><img src="' + LOGO + '" width="182" height="40" alt="Roof Racks Galore" style="display:block;border:0;width:182px;height:40px;margin-left:-9px;"></a></td></tr>'
+    // Red marker + name/title, then a red rule running out to the right edge
+    + '<tr><td colspan="2" style="padding:0;">' + TABLE + ' width="100%"><tr>'
+    + bar
+    + '<td width="1" style="padding:0 16px 0 16px;white-space:nowrap;">'
+    +   '<div style="' + F + 'font-size:24px;line-height:28px;font-weight:bold;color:#000000;">' + esc(d.name || 'Your Name') + '</div>'
+    +   '<div style="' + F + 'font-size:14px;line-height:19px;color:#232323;">' + (d.title ? esc(d.title) : '') + (d.title && d.store ? ' &nbsp;&middot;&nbsp; ' : '') + (d.store ? esc(d.store.n) : (d.title ? '' : 'Roof Racks Galore')) + '</div>'
+    + '</td>'
+    + '<td valign="middle" style="padding:0;">' + TABLE + ' width="100%"><tr><td height="2" style="height:2px;background:#BB0220;font-size:0;line-height:0;">&nbsp;</td></tr></table></td>'
+    + '</tr></table></td></tr>'
+    // Address (left, bottom-aligned) + contacts (right) with a red edge bar
+    + '<tr>'
+    + '<td valign="bottom" style="padding:14px 12px 0 22px;">' + TABLE + '><tr>'
+    +   '<td valign="top" style="padding:1px 8px 0 0;">' + slash + '</td>'
+    +   '<td style="' + caps + '">' + addr + '</td>'
+    + '</tr></table></td>'
+    + '<td valign="top" align="right" style="padding:12px 0 0;">' + TABLE + '><tr>'
+    +   '<td style="padding:0 12px 0 0;">' + TABLE + '>' + contacts + '</table></td>'
+    +   bar
+    + '</tr></table></td>'
+    + '</tr>'
+    // Footer: proof points left, social icons right
+    + '<tr><td colspan="2" style="padding:14px 18px 14px 22px;">' + TABLE + ' width="100%"><tr>'
+    + '<td style="' + caps + 'font-size:10px;color:#666666;white-space:nowrap;">' + r.proof.map(esc).join(' &nbsp;&middot;&nbsp; ') + '</td>'
+    + '<td align="right">' + TABLE + '><tr>' + icons + '</tr></table></td>'
+    + '</tr></table></td></tr>';
+  if (d.banner) {
+    const img = '<img src="' + esc(d.banner) + '" width="540" alt="Roof Racks Galore offer" style="display:block;border:0;width:540px;max-width:100%;height:auto;">';
+    html += '<tr><td colspan="2" style="padding:0;">' + (d.bannerLink ? '<a href="' + esc(d.bannerLink) + '">' + img + '</a>' : img) + '</td></tr>';
+  }
+  html += '</table>'
+    + '<div style="' + F + 'font-size:10px;line-height:14px;color:#999999;padding:10px 0 0;max-width:540px;">This email and any attachments are confidential and intended only for the named recipient. If you received it in error, please tell the sender and delete it.</div>';
   return html;
 }
 
