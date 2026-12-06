@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Email signature artwork (source)</title>
+<!--
+  Source for every image the email signature uses. Email clients can't draw shapes, angles or
+  background images reliably (Outlook desktop ignores them), so the abstract design is baked into
+  PNGs and the text stays live. Each [data-out] element is screenshotted at 2x into ../art/*.png.
+  Edit here, re-render, push.
+-->
+<style>
+body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+[data-out]{position:relative;overflow:hidden;flex:none}
+.panel{width:210px;height:160px}
+.logo{position:absolute;left:50%;top:50%;width:168px;transform:translate(-50%,-62%)}
+.bar{position:absolute;transform:skewX(-24deg)}
+
+/* 1. Slash: white, angled bars echoing the slanted red stroke in the logo */
+.slash{background:#fff}
+.slash .logo{transform:translate(-50%,-80%)}
+.slash .b1{background:#BB0220;width:150px;height:14px;right:-34px;bottom:16px}
+.slash .b2{background:#211E20;width:104px;height:14px;right:-34px;bottom:36px}
+.slash .b3{background:#BEA98A;width:58px;height:5px;right:-10px;bottom:56px}
+.slash .b4{background:#BB0220;width:34px;height:5px;left:14px;top:16px}
+.slash .b5{background:#211E20;width:18px;height:5px;left:54px;top:16px}
+
+/* 2. Topo: contour lines + a red route, outdoors/adventure */
+.topo{background:#fff}
+.topo svg{position:absolute;inset:0}
+.topo .halo{position:absolute;left:50%;top:50%;width:186px;height:44px;transform:translate(-50%,-70%);background:#fff;border-radius:4px}
+
+/* 3. Night: charcoal block, white logo, red slashes */
+.night{background:#211E20 repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 12px)}
+.night .b1{background:#BB0220;width:70px;height:200px;left:-58px;top:-20px}
+.night .b2{background:#BB0220;width:8px;height:200px;left:26px;top:-20px}
+.night .b3{background:#BEA98A;width:3px;height:200px;left:42px;top:-20px}
+.night .logo{left:58%;width:150px}
+
+/* Strip pieces */
+.slant{width:18px;height:34px;background:linear-gradient(to bottom right,#BB0220 50%,#211E20 50.5%)}
+.icon{width:22px;height:22px;border-radius:50%;background:#BB0220;display:flex;align-items:center;justify-content:center}
+.icon img{width:12px;height:12px}
+</style>
+</head>
+<body>
+<div data-out="panel-slash" class="panel slash">
+  <i class="bar b4"></i><i class="bar b5"></i>
+  <i class="bar b3"></i><i class="bar b2"></i><i class="bar b1"></i>
+  <img class="logo" src="logo-dark.svg" alt="">
+</div>
+
+<div data-out="panel-topo" class="panel topo">
+  <svg id="topo" width="210" height="160" viewBox="0 0 210 160"></svg>
+  <span class="halo"></span>
+  <img class="logo" src="logo-dark.svg" alt="">
+</div>
+
+<div data-out="panel-night" class="panel night">
+  <i class="bar b1"></i><i class="bar b2"></i><i class="bar b3"></i>
+  <img class="logo" src="logo-white.svg" alt="">
+</div>
+
+<div data-out="slant" class="slant"></div>
+<div data-out="icon-facebook" class="icon"><img src="icon-facebook.svg" alt=""></div>
+<div data-out="icon-instagram" class="icon"><img src="icon-instagram.svg" alt=""></div>
+<div data-out="icon-youtube" class="icon"><img src="icon-youtube.svg" alt=""></div>
+
+<script>
+// Contour rings around two "peaks", wobbled with sines so they read as terrain, plus a dashed
+// red route that ends in a pin. Fixed numbers, so every render is identical.
+const svg = document.getElementById('topo');
+const NS = 'http://www.w3.org/2000/svg';
+function ring(cx, cy, r, k) {
+  let d = '';
+  for (let i = 0; i <= 72; i++) {
+    const a = i / 72 * Math.PI * 2;
+    const rr = r * (1 + 0.16 * Math.sin(3 * a + k * 0.5) + 0.08 * Math.sin(5 * a + 1.3 + k * 0.2));
+    d += (i ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy + rr * 0.8 * Math.sin(a)).toFixed(1);
+  }
+  const p = document.createElementNS(NS, 'path');
+  p.setAttribute('d', d + 'Z'); p.setAttribute('fill', 'none');
+  p.setAttribute('stroke', k % 4 === 0 ? '#D2CCC2' : '#E7E3DC'); p.setAttribute('stroke-width', k % 4 === 0 ? 1.2 : 0.9);
+  svg.appendChild(p);
+}
+for (let k = 1; k <= 11; k++) ring(196, 150, k * 13, k);
+for (let k = 1; k <= 6; k++) ring(8, 6, k * 12, k + 3);
+const route = document.createElementNS(NS, 'path');
+route.setAttribute('d', 'M-4 146 C 40 150, 52 118, 92 124 S 150 140, 170 112');
+route.setAttribute('fill', 'none'); route.setAttribute('stroke', '#BB0220');
+route.setAttribute('stroke-width', 2); route.setAttribute('stroke-dasharray', '5 4'); route.setAttribute('stroke-linecap', 'round');
+svg.appendChild(route);
+const pin = document.createElementNS(NS, 'circle');
+pin.setAttribute('cx', 170); pin.setAttribute('cy', 112); pin.setAttribute('r', 5); pin.setAttribute('fill', '#BB0220');
+pin.setAttribute('stroke', '#fff'); pin.setAttribute('stroke-width', 2);
+svg.appendChild(pin);
+</script>
+</body>
+</html>
