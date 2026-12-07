@@ -14,7 +14,7 @@
 body{margin:0;font-family:'Lato',Arial,Helvetica,sans-serif;color:var(--text);background:var(--bg);font-size:15px;line-height:1.5}
 .top{background:var(--black);padding:14px 24px}
 .top img{height:29px;display:block}
-.wrap{max-width:1180px;margin:0 auto;padding:32px 24px 64px}
+.wrap{max-width:1360px;margin:0 auto;padding:32px 24px 64px}
 h1,h2{font-family:'Barlow Condensed',Arial,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.01em;margin:0}
 h1{font-size:38px;line-height:1.05}
 h1 + p{margin:6px 0 28px;color:var(--grey)}
@@ -123,10 +123,10 @@ const REGIONS = {
         social: [['Facebook', 'https://www.facebook.com/p/Roof-Racks-Galore-NZ-61578861132860/'], ['Instagram', 'https://www.instagram.com/roofracksgalore_nz'], YOUTUBE] }
 };
 const NZ_STORE = { n: 'Auckland', a: '195A Wairau Road, Wairau Valley, Auckland 0627', p: '09 481 1919' };
-// Hosted logo: 400 × 88 PNG on a solid white tile (shown at 200 × 44, 2x for retina). The white is
+// Hosted logo: art/logo-email.png, 600 × 132 PNG on a solid white tile (shown at 285 × 63, 2x). The white is
 // baked in so the logo survives dark mode, which never inverts images. Move to a company-domain
 // copy before rollout.
-const LOGO = location.protocol === 'file:' ? 'logo-email.png' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/logo-email.png';
+const LOGO = (location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/') + 'logo-email.png';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -181,23 +181,25 @@ function signature(d) {
 // transparent background image, which classic Outlook for Windows ignores (and some signature
 // editors strip), so everything else is real content: without the lines it's still a finished
 // white card with the red rule and red icons.
-// One signature for new emails and replies (Brenton, 2026-12-07): 620 wide so every store
+// One signature for new emails and replies (Brenton, 2026-12-07): 725 wide: every store
 // address fits on one line, plus the USP bar and disclaimer.
 function topoCard(d, r, storeName, mainPhone) {
   const BG = ART + 'topo-bg-soft.png';
-  const W = 620;
-  const size = { pad: 26, left: 220, side: 20, gap: 24, name: 24, nameLh: 28, role: 15, roleLh: 21, text: 14, textLh: 24, ic: 15, logo: [190, 42], mark: [150, 118] };
+  const W = 725;
+  const size = { pad: 26, left: 325, side: 20, gap: 24, name: 24, nameLh: 28, role: 15, roleLh: 21, text: 14, textLh: 24, ic: 15, logo: [285, 63], mark: [150, 118] };
   const ic = (name, alt) => '<img src="' + ART + 'ic-' + name + '.png" width="' + size.ic + '" height="' + size.ic + '" alt="' + alt + '" style="display:block;border:0;width:' + size.ic + 'px;height:' + size.ic + 'px;">';
   const contact = (icon, alt, text, href) => '<tr>'
     + '<td width="' + size.ic + '" valign="top" style="width:' + size.ic + 'px;padding:' + Math.round((size.textLh - size.ic) / 2) + 'px 10px 0 0;">' + ic(icon, alt) + '</td>'
     + '<td valign="middle" style="' + F + 'font-size:' + size.text + 'px;line-height:' + size.textLh + 'px;color:#232323;white-space:nowrap;padding:0;">'
-    + (href ? '<a href="' + esc(href) + '" style="color:#232323;text-decoration:none;">' + esc(text) + '</a>' : esc(text)) + '</td></tr>';
+    // Inner span repeats colour + no-underline: Outlook restyles bare links blue/underlined
+    + (href ? '<a href="' + esc(href) + '" style="color:#232323;text-decoration:none;"><span style="' + F + 'font-size:' + size.text + 'px;color:#232323;text-decoration:none;">' + esc(text) + '</span></a>'
+            : '<span style="' + F + 'font-size:' + size.text + 'px;color:#232323;">' + esc(text) + '</span>') + '</td></tr>';
   let contacts = '';
   if (d.mobile) contacts += contact('mobile', 'Mobile', d.mobile, tel(d.mobile));
   contacts += contact('phone', 'Phone', mainPhone, tel(mainPhone));
   if (d.email) contacts += contact('email', 'Email', d.email, 'mailto:' + d.email);
   contacts += contact('web', 'Website', r.web, r.url);
-  // Address on one line: the card is 620 wide so the longest (Auckland, ~310px at 14px Arial) fits
+  // Address on one line: the card is 725 wide so the longest (Auckland, ~310px at 14px Arial) fits
   if (d.store && d.store.a) contacts += contact('pin', 'Address', d.store.a, null);
   const small = F + 'font-size:11px;line-height:16px;color:#ffffff;';
   const role = (d.title ? esc(d.title) : '') + (d.title && d.store ? ' &nbsp;&middot;&nbsp; ' : '') + (d.store ? esc(d.store.n) : (d.title ? '' : 'Roof Racks Galore'));
@@ -213,8 +215,14 @@ function topoCard(d, r, storeName, mainPhone) {
     + '<td width="2" style="width:2px;min-width:2px;background:#BB0220;font-size:0;line-height:0;">&nbsp;</td>'
     // Name, title, thin line, contacts
     + '<td valign="middle" style="padding:0 ' + size.gap + 'px;">'
-    +   '<div style="' + F + 'font-size:' + size.name + 'px;line-height:' + size.nameLh + 'px;font-weight:bold;color:#111111;">' + esc(d.name || 'Your Name') + '</div>'
-    +   '<div style="' + F + 'font-size:' + size.role + 'px;line-height:' + size.roleLh + 'px;color:#333333;padding:2px 0 10px;border-bottom:1px solid #9A9A9A;">' + role + '</div>'
+    // Name/title in table cells with the font repeated on a span: Outlook's signature editor drops
+    // div styles (Brenton's new-Outlook test showed the name small, in Outlook's own font)
+    +   TABLE + ' width="100%">'
+    +   '<tr><td style="' + F + 'font-size:' + size.name + 'px;line-height:' + size.nameLh + 'px;font-weight:bold;color:#111111;padding:0;">'
+    +     '<span style="' + F + 'font-size:' + size.name + 'px;line-height:' + size.nameLh + 'px;font-weight:bold;color:#111111;">' + esc(d.name || 'Your Name') + '</span></td></tr>'
+    +   '<tr><td style="' + F + 'font-size:' + size.role + 'px;line-height:' + size.roleLh + 'px;color:#333333;padding:2px 0 10px;border-bottom:1px solid #9A9A9A;">'
+    +     '<span style="' + F + 'font-size:' + size.role + 'px;line-height:' + size.roleLh + 'px;color:#333333;">' + role + '</span></td></tr>'
+    +   '</table>'
     +   TABLE + ' style="margin-top:10px;">' + contacts + '</table>'
     + '</td>'
     + '</tr></table></td></tr>';
@@ -223,18 +231,18 @@ function topoCard(d, r, storeName, mainPhone) {
   // the red/white highlighting; the alt text carries the USPs if images are blocked. Social icons
   // are charcoal tiles to its right, so the whole bar stays charcoal in dark mode.
   html += '<tr><td style="padding:0;">' + TABLE + ' width="100%" style="border-collapse:collapse;"><tr>'
-    + '<td width="524" bgcolor="#211E20" style="width:524px;padding:0;background:#211E20;font-size:0;line-height:0;">'
-    +   '<img src="' + ART + 'bar-' + state.region.toLowerCase() + '.png" width="524" height="36" alt="' + r.proof.map(esc).join(' | ') + '" style="display:block;border:0;width:524px;height:36px;' + small + 'color:#ffffff;">'
+    + '<td width="629" bgcolor="#211E20" style="width:629px;padding:0;background:#211E20;font-size:0;line-height:0;">'
+    +   '<img src="' + ART + 'bar-' + state.region.toLowerCase() + '.png" width="629" height="36" alt="' + r.proof.map(esc).join(' | ') + '" style="display:block;border:0;width:629px;height:36px;' + small + 'color:#ffffff;">'
     + '</td>'
     + r.social.map(([t, u]) => '<td width="32" bgcolor="#211E20" style="width:32px;padding:0;background:#211E20;font-size:0;line-height:0;"><a href="' + u + '" style="text-decoration:none;">'
         + '<img src="' + ART + 'bar-' + t.toLowerCase() + '.png" width="32" height="36" alt="' + t + '" style="display:block;border:0;width:32px;height:36px;' + small + 'color:#ffffff;"></a></td>').join('')
     + '</tr></table></td></tr>';
   if (d.banner) {
-    const img = '<img src="' + esc(d.banner) + '" width="620" alt="Roof Racks Galore offer" style="display:block;border:0;width:620px;max-width:100%;height:auto;">';
+    const img = '<img src="' + esc(d.banner) + '" width="725" alt="Roof Racks Galore offer" style="display:block;border:0;width:725px;max-width:100%;height:auto;">';
     html += '<tr><td style="padding:0;">' + (d.bannerLink ? '<a href="' + esc(d.bannerLink) + '">' + img + '</a>' : img) + '</td></tr>';
   }
   html += '</table>'
-    + '<div style="' + F + 'font-size:10px;line-height:14px;color:#999999;padding:10px 0 0;max-width:620px;">This email and any attachments are confidential and intended only for the named recipient. If you received it in error, please tell the sender and delete it.</div>';
+    + '<div style="' + F + 'font-size:10px;line-height:14px;color:#999999;padding:10px 0 0;max-width:725px;">This email and any attachments are confidential and intended only for the named recipient. If you received it in error, please tell the sender and delete it.</div>';
   return html;
 }
 
