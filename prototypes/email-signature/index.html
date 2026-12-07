@@ -70,7 +70,7 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
       <div class="field"><span class="label">Country</span>
         <div class="seg" id="region"><button type="button" data-v="AU" aria-pressed="true">Australia</button><button type="button" data-v="NZ" aria-pressed="false">New Zealand</button></div></div>
       <div class="field"><span class="label">Brand mark</span>
-        <div class="seg" id="mark"><button type="button" data-v="logo" aria-pressed="true">Logo</button><button type="button" data-v="icon" aria-pressed="false">Icon</button></div><div class="hint">Topo card only</div></div>
+        <div class="seg" id="mark"><button type="button" data-v="logo" aria-pressed="true">Logo</button><button type="button" data-v="icon" aria-pressed="false">Icon</button></div></div>
       <div class="field"><label for="store">Location</label><select id="store"></select></div>
       <div class="field"><label for="mobile">Mobile or direct line</label><input id="mobile" placeholder="0400 000 000"><div class="hint">Optional</div></div>
       <div class="field"><label for="email">Email</label><input id="email" type="email" value="jordan.smith@roofracksgalore.com.au"></div>
@@ -84,7 +84,6 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
           <h2>Preview</h2>
           <div class="toggles">
             <div class="seg" id="variant"><button type="button" data-v="full" aria-pressed="true">New email</button><button type="button" data-v="reply" aria-pressed="false">Reply</button></div>
-            <div class="seg" id="style"><button type="button" data-v="card" aria-pressed="true">Topo card</button><button type="button" data-v="slash" aria-pressed="false">Slash</button><button type="button" data-v="topo" aria-pressed="false">Topo</button><button type="button" data-v="night" aria-pressed="false">Night</button></div>
             <div class="seg" id="mode"><button type="button" data-v="light" aria-pressed="true">Light</button><button type="button" data-v="dark" aria-pressed="false">Dark</button></div>
           </div>
         </div>
@@ -133,9 +132,9 @@ const LOGO = location.protocol === 'file:' ? 'logo-email.png' : 'https://rrg-web
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const tel = s => 'tel:' + s.replace(/[^0-9+]/g, '');
-const state = { region: 'AU', variant: 'full', mode: 'light', style: 'card', mark: 'logo' };
-// Abstract artwork, rendered to PNG from art/source.html: the logo panel for each style, the
-// strip's red-to-charcoal slant and the round social icons. Images, because Outlook can't draw shapes.
+const state = { region: 'AU', variant: 'full', mode: 'light', mark: 'logo' };
+// Artwork rendered to PNG from art/source.html: topo background, red icons, brand mark, USP bar
+// and social tiles. Images, because email can't draw shapes or load the brand font.
 const ART = location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/';
 
 function fillStores() {
@@ -166,111 +165,63 @@ function data() {
 const F = 'font-family:Arial,Helvetica,sans-serif;';
 const TABLE = '<table role="presentation" cellpadding="0" cellspacing="0" border="0"';
 
-function line(label, text, href) {
-  return '<tr><td style="' + F + 'font-size:12px;line-height:19px;padding:0;color:#232323;">'
-    + '<span style="font-weight:bold;color:#BB0220;">' + label + '</span>&nbsp;&nbsp;'
-    + (href ? '<a href="' + esc(href) + '" style="color:#232323;text-decoration:none;">' + esc(text) + '</a>' : esc(text))
-    + '</td></tr>';
-}
-
 function signature(d, variant) {
   const r = d.r;
   const storeName = d.store ? 'Roof Racks Galore ' + d.store.n : 'Roof Racks Galore';
   const mainPhone = d.store && d.store.p ? d.store.p : r.phone;
-  let rows = '';
-  if (d.mobile) rows += line('M', d.mobile, tel(d.mobile));
-  rows += line('P', mainPhone, tel(mainPhone));
-  if (d.email) rows += line('E', d.email, 'mailto:' + d.email);
-  rows += line('W', r.web, r.url);
-  if (d.store && variant === 'full') rows += line('A', d.store.a, null);
-
-  const gap = variant === 'reply' ? 8 : 10;
-  const id = '<tr><td style="' + F + 'font-size:17px;line-height:21px;font-weight:bold;color:#000000;text-transform:uppercase;letter-spacing:0.5px;padding:0;">' + esc(d.name || 'Your Name') + '</td></tr>'
-    + '<tr><td style="' + F + 'font-size:13px;line-height:18px;color:#666666;padding:2px 0 0;">' + (d.title ? esc(d.title) + ' &nbsp;|&nbsp; ' : '') + esc(storeName) + '</td></tr>'
-    + '<tr><td style="padding:' + gap + 'px 0;">' + TABLE + '><tr><td width="36" height="3" style="width:36px;height:3px;background:#BB0220;font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>';
-  const contacts = '<tr><td style="padding:0;">' + TABLE + '>' + rows + '</table></td></tr>';
-
-  if (variant === 'reply') {
-    return TABLE + ' style="border-collapse:collapse;">' + id + contacts
-      + '<tr><td style="padding:12px 0 0;"><a href="' + r.url + '" style="text-decoration:none;"><img src="' + LOGO + '" width="150" height="33" alt="Roof Racks Galore" style="display:block;border:0;width:150px;height:33px;margin-left:-8px;"></a></td></tr>'
-      + '</table>';
-  }
-
-  const dot = '&nbsp;&nbsp;<span style="color:#BEA98A;">&#9679;</span>&nbsp;&nbsp;';
-  if (state.style === 'card') return topoCard(d, r, storeName, mainPhone);
-
-  const [lead, ...rest] = r.proof.map(esc);
-  const small = F + 'font-size:11px;line-height:16px;color:#ffffff;';
-  const icons = r.social.map(([t, u]) => '<td width="28" style="padding:0 0 0 6px;"><a href="' + u + '" style="text-decoration:none;">'
-    + '<img src="' + ART + 'icon-' + t.toLowerCase() + '.png" width="22" height="22" alt="' + t + '" style="display:block;border:0;width:22px;height:22px;"></a></td>').join('');
-  let html = TABLE + ' width="520" style="border-collapse:collapse;width:520px;">'
-    + '<tr>'
-    + '<td valign="middle" style="padding:0 16px 14px 0;width:294px;">' + TABLE + '>' + id + contacts + '</table></td>'
-    + '<td valign="top" width="210" style="padding:0 0 14px;width:210px;">'
-    + '<a href="' + r.url + '" style="text-decoration:none;"><img src="' + ART + 'panel-' + state.style + '.png" width="210" height="160" alt="Roof Racks Galore" style="display:block;border:0;width:210px;height:160px;"></a>'
-    + '</td></tr>'
-    // Strip: red lead claim, a slant image into charcoal, the other claims, then round social icons
-    + '<tr><td colspan="2" style="padding:0;">' + TABLE + ' width="100%" style="border-collapse:collapse;"><tr>'
-    + '<td height="34" style="background:#BB0220;padding:0 4px 0 14px;white-space:nowrap;' + small + 'font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;">' + lead + '</td>'
-    + '<td width="18" style="width:18px;padding:0;font-size:0;line-height:0;"><img src="' + ART + 'slant.png" width="18" height="34" alt="" style="display:block;border:0;width:18px;height:34px;"></td>'
-    + '<td style="background:#211E20;padding:0 0 0 8px;white-space:nowrap;' + small + '">' + rest.join(dot) + '</td>'
-    + '<td align="right" style="background:#211E20;padding:0 10px 0 0;">' + TABLE + '><tr>' + icons + '</tr></table></td>'
-    + '</tr></table></td></tr>';
-  if (d.banner) {
-    const img = '<img src="' + esc(d.banner) + '" width="520" alt="Roof Racks Galore offer" style="display:block;border:0;width:520px;max-width:100%;height:auto;">';
-    html += '<tr><td colspan="2" style="padding:12px 0 0;">' + (d.bannerLink ? '<a href="' + esc(d.bannerLink) + '">' + img + '</a>' : img) + '</td></tr>';
-  }
-  html += '<tr><td colspan="2" style="' + F + 'font-size:10px;line-height:14px;color:#999999;padding:10px 0 0;">This email and any attachments are confidential and intended only for the named recipient. If you received it in error, please tell the sender and delete it.</td></tr>'
-    + '</table>';
-  return html;
+  return topoCard(d, r, storeName, mainPhone, variant === 'reply');
 }
 
-// Topo card: contour lines behind the signature (right half). The lines are
-// a transparent background image, which classic Outlook for Windows ignores (and some signature
+// Topo card (Brenton's mockups, 2026-12-07): brand mark left, red vertical rule, name/title, thin
+// grey line, contacts with red icons in front, soft contour lines on the right. The lines are a
+// transparent background image, which classic Outlook for Windows ignores (and some signature
 // editors strip), so everything else is real content: without the lines it's still a finished
 // white card with the red rule and red icons.
-function topoCard(d, r, storeName, mainPhone) {
-  // v2 (Brenton's 2nd mockup, 2026-12-07): logo left, red vertical rule, name/title, thin grey
-  // line, contacts with red icons in front. Soft contour lines on the right half only.
+// New email = 620 wide (every store address fits on one line) + the USP bar + disclaimer.
+// Reply = the same card made compact: 500 wide, smaller type, no address, bar, banner or disclaimer.
+function topoCard(d, r, storeName, mainPhone, reply) {
   const BG = ART + 'topo-bg-soft.png';
-  const ic = (name, alt) => '<img src="' + ART + 'ic-' + name + '.png" width="15" height="15" alt="' + alt + '" style="display:block;border:0;width:15px;height:15px;">';
-  const contact = (icon, alt, text, href, html) => '<tr>'
-    + '<td width="15" valign="top" style="width:15px;padding:4px 10px 0 0;">' + ic(icon, alt) + '</td>'
-    + '<td valign="middle" style="' + F + 'font-size:14px;line-height:24px;color:#232323;white-space:nowrap;padding:0;">'
-    + (html || (href ? '<a href="' + esc(href) + '" style="color:#232323;text-decoration:none;">' + esc(text) + '</a>' : esc(text))) + '</td></tr>';
+  const W = reply ? 500 : 620;
+  const size = reply
+    ? { pad: 18, left: 150, side: 16, gap: 20, name: 20, nameLh: 24, role: 14, roleLh: 19, text: 13, textLh: 22, ic: 14, logo: [130, 29], mark: [90, 71] }
+    : { pad: 26, left: 220, side: 20, gap: 24, name: 24, nameLh: 28, role: 15, roleLh: 21, text: 14, textLh: 24, ic: 15, logo: [190, 42], mark: [150, 118] };
+  const ic = (name, alt) => '<img src="' + ART + 'ic-' + name + '.png" width="' + size.ic + '" height="' + size.ic + '" alt="' + alt + '" style="display:block;border:0;width:' + size.ic + 'px;height:' + size.ic + 'px;">';
+  const contact = (icon, alt, text, href) => '<tr>'
+    + '<td width="' + size.ic + '" valign="top" style="width:' + size.ic + 'px;padding:' + Math.round((size.textLh - size.ic) / 2) + 'px 10px 0 0;">' + ic(icon, alt) + '</td>'
+    + '<td valign="middle" style="' + F + 'font-size:' + size.text + 'px;line-height:' + size.textLh + 'px;color:#232323;white-space:nowrap;padding:0;">'
+    + (href ? '<a href="' + esc(href) + '" style="color:#232323;text-decoration:none;">' + esc(text) + '</a>' : esc(text)) + '</td></tr>';
   let contacts = '';
   if (d.mobile) contacts += contact('mobile', 'Mobile', d.mobile, tel(d.mobile));
   contacts += contact('phone', 'Phone', mainPhone, tel(mainPhone));
   if (d.email) contacts += contact('email', 'Email', d.email, 'mailto:' + d.email);
   contacts += contact('web', 'Website', r.web, r.url);
   // Address on one line: the card is 620 wide so the longest (Auckland, ~310px at 14px Arial) fits
-  if (d.store) contacts += contact('pin', 'Address', d.store.a, null);
+  if (d.store && !reply) contacts += contact('pin', 'Address', d.store.a, null);
   const small = F + 'font-size:11px;line-height:16px;color:#ffffff;';
   const role = (d.title ? esc(d.title) : '') + (d.title && d.store ? ' &nbsp;&middot;&nbsp; ' : '') + (d.store ? esc(d.store.n) : (d.title ? '' : 'Roof Racks Galore'));
+  const [lw, lh] = state.mark === 'icon' ? size.mark : size.logo;
 
-  let html = TABLE + ' width="620" bgcolor="#ffffff" background="' + BG + '" style="border-collapse:collapse;width:620px;background:#ffffff url(' + BG + ') no-repeat right top;background-size:620px auto;">'
-    + '<tr><td style="padding:26px 0;">' + TABLE + ' width="100%"><tr>'
+  let html = TABLE + ' width="' + W + '" bgcolor="#ffffff" background="' + BG + '" style="border-collapse:collapse;width:' + W + 'px;background:#ffffff url(' + BG + ') no-repeat right top;background-size:620px auto;">'
+    + '<tr><td style="padding:' + size.pad + 'px 0;">' + TABLE + ' width="100%"><tr>'
     // Brand mark: the full logo, or the red "A" icon used large
-    + '<td width="220" align="center" valign="middle" style="width:220px;padding:0 20px;">'
-    +   '<a href="' + r.url + '" style="text-decoration:none;">'
-    +   (state.mark === 'icon'
-          ? '<img src="' + ART + 'mark-red.png" width="150" height="118" alt="Roof Racks Galore" style="display:block;border:0;width:150px;height:118px;margin:0 auto;">'
-          : '<img src="' + LOGO + '" width="190" height="42" alt="Roof Racks Galore" style="display:block;border:0;width:190px;height:42px;margin:0 auto;">')
-    +   '</a>'
+    + '<td width="' + size.left + '" align="center" valign="middle" style="width:' + size.left + 'px;padding:0 ' + size.side + 'px;">'
+    +   '<a href="' + r.url + '" style="text-decoration:none;"><img src="' + (state.mark === 'icon' ? ART + 'mark-red.png' : LOGO) + '" width="' + lw + '" height="' + lh + '" alt="Roof Racks Galore" style="display:block;border:0;width:' + lw + 'px;height:' + lh + 'px;margin:0 auto;"></a>'
     + '</td>'
     // Red vertical rule
     + '<td width="2" style="width:2px;min-width:2px;background:#BB0220;font-size:0;line-height:0;">&nbsp;</td>'
     // Name, title, thin line, contacts
-    + '<td valign="middle" style="padding:0 24px 0 24px;">'
-    +   '<div style="' + F + 'font-size:24px;line-height:28px;font-weight:bold;color:#111111;">' + esc(d.name || 'Your Name') + '</div>'
-    +   '<div style="' + F + 'font-size:15px;line-height:21px;color:#333333;padding:2px 0 10px;border-bottom:1px solid #9A9A9A;">' + role + '</div>'
-    +   TABLE + ' style="margin-top:10px;">' + contacts + '</table>'
+    + '<td valign="middle" style="padding:0 ' + size.gap + 'px;">'
+    +   '<div style="' + F + 'font-size:' + size.name + 'px;line-height:' + size.nameLh + 'px;font-weight:bold;color:#111111;">' + esc(d.name || 'Your Name') + '</div>'
+    +   '<div style="' + F + 'font-size:' + size.role + 'px;line-height:' + size.roleLh + 'px;color:#333333;padding:2px 0 ' + (reply ? 8 : 10) + 'px;border-bottom:1px solid #9A9A9A;">' + role + '</div>'
+    +   TABLE + ' style="margin-top:' + (reply ? 8 : 10) + 'px;">' + contacts + '</table>'
     + '</td>'
-    + '</tr></table></td></tr>'
-    // USP bar: the text is an image (art/bar-au|nz.png) so it keeps the bold Barlow Condensed and
-    // the red/white highlighting; the alt text carries the USPs if images are blocked. Social
-    // icons sit to its right on charcoal.
-    + '<tr><td style="padding:0;">' + TABLE + ' width="100%" style="border-collapse:collapse;"><tr>'
+    + '</tr></table></td></tr>';
+  if (reply) return html + '</table>';
+
+  // USP bar: the text is an image (art/bar-au|nz.png) so it keeps the bold Barlow Condensed and
+  // the red/white highlighting; the alt text carries the USPs if images are blocked. Social icons
+  // are charcoal tiles to its right, so the whole bar stays charcoal in dark mode.
+  html += '<tr><td style="padding:0;">' + TABLE + ' width="100%" style="border-collapse:collapse;"><tr>'
     + '<td width="524" bgcolor="#211E20" style="width:524px;padding:0;background:#211E20;font-size:0;line-height:0;">'
     +   '<img src="' + ART + 'bar-' + state.region.toLowerCase() + '.png" width="524" height="36" alt="' + r.proof.map(esc).join(' | ') + '" style="display:block;border:0;width:524px;height:36px;' + small + 'color:#ffffff;">'
     + '</td>'
@@ -303,7 +254,6 @@ seg('region', 'region', () => {
   e.value = e.value.replace(/@roofracksgalore\.(com\.au|co\.nz)$/, state.region === 'NZ' ? '@roofracksgalore.co.nz' : '@roofracksgalore.com.au');
 });
 seg('variant', 'variant');
-seg('style', 'style');
 seg('mark', 'mark');
 seg('mode', 'mode', () => $('email-frame').classList.toggle('dark', state.mode === 'dark'));
 $('f').addEventListener('input', render);

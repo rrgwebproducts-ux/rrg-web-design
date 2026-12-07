@@ -13,76 +13,9 @@
 <style>
 body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
 [data-out]{position:relative;overflow:hidden;flex:none}
-.panel{width:210px;height:160px}
-.logo{position:absolute;left:50%;top:50%;width:168px;transform:translate(-50%,-62%)}
-.bar{position:absolute;transform:skewX(-24deg)}
-
-/* 1. Slash: white, angled bars echoing the slanted red stroke in the logo */
-.slash{background:#fff}
-.slash .logo{transform:translate(-50%,-80%)}
-.slash .b1{background:#BB0220;width:150px;height:14px;right:-34px;bottom:16px}
-.slash .b2{background:#211E20;width:104px;height:14px;right:-34px;bottom:36px}
-.slash .b3{background:#BEA98A;width:58px;height:5px;right:-10px;bottom:56px}
-.slash .b4{background:#BB0220;width:34px;height:5px;left:14px;top:16px}
-.slash .b5{background:#211E20;width:18px;height:5px;left:54px;top:16px}
-
-/* 2. Topo: contour lines + a red route, outdoors/adventure */
-.topo{background:#fff}
-.topo svg{position:absolute;inset:0}
-.topo .halo{position:absolute;left:50%;top:50%;width:186px;height:44px;transform:translate(-50%,-70%);background:#fff;border-radius:4px}
-
-/* 3. Night: charcoal block, white logo, red slashes */
-.night{background:#211E20 repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 12px)}
-.night .b1{background:#BB0220;width:70px;height:200px;left:-58px;top:-20px}
-.night .b2{background:#BB0220;width:8px;height:200px;left:26px;top:-20px}
-.night .b3{background:#BEA98A;width:3px;height:200px;left:42px;top:-20px}
-.night .logo{left:58%;width:150px}
-
-/* Strip pieces */
-.slant{width:18px;height:34px;background:linear-gradient(to bottom right,#BB0220 50%,#211E20 50.5%)}
-.icon{width:22px;height:22px;border-radius:50%;background:#BB0220;display:flex;align-items:center;justify-content:center}
-.icon img{width:12px;height:12px}
 </style>
 </head>
 <body>
-<div data-out="panel-slash" class="panel slash">
-  <i class="bar b4"></i><i class="bar b5"></i>
-  <i class="bar b3"></i><i class="bar b2"></i><i class="bar b1"></i>
-  <img class="logo" src="logo-dark.svg" alt="">
-</div>
-
-<div data-out="panel-topo" class="panel topo">
-  <svg id="topo" width="210" height="160" viewBox="0 0 210 160"></svg>
-  <span class="halo"></span>
-  <img class="logo" src="logo-dark.svg" alt="">
-</div>
-
-<div data-out="panel-night" class="panel night">
-  <i class="bar b1"></i><i class="bar b2"></i><i class="bar b3"></i>
-  <img class="logo" src="logo-white.svg" alt="">
-</div>
-
-<div data-out="slant" class="slant"></div>
-<div data-out="icon-facebook" class="icon"><img src="icon-facebook.svg" alt=""></div>
-<div data-out="icon-instagram" class="icon"><img src="icon-instagram.svg" alt=""></div>
-<div data-out="icon-youtube" class="icon"><img src="icon-youtube.svg" alt=""></div>
-
-<!-- Topo card: contour lines for the whole signature's background. Transparent PNG (no white
-     fill) so the lines still read when a dark-mode client turns the card dark. The left side fades
-     out so the logo and name sit on clean space. -->
-<div data-out="topo-bg" class="topobg" style="width:540px;height:300px;background:transparent">
-  <svg id="topobg" width="540" height="300" viewBox="0 0 540 300">
-    <defs>
-      <linearGradient id="fade" x1="0" x2="1" y1="0" y2="0">
-        <stop offset="0" stop-color="#000"/><stop offset=".22" stop-color="#000"/>
-        <stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#fff"/>
-      </linearGradient>
-      <mask id="m"><rect width="540" height="300" fill="url(#fade)"/></mask>
-    </defs>
-    <g id="topobg-lines" mask="url(#m)"></g>
-  </svg>
-</div>
-
 <!-- USP bar text (Brenton 2026-12-07: "make the key USPs jump"). Baked into an image so it keeps
      Barlow Condensed (email can't load web fonts) and doesn't recolour in dark mode. Red block on
      the left with a slant into charcoal; key words in red on the charcoal. 524 x 36 shown; the
@@ -133,7 +66,6 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
 <div data-out="ic-phone" class="glyph"><svg viewBox="0 0 24 24"><path fill="#BB0220" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.61 21 3 13.39 3 4c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div>
 <div data-out="ic-email" class="glyph"><svg viewBox="0 0 24 24"><path fill="#BB0220" d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></div>
 <div data-out="ic-web" class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="#BB0220" stroke-width="2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg></div>
-<div data-out="ic-slash" class="glyph" style="width:10px;height:14px"><i style="position:absolute;left:2px;top:1px;width:5px;height:12px;background:#BB0220;transform:skewX(-20deg)"></i></div>
 
 <style>
 .glyph{width:16px;height:16px;background:transparent}
@@ -141,23 +73,9 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
 </style>
 
 <script>
-// Topo card background: three peaks (top right, bottom right, bottom middle) in warm grey, with a
-// few of the top-right rings in brand red like the mockup.
+// Topo card background (topo-bg-soft): see the comments below.
 (function () {
-  const g = document.getElementById('topobg-lines');
   const NS = 'http://www.w3.org/2000/svg';
-  function ring(cx, cy, r, k, color, width) {
-    let d = '';
-    for (let i = 0; i <= 96; i++) {
-      const a = i / 96 * Math.PI * 2;
-      const rr = r * (1 + 0.14 * Math.sin(3 * a + k * 0.45) + 0.07 * Math.sin(5 * a + 1.1 + k * 0.25) + 0.04 * Math.sin(9 * a + k));
-      d += (i ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy + rr * 0.72 * Math.sin(a)).toFixed(1);
-    }
-    const p = document.createElementNS(NS, 'path');
-    p.setAttribute('d', d + 'Z'); p.setAttribute('fill', 'none');
-    p.setAttribute('stroke', color); p.setAttribute('stroke-width', width);
-    g.appendChild(p);
-  }
   // Soft topo: a terrain height field (a few hills, a ridge, small knolls, gentle sine
   // undulation), contoured with marching squares at even heights, like a real map. Fixed numbers,
   // so every render is identical.
@@ -210,39 +128,8 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
     if (RED_LEVELS.includes(n)) add(g2, d, 'rgba(187,2,32,.5)', 0.65);
     else add(g2, d, 'rgba(160,155,150,.38)', 0.55);
   }
-
-  for (let k = 1; k <= 16; k++) ring(470, 40, k * 15, k, k === 4 || k === 5 || k === 9 ? 'rgba(187,2,32,.55)' : (k % 4 === 0 ? 'rgba(150,140,125,.55)' : 'rgba(150,140,125,.32)'), k % 4 === 0 ? 1.2 : 0.9);
-  for (let k = 1; k <= 9; k++) ring(530, 290, k * 16, k + 5, 'rgba(150,140,125,.32)', 0.9);
-  for (let k = 1; k <= 10; k++) ring(250, 300, k * 16, k + 2, k === 6 ? 'rgba(187,2,32,.45)' : 'rgba(150,140,125,.3)', 0.9);
 })();
 
-// Contour rings around two "peaks", wobbled with sines so they read as terrain, plus a dashed
-// red route that ends in a pin. Fixed numbers, so every render is identical.
-const svg = document.getElementById('topo');
-const NS = 'http://www.w3.org/2000/svg';
-function ring(cx, cy, r, k) {
-  let d = '';
-  for (let i = 0; i <= 72; i++) {
-    const a = i / 72 * Math.PI * 2;
-    const rr = r * (1 + 0.16 * Math.sin(3 * a + k * 0.5) + 0.08 * Math.sin(5 * a + 1.3 + k * 0.2));
-    d += (i ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy + rr * 0.8 * Math.sin(a)).toFixed(1);
-  }
-  const p = document.createElementNS(NS, 'path');
-  p.setAttribute('d', d + 'Z'); p.setAttribute('fill', 'none');
-  p.setAttribute('stroke', k % 4 === 0 ? '#D2CCC2' : '#E7E3DC'); p.setAttribute('stroke-width', k % 4 === 0 ? 1.2 : 0.9);
-  svg.appendChild(p);
-}
-for (let k = 1; k <= 11; k++) ring(196, 150, k * 13, k);
-for (let k = 1; k <= 6; k++) ring(8, 6, k * 12, k + 3);
-const route = document.createElementNS(NS, 'path');
-route.setAttribute('d', 'M-4 146 C 40 150, 52 118, 92 124 S 150 140, 170 112');
-route.setAttribute('fill', 'none'); route.setAttribute('stroke', '#BB0220');
-route.setAttribute('stroke-width', 2); route.setAttribute('stroke-dasharray', '5 4'); route.setAttribute('stroke-linecap', 'round');
-svg.appendChild(route);
-const pin = document.createElementNS(NS, 'circle');
-pin.setAttribute('cx', 170); pin.setAttribute('cy', 112); pin.setAttribute('r', 5); pin.setAttribute('fill', '#BB0220');
-pin.setAttribute('stroke', '#fff'); pin.setAttribute('stroke-width', 2);
-svg.appendChild(pin);
 </script>
 </body>
 </html>
