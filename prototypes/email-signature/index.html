@@ -229,8 +229,6 @@ function topoCard(d, r, storeName, mainPhone) {
   const role = (d.title ? esc(d.title) : '') + (d.title && d.store ? ' &nbsp;&middot;&nbsp; ' : '') + (d.store ? esc(d.store.n) : (d.title ? '' : 'Roof Racks Galore'));
   const [lw, lh] = state.mark === 'icon' ? size.mark : size.logo;
 
-  // Contour lines sit on the top (card) cell only, so they stop at the USP bar and never show
-  // through the gap above the banner or the banner's transparent strips (Brenton, 2026-12-07)
   // Layout (Brenton, 2026-12-07): details on the left, logo on the right, the only layout. The
   // logo sits over the contour lines, so it is the transparent version with a faint white halo
   // (the white-tile one would show as a box).
@@ -245,7 +243,7 @@ function topoCard(d, r, storeName, mainPhone) {
   const detailsH = size.nameLh + size.roleLh + 2 + 10 + 1 + 10 + rows * size.textLh;
   const detailsW = W - size.left - 2;
   const details = TABLE + ' align="left" width="' + detailsW + '" style="width:100%;max-width:' + detailsW + 'px;">'
-    + '<tr><td valign="middle" style="padding:0 ' + size.gap + 'px 0 ' + size.gap + 'px;">'
+    + '<tr><td valign="middle" style="padding:' + size.pad + 'px ' + size.gap + 'px ' + size.pad + 'px ' + size.gap + 'px;">'
     // Name/title in table cells with the font repeated on a span: Outlook's signature editor drops
     // div styles (Brenton's new-Outlook test showed the name small, in Outlook's own font)
     +   TABLE + ' width="100%">'
@@ -256,13 +254,18 @@ function topoCard(d, r, storeName, mainPhone) {
     +   '</table>'
     +   TABLE + ' style="margin-top:10px;">' + contacts + '</table>'
     + '</td></tr></table>';
+  // Logo block: full card height (top to the bar). The contour lines sit on the logo cell only
+  // (Brenton, 2026-12-07), so when it stacks on a phone the lines stay with the logo and the details
+  // are on plain white. The red rule keeps its inset (same height as the details text).
+  const blockH = detailsH + size.pad * 2;
   const brand = TABLE + ' align="right" width="' + (size.left + 2) + '" style="width:' + (size.left + 2) + 'px;">'
-    + '<tr><td width="2" height="' + detailsH + '" style="width:2px;height:' + detailsH + 'px;background:#BB0220;font-size:0;line-height:0;">&nbsp;</td>'
-    + '<td width="' + size.left + '" align="center" valign="middle" style="width:' + size.left + 'px;padding:0 ' + size.side + 'px;">'
+    + '<tr><td width="2" valign="top" style="width:2px;padding:' + size.pad + 'px 0;font-size:0;line-height:0;">'
+    +   TABLE + '><tr><td width="2" height="' + detailsH + '" bgcolor="#BB0220" style="width:2px;height:' + detailsH + 'px;background:#BB0220;font-size:0;line-height:0;">&nbsp;</td></tr></table></td>'
+    + '<td width="' + size.left + '" height="' + blockH + '" align="center" valign="middle" bgcolor="#ffffff" background="' + bg + '" style="width:' + size.left + 'px;height:' + blockH + 'px;padding:0 ' + size.side + 'px;background:#ffffff url(' + bg + ') no-repeat right top;background-size:620px auto;">'
     +   '<a href="' + r.url + '" style="text-decoration:none;"><img src="' + logoSrc + '" width="' + lw + '" height="' + lh + '" alt="Roof Racks Galore" style="display:block;border:0;width:' + lw + 'px;height:' + lh + 'px;margin:0 auto;"></a>'
     + '</td></tr></table>';
   let html = TABLE + ' width="' + W + '" bgcolor="#ffffff" style="border-collapse:collapse;width:100%;max-width:' + W + 'px;background:#ffffff;">'
-    + '<tr><td bgcolor="#ffffff" background="' + bg + '" style="padding:' + size.pad + 'px 0;background:#ffffff url(' + bg + ') no-repeat right top;background-size:620px auto;">'
+    + '<tr><td bgcolor="#ffffff" style="padding:0;background:#ffffff;">'
     // Logo block first in the code: on desktop it floats right; on a phone it stacks on top (Brenton)
     + brand + details
     + '</td></tr>';
