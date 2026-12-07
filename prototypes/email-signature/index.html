@@ -27,6 +27,8 @@ label,.label{display:block;font-weight:700;font-size:13px;margin:0 0 4px}
 input,select{width:100%;font:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--text)}
 input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;border-color:var(--black)}
 .hint{font-size:12px;color:var(--grey);margin-top:3px}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.check input{width:18px;height:18px;margin:0;accent-color:var(--red)}
 .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .seg button{flex:1;font:inherit;font-weight:700;font-size:14px;padding:8px 12px;background:#fff;border:0;cursor:pointer;color:var(--text);white-space:nowrap}
 .seg button+button{border-left:1px solid var(--line)}
@@ -74,8 +76,7 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
       <div class="field"><label for="store">Location</label><select id="store"></select></div>
       <div class="field"><label for="mobile">Mobile or direct line</label><input id="mobile" placeholder="0400 000 000"><div class="hint">Optional</div></div>
       <div class="field"><label for="email">Email</label><input id="email" type="email" value="jordan.smith@roofracksgalore.com.au"></div>
-      <div class="field"><label for="banner">Campaign banner image URL</label><input id="banner" placeholder="https://… (1240 × 240 PNG)"><div class="hint">Optional, e.g. Rack Friday or Christmas.</div></div>
-      <div class="field"><label for="bannerLink">Banner link</label><input id="bannerLink" placeholder="https://www.roofracksgalore.com.au/…"></div>
+      <div class="field"><label class="check"><input id="banner" type="checkbox" checked> Include campaign banner</label><div class="hint">The current campaign, updated centrally</div></div>
     </form>
 
     <section>
@@ -128,6 +129,18 @@ const NZ_STORE = { n: 'Auckland', a: '195A Wairau Road, Wairau Valley, Auckland 
 // copy before rollout.
 const LOGO = (location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/') + 'logo-email.png';
 
+// Campaign banner slot (2026-12-07). Every signature points at ONE fixed image + link per region;
+// to change the campaign, replace the image file at that address (and repoint the link).
+// Before rollout these move to the live site, e.g. /media/email/signature-banner-au.png and a
+// /email-banner redirect, with the image path excluded from Cloudflare's cache (it otherwise
+// keeps the old image for up to a year). Artwork: art/source.html → banner-au/-nz (live slot),
+// banner-default-au/-nz (evergreen fallback).
+const BANNER_BASE = location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/';
+const BANNER = {
+  AU: { img: BANNER_BASE + 'banner-au.png', link: 'https://www.roofracksgalore.com.au/', alt: 'Christmas delivery: order by Fri 18 Dec. Shop now' },
+  NZ: { img: BANNER_BASE + 'banner-nz.png', link: 'https://www.roofracksgalore.co.nz/', alt: 'Christmas delivery: order by Sat 19 Dec. Shop now' }
+};
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const tel = s => 'tel:' + s.replace(/[^0-9+]/g, '');
@@ -161,7 +174,7 @@ function data() {
   const v = $('store').value;
   return {
     name: $('name').value.trim(), title: $('title').value.trim(), mobile: $('mobile').value.trim(),
-    email: $('email').value.trim(), banner: $('banner').value.trim(), bannerLink: $('bannerLink').value.trim(),
+    email: $('email').value.trim(), banner: $('banner').checked,
     store: v === '' ? null : v === 'nz' ? NZ_STORE : v.startsWith('hq:') ? { n: v.slice(3) } : STORES[+v], r: REGIONS[state.region]
   };
 }
@@ -238,8 +251,10 @@ function topoCard(d, r, storeName, mainPhone) {
         + '<img src="' + ART + 'bar-' + t.toLowerCase() + '.png" width="32" height="36" alt="' + t + '" style="display:block;border:0;width:32px;height:36px;' + small + 'color:#ffffff;"></a></td>').join('')
     + '</tr></table></td></tr>';
   if (d.banner) {
-    const img = '<img src="' + esc(d.banner) + '" width="725" alt="Roof Racks Galore offer" style="display:block;border:0;width:725px;max-width:100%;height:auto;">';
-    html += '<tr><td style="padding:0;">' + (d.bannerLink ? '<a href="' + esc(d.bannerLink) + '">' + img + '</a>' : img) + '</td></tr>';
+    // Fixed address per region: replace that one file to change every signature's banner
+    const b = BANNER[state.region];
+    html += '<tr><td style="padding:10px 0 0;"><a href="' + b.link + '" style="text-decoration:none;">'
+      + '<img src="' + b.img + '" width="725" height="130" alt="' + esc(b.alt) + '" style="display:block;border:0;width:725px;height:130px;' + F + 'font-size:14px;color:#232323;"></a></td></tr>';
   }
   html += '</table>'
     + '<div style="' + F + 'font-size:10px;line-height:14px;color:#999999;padding:10px 0 0;max-width:725px;">This email and any attachments are confidential and intended only for the named recipient. If you received it in error, please tell the sender and delete it.</div>';

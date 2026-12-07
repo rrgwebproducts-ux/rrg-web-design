@@ -46,6 +46,66 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
 <div data-out="bar-instagram" class="bartile"><span><img src="icon-instagram.svg" alt=""></span></div>
 <div data-out="bar-youtube" class="bartile"><span><img src="icon-youtube.svg" alt=""></span></div>
 
+<!-- Campaign banners (Brenton 2026-12-07): sit under the signature, 725 x 130 shown. The signature
+     always points at one fixed address per region (banner-au.png / banner-nz.png); to change the
+     campaign, replace that file. Named campaign versions are kept here so they can be re-rendered.
+     banner-au / banner-nz      = what's live in the slot now (Christmas delivery)
+     banner-default-au / -nz    = evergreen fallback (expert fitting) for when no campaign runs -->
+<style>
+.bn{width:725px;height:130px;background:#211E20;color:#fff;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;display:flex;align-items:center;overflow:hidden}
+.bn .topo{position:absolute;right:-40px;top:-90px;width:620px;opacity:.9}
+.bn .stripe{position:absolute;left:-30px;top:0;bottom:0;width:22px;background:#BB0220;transform:skewX(-20deg)}
+.bn .stripe2{position:absolute;left:0;top:0;bottom:0;width:6px;background:#BB0220}
+.bn .copy{position:relative;padding-left:34px;flex:1}
+.bn .kicker{font-weight:700;font-size:16px;letter-spacing:1.5px;color:#F5C04A;display:flex;align-items:center;gap:8px}
+.bn .kicker i{display:inline-block;width:18px;height:3px;background:#BB0220}
+.bn .big{font-weight:800;font-size:46px;line-height:1;margin-top:3px;letter-spacing:.3px;white-space:nowrap}
+.bn .big em{font-style:normal;color:#F5C04A}
+.bn .big.red em{color:#E01E3C}
+.bn .small{font-family:Arial,sans-serif;text-transform:none;font-size:11.5px;color:#cfcac2;margin-top:6px;letter-spacing:.1px}
+.bn .cta{position:relative;margin-right:34px;background:#FFCA48;color:#111;font-weight:800;font-size:20px;letter-spacing:.5px;padding:12px 20px 11px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.bn .cta b{font-size:20px}
+.bn .star{position:absolute;color:#F5C04A;font-family:Arial,sans-serif}
+</style>
+<div data-out="banner-au" class="bn">
+  <img class="topo" src="topo-bg-soft.png" alt=""><i class="stripe2"></i>
+  <span class="star" style="right:250px;top:16px;font-size:16px">&#10022;</span><span class="star" style="right:200px;top:86px;font-size:11px">&#10022;</span><span class="star" style="right:22px;top:12px;font-size:12px">&#10022;</span>
+  <div class="copy">
+    <div class="kicker"><i></i>Christmas delivery</div>
+    <div class="big">Order by <em>Fri 18 Dec</em></div>
+    <div class="small">Metro NSW, ACT, VIC, QLD &amp; SA. WA, TAS, NT &amp; regional earlier.</div>
+  </div>
+  <div class="cta">Shop now <b>&rarr;</b></div>
+</div>
+<div data-out="banner-nz" class="bn">
+  <img class="topo" src="topo-bg-soft.png" alt=""><i class="stripe2"></i>
+  <span class="star" style="right:250px;top:16px;font-size:16px">&#10022;</span><span class="star" style="right:200px;top:86px;font-size:11px">&#10022;</span><span class="star" style="right:22px;top:12px;font-size:12px">&#10022;</span>
+  <div class="copy">
+    <div class="kicker"><i></i>Christmas delivery</div>
+    <div class="big">Order by <em>Sat 19 Dec</em></div>
+    <div class="small">NZ Post advice. Rural postcodes &amp; oversized items by Tue 8 Dec.</div>
+  </div>
+  <div class="cta">Shop now <b>&rarr;</b></div>
+</div>
+<div data-out="banner-default-au" class="bn">
+  <img class="topo" src="topo-bg-soft.png" alt=""><i class="stripe2"></i>
+  <div class="copy">
+    <div class="kicker"><i></i>35+ stores nationwide</div>
+    <div class="big red">Fitted by <em>experts</em></div>
+    <div class="small">200,000+ racks fitted. Book a fitting at your nearest Roof Racks Galore store.</div>
+  </div>
+  <div class="cta">Book a fitting <b>&rarr;</b></div>
+</div>
+<div data-out="banner-default-nz" class="bn">
+  <img class="topo" src="topo-bg-soft.png" alt=""><i class="stripe2"></i>
+  <div class="copy">
+    <div class="kicker"><i></i>Auckland showroom</div>
+    <div class="big red">Fitted by <em>experts</em></div>
+    <div class="small">200,000+ racks fitted. Book a fitting at our Wairau Valley showroom.</div>
+  </div>
+  <div class="cta">Book a fitting <b>&rarr;</b></div>
+</div>
+
 <!-- Brand icon: the red "A" from the logo (the two red paths of logo-dark.svg), transparent, shown 150 x 118 -->
 <div data-out="mark-red" style="width:150px;height:118px;background:transparent"><svg width="150" height="118" viewBox="82.5 23.5 61 48"><path fill="#BB0220" d="M143 24.9h-1.7c-28.3 0-52 19.8-58 46.3 9.6-20.1 30-34 53.8-34 2 0 4 .1 6 .3l-.1-12.6z"/><path fill="#BB0220" d="M105.1 66v5.9l37.9.1V40.3c-2-.2-4-.3-6-.3-2.2 0-4.4.1-6.6.4l.1 25.6h-25.4z"/></svg></div>
 
