@@ -129,12 +129,13 @@ document.querySelectorAll('[data-snow]').forEach(svg => {
 </div>
 
 <!-- Logo panel background (2026-12-07): the same contour lines WITHOUT the long left fade, so they
-     fill the whole panel (the panel is full width on phones). Only the far-left 12% fades. -->
+     fill the panel; the panel shows the right ~330px of this image, so the fade (44%-70%) washes
+     the lines out to white across the left third of the panel (Brenton 2026-12-07). -->
 <div data-out="topo-bg-panel" style="width:620px;height:280px;background:transparent">
   <svg width="620" height="280" viewBox="0 0 620 280">
     <defs>
       <linearGradient id="fade3" x1="0" x2="1" y1="0" y2="0">
-        <stop offset="0" stop-color="#000"/><stop offset=".12" stop-color="#fff"/><stop offset="1" stop-color="#fff"/>
+        <stop offset="0" stop-color="#000"/><stop offset=".44" stop-color="#000"/><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#fff"/>
       </linearGradient>
       <mask id="m3"><rect width="620" height="280" fill="url(#fade3)"/></mask>
     </defs>
