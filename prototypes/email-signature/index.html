@@ -378,7 +378,7 @@ $('f').addEventListener('input', () => updateCopy(false));
 // (docs/email-signature/signature-log-apps-script.gs). Paste the deployed /exec URL into LOG_URL;
 // while it is empty nothing is sent. no-cors + text/plain avoids a CORS preflight (we never read
 // the reply). The mobile number is not logged.
-const LOG_URL = '';
+const LOG_URL = 'https://script.google.com/macros/s/AKfycbwTMLc0FOvGM8DBdtkBOZPSptSQGkTRevTxuyewS00IgviebQXmXeUprIv8SmnNvEM8/exec';
 const LOG_TOKEN = 'rrg-sig-2026';   // must match TOKEN in the Apps Script
 function logEvent(event) {
   if (!LOG_URL) return;
