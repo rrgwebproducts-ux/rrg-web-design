@@ -43,6 +43,12 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
 .email-body .msg{margin:0 0 18px}
 /* Dark preview mimics Outlook/Gmail dark mode: text + backgrounds invert, images don't */
 .dark .email-body{background:#fff;filter:invert(1) hue-rotate(180deg)}
+/* Mobile preview: a 390px phone. Phone mail apps shrink wide emails to fit the screen, so the
+   signature is scaled down to the screen width (render() sets the scale). */
+.email.phone{width:390px;margin:0 auto;border:10px solid #1b1b1b;border-radius:34px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.email.phone .email-bar{padding:12px 16px;font-size:12px}
+.email.phone .email-body{padding:16px 14px 22px;overflow:hidden;font-size:15px}
+.email.phone .sig-fit{transform-origin:0 0}
 .dark .email-body img{filter:invert(1) hue-rotate(180deg)}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .btn{font:inherit;font-weight:700;font-size:15px;padding:11px 18px;border-radius:6px;cursor:pointer;border:1px solid var(--black);background:#fff;color:var(--black)}
@@ -86,12 +92,13 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
         <div class="preview-head">
           <h2>Preview</h2>
           <div class="toggles">
+            <div class="seg" id="device"><button type="button" data-v="desktop" aria-pressed="true">Desktop</button><button type="button" data-v="mobile" aria-pressed="false">Mobile</button></div>
             <div class="seg" id="mode"><button type="button" data-v="light" aria-pressed="true">Light</button><button type="button" data-v="dark" aria-pressed="false">Dark</button></div>
           </div>
         </div>
         <div class="email" id="email-frame">
           <div class="email-bar"><b>To:</b> sam@example.com &nbsp;·&nbsp; <b>Subject:</b> Your roof rack is ready for pick-up</div>
-          <div class="email-body"><p class="msg">Hi Sam,<br><br>Good news, your rack is in store and ready to go. We're open until 5pm today.<br><br>Cheers,</p><div id="sig"></div></div>
+          <div class="email-body"><p class="msg">Hi Sam,<br><br>Good news, your rack is in store and ready to go. We're open until 5pm today.<br><br>Cheers,</p><div class="sig-wrap"><div id="sig" class="sig-fit"></div></div></div>
         </div>
         <div class="actions">
           <button type="button" class="btn btn-primary" id="copySig">Copy signature</button>
@@ -150,7 +157,7 @@ const BANNER = {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const tel = s => 'tel:' + s.replace(/[^0-9+]/g, '');
-const state = { region: 'AU', mode: 'light', mark: 'logo', side: 'left' };
+const state = { region: 'AU', mode: 'light', mark: 'logo', side: 'left', device: 'desktop' };
 // Artwork rendered to PNG from art/source.html: topo background, red icons, brand mark, USP bar
 // and social tiles. Images, because email can't draw shapes or load the brand font.
 const ART = location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/';
@@ -276,7 +283,16 @@ function topoCard(d, r, storeName, mainPhone) {
   return html;
 }
 
-function render() { $('sig').innerHTML = signature(data()); }
+function render() {
+  const sig = $('sig'); sig.innerHTML = signature(data());
+  // Mobile preview: scale the signature to the phone's screen width, like phone mail apps do
+  const wrap = sig.parentNode; sig.style.transform = ''; wrap.style.height = '';
+  if (state.device !== 'mobile') return;
+  const avail = wrap.clientWidth, w = sig.scrollWidth;
+  const s = Math.min(1, avail / w);
+  sig.style.width = w + 'px'; sig.style.transform = 'scale(' + s + ')';
+  wrap.style.height = Math.ceil(sig.offsetHeight * s) + 'px';
+}
 
 function seg(id, key, after) {
   $(id).addEventListener('click', e => {
@@ -294,6 +310,7 @@ seg('region', 'region', () => {
 });
 seg('mark', 'mark');
 seg('side', 'side');
+seg('device', 'device', () => { $('email-frame').classList.toggle('phone', state.device === 'mobile'); $('sig').style.width = ''; });
 seg('mode', 'mode', () => $('email-frame').classList.toggle('dark', state.mode === 'dark'));
 $('f').addEventListener('input', render);
 
