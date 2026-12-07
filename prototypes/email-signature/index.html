@@ -81,8 +81,6 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
         <div class="seg" id="region"><button type="button" data-v="AU" aria-pressed="true">Australia</button><button type="button" data-v="NZ" aria-pressed="false">New Zealand</button></div></div>
       <div class="field"><span class="label">Brand mark</span>
         <div class="seg" id="mark"><button type="button" data-v="logo" aria-pressed="true">Logo</button><button type="button" data-v="icon" aria-pressed="false">Icon</button></div></div>
-      <div class="field"><span class="label">Logo panel</span>
-        <div class="seg" id="panel"><button type="button" data-v="full" aria-pressed="true">Full height</button><button type="button" data-v="snug" aria-pressed="false">Snug</button></div></div>
       <div class="field"><label for="store">Location</label><select id="store"></select></div>
       <div class="field"><label for="mobile">Mobile or direct line</label><input id="mobile" placeholder="0400 000 000"><div class="hint">Optional</div></div>
       <div class="field"><label for="email">Email</label><input id="email" type="email" value="jordan.smith@roofracksgalore.com.au"></div>
@@ -160,7 +158,7 @@ const BANNER = {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const tel = s => 'tel:' + s.replace(/[^0-9+]/g, '');
-const state = { region: 'AU', mode: 'light', mark: 'logo', device: 'desktop', panel: 'full' };
+const state = { region: 'AU', mode: 'light', mark: 'logo', device: 'desktop' };
 // Artwork rendered to PNG from art/source.html: topo background, red icons, brand mark, USP bar
 // and social tiles. Images, because email can't draw shapes or load the brand font.
 const ART = location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/';
@@ -259,17 +257,16 @@ function topoCard(d, r, storeName, mainPhone) {
     +   '</table>'
     +   TABLE + ' style="margin-top:10px;">' + contacts + '</table>'
     + '</td></tr></table>';
-  // Logo block: full card height (top to the bar). The contour lines sit on the logo cell only
-  // (Brenton, 2026-12-07), so when it stacks on a phone the lines stay with the logo and the details
-  // are on plain white. The red rule keeps its inset (same height as the details text).
-  // Panel height (comparing two ways, Brenton 2026-12-07): "full" matches the details, so the lines and
-  // rule fill the right side on desktop but the panel stays tall when it stacks on a phone; "snug"
-  // is a fixed height around the logo (tight on a phone; on desktop it sits at the top and ends
-  // before the contact list does).
-  const snug = state.panel === 'snug';
-  const blockH = snug ? Math.max(140, lh + 60) : detailsH + size.pad * 2;
+  // Logo block: a snug panel around the logo (Brenton chose "snug", 2026-12-07). The contour lines
+  // sit on the logo cell only, so on a phone they stay with the logo and the details are on white.
+  // Centred beside the details on desktop with a top margin in PERCENT of the signature width:
+  // exact at 725px, and it shrinks on a phone (~345px) so the stacked gap stays small. Classic
+  // Outlook ignores the margin, so there it sits top-aligned.
+  const blockH = Math.max(140, lh + 60);
   const ruleH = blockH - size.pad * 2;
-  const brand = TABLE + ' align="right" width="' + (size.left + 2) + '" style="width:' + (size.left + 2) + 'px;">'
+  const centreOffset = Math.max(0, (detailsH + size.pad * 2 - blockH) / 2);
+  const marginPct = (centreOffset / W * 100).toFixed(2);
+  const brand = TABLE + ' align="right" width="' + (size.left + 2) + '" style="width:' + (size.left + 2) + 'px;margin-top:' + marginPct + '%;">'
     + '<tr><td width="2" valign="top" style="width:2px;padding:' + size.pad + 'px 0;font-size:0;line-height:0;">'
     +   TABLE + '><tr><td width="2" height="' + ruleH + '" bgcolor="#BB0220" style="width:2px;height:' + ruleH + 'px;background:#BB0220;font-size:0;line-height:0;">&nbsp;</td></tr></table></td>'
     + '<td width="' + size.left + '" height="' + blockH + '" align="center" valign="middle" bgcolor="#ffffff" background="' + bg + '" style="width:' + size.left + 'px;height:' + blockH + 'px;padding:0 ' + size.side + 'px;background:#ffffff url(' + bg + ') no-repeat right top;background-size:620px auto;">'
@@ -339,7 +336,6 @@ seg('region', 'region', () => {
   e.value = e.value.replace(/@roofracksgalore\.(com\.au|co\.nz)$/, state.region === 'NZ' ? '@roofracksgalore.co.nz' : '@roofracksgalore.com.au');
 });
 seg('mark', 'mark');
-seg('panel', 'panel');
 seg('device', 'device', () => { const fr = $('email-frame'); fr.classList.toggle('phone', state.device === 'phone'); fr.classList.toggle('tablet', state.device === 'tablet'); });
 seg('mode', 'mode', () => $('email-frame').classList.toggle('dark', state.mode === 'dark'));
 $('f').addEventListener('input', render);
