@@ -43,12 +43,14 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
 .email-body .msg{margin:0 0 18px}
 /* Dark preview mimics Outlook/Gmail dark mode: text + backgrounds invert, images don't */
 .dark .email-body{background:#fff;filter:invert(1) hue-rotate(180deg)}
-/* Mobile preview: a 390px phone. Phone mail apps shrink wide emails to fit the screen, so the
-   signature is scaled down to the screen width (render() sets the scale). */
-.email.phone{width:390px;margin:0 auto;border:10px solid #1b1b1b;border-radius:34px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+/* Device previews: tablet = iPad portrait (820px), phone = iPhone 15/16 (393px). The signature
+   reflows on its own at these widths; if anything is still wider, render() scales it to fit,
+   like phone mail apps do. */
+.email.tablet{width:820px;max-width:100%;margin:0 auto;border:12px solid #1b1b1b;border-radius:22px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.email.phone{width:393px;margin:0 auto;border:10px solid #1b1b1b;border-radius:34px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
 .email.phone .email-bar{padding:12px 16px;font-size:12px}
 .email.phone .email-body{padding:16px 14px 22px;overflow:hidden;font-size:15px}
-.email.phone .sig-fit{transform-origin:0 0}
+.email.phone .sig-fit,.email.tablet .sig-fit{transform-origin:0 0}
 .dark .email-body img{filter:invert(1) hue-rotate(180deg)}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .btn{font:inherit;font-weight:700;font-size:15px;padding:11px 18px;border-radius:6px;cursor:pointer;border:1px solid var(--black);background:#fff;color:var(--black)}
@@ -90,7 +92,7 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
         <div class="preview-head">
           <h2>Preview</h2>
           <div class="toggles">
-            <div class="seg" id="device"><button type="button" data-v="desktop" aria-pressed="true">Desktop</button><button type="button" data-v="mobile" aria-pressed="false">Mobile</button></div>
+            <div class="seg" id="device"><button type="button" data-v="desktop" aria-pressed="true">Desktop</button><button type="button" data-v="tablet" aria-pressed="false">Tablet</button><button type="button" data-v="phone" aria-pressed="false">Phone</button></div>
             <div class="seg" id="mode"><button type="button" data-v="light" aria-pressed="true">Light</button><button type="button" data-v="dark" aria-pressed="false">Dark</button></div>
           </div>
         </div>
@@ -210,9 +212,9 @@ function topoCard(d, r, storeName, mainPhone) {
   const W = 725;
   const size = { pad: 26, left: 325, side: 20, gap: 24, name: 24, nameLh: 28, role: 15, roleLh: 21, text: 14, textLh: 24, ic: 15, logo: [285, 63], mark: [150, 118] };
   const ic = (name, alt) => '<img src="' + ART + 'ic-' + name + '.png" width="' + size.ic + '" height="' + size.ic + '" alt="' + alt + '" style="display:block;border:0;width:' + size.ic + 'px;height:' + size.ic + 'px;">';
-  const contact = (icon, alt, text, href) => '<tr>'
+  const contact = (icon, alt, text, href, wrap) => '<tr>'
     + '<td width="' + size.ic + '" valign="top" style="width:' + size.ic + 'px;padding:' + Math.round((size.textLh - size.ic) / 2) + 'px 10px 0 0;">' + ic(icon, alt) + '</td>'
-    + '<td valign="middle" style="' + F + 'font-size:' + size.text + 'px;line-height:' + size.textLh + 'px;color:#232323;white-space:nowrap;padding:0;">'
+    + '<td valign="middle" style="' + F + 'font-size:' + size.text + 'px;line-height:' + size.textLh + 'px;color:#232323;' + (wrap ? '' : 'white-space:nowrap;') + 'padding:0;">'
     // Inner span repeats colour + no-underline: Outlook restyles bare links blue/underlined
     + (href ? '<a href="' + esc(href) + '" style="color:#232323;text-decoration:none;"><span style="' + F + 'font-size:' + size.text + 'px;color:#232323;text-decoration:none;">' + esc(text) + '</span></a>'
             : '<span style="' + F + 'font-size:' + size.text + 'px;color:#232323;">' + esc(text) + '</span>') + '</td></tr>';
@@ -221,8 +223,8 @@ function topoCard(d, r, storeName, mainPhone) {
   contacts += contact('phone', 'Phone', mainPhone, tel(mainPhone));
   if (d.email) contacts += contact('email', 'Email', d.email, 'mailto:' + d.email);
   contacts += contact('web', 'Website', r.web, r.url);
-  // Address on one line: the card is 725 wide so the longest (Auckland, ~310px at 14px Arial) fits
-  if (d.store && d.store.a) contacts += contact('pin', 'Address', d.store.a, null);
+  // Address: one line on desktop (the longest, Auckland, is ~310px at 14px Arial); may wrap on phones
+  if (d.store && d.store.a) contacts += contact('pin', 'Address', d.store.a, null, true);
   const small = F + 'font-size:11px;line-height:16px;color:#ffffff;';
   const role = (d.title ? esc(d.title) : '') + (d.title && d.store ? ' &nbsp;&middot;&nbsp; ' : '') + (d.store ? esc(d.store.n) : (d.title ? '' : 'Roof Racks Galore'));
   const [lw, lh] = state.mark === 'icon' ? size.mark : size.logo;
@@ -234,15 +236,16 @@ function topoCard(d, r, storeName, mainPhone) {
   // (the white-tile one would show as a box).
   const bg = BG;
   const logoSrc = state.mark === 'icon' ? ART + 'mark-red.png' : ART + 'logo-email-clear.png';
-  const brandCell = '<td width="' + size.left + '" align="center" valign="middle" style="width:' + size.left + 'px;padding:0 ' + size.side + 'px;">'
-    +   '<a href="' + r.url + '" style="text-decoration:none;"><img src="' + logoSrc + '" width="' + lw + '" height="' + lh + '" alt="Roof Racks Galore" style="display:block;border:0;width:' + lw + 'px;height:' + lh + 'px;margin:0 auto;"></a>'
-    + '</td>';
-  const ruleCell = '<td width="2" style="width:2px;min-width:2px;background:#BB0220;font-size:0;line-height:0;">&nbsp;</td>';
-  let html = TABLE + ' width="' + W + '" bgcolor="#ffffff" style="border-collapse:collapse;width:' + W + 'px;background:#ffffff;">'
-    + '<tr><td bgcolor="#ffffff" background="' + bg + '" style="padding:' + size.pad + 'px 0;background:#ffffff url(' + bg + ') no-repeat right top;background-size:620px auto;">' + TABLE + ' width="100%"><tr>'
-    // Brand mark (the full logo, or the red "A" icon used large) and the red vertical rule
-    // Name, title, thin line, contacts
-    + '<td valign="middle" style="padding:0 ' + size.gap + 'px 0 ' + (size.gap + 8) + 'px;">'
+  // Stacks on narrow screens without media queries (signature editors strip <style>): the details
+  // and the logo are two tables with align="left"/"right" (floats). On desktop (725 wide; Outlook
+  // uses the fixed width attributes) they sit side by side; on a phone the details table is
+  // 100% wide, so the logo block drops underneath. The red rule is the logo block's left edge,
+  // and that block is as tall as the details so the rule spans them on desktop.
+  const rows = (contacts.match(/<tr>/g) || []).length;
+  const detailsH = size.nameLh + size.roleLh + 2 + 10 + 1 + 10 + rows * size.textLh;
+  const detailsW = W - size.left - 2;
+  const details = TABLE + ' align="left" width="' + detailsW + '" style="width:100%;max-width:' + detailsW + 'px;">'
+    + '<tr><td valign="middle" style="padding:0 ' + size.gap + 'px 0 ' + size.gap + 'px;">'
     // Name/title in table cells with the font repeated on a span: Outlook's signature editor drops
     // div styles (Brenton's new-Outlook test showed the name small, in Outlook's own font)
     +   TABLE + ' width="100%">'
@@ -252,25 +255,32 @@ function topoCard(d, r, storeName, mainPhone) {
     +     '<span style="' + F + 'font-size:' + size.role + 'px;line-height:' + size.roleLh + 'px;color:#333333;">' + role + '</span></td></tr>'
     +   '</table>'
     +   TABLE + ' style="margin-top:10px;">' + contacts + '</table>'
-    + '</td>'
-    + ruleCell + brandCell
-    + '</tr></table></td></tr>';
+    + '</td></tr></table>';
+  const brand = TABLE + ' align="right" width="' + (size.left + 2) + '" style="width:' + (size.left + 2) + 'px;">'
+    + '<tr><td width="2" height="' + detailsH + '" style="width:2px;height:' + detailsH + 'px;background:#BB0220;font-size:0;line-height:0;">&nbsp;</td>'
+    + '<td width="' + size.left + '" align="center" valign="middle" style="width:' + size.left + 'px;padding:0 ' + size.side + 'px;">'
+    +   '<a href="' + r.url + '" style="text-decoration:none;"><img src="' + logoSrc + '" width="' + lw + '" height="' + lh + '" alt="Roof Racks Galore" style="display:block;border:0;width:' + lw + 'px;height:' + lh + 'px;margin:0 auto;"></a>'
+    + '</td></tr></table>';
+  let html = TABLE + ' width="' + W + '" bgcolor="#ffffff" style="border-collapse:collapse;width:100%;max-width:' + W + 'px;background:#ffffff;">'
+    + '<tr><td bgcolor="#ffffff" background="' + bg + '" style="padding:' + size.pad + 'px 0;background:#ffffff url(' + bg + ') no-repeat right top;background-size:620px auto;">'
+    + details + brand
+    + '</td></tr>';
 
   // USP bar: the text is an image (art/bar-au|nz.png) so it keeps the bold Barlow Condensed and
   // the red/white highlighting; the alt text carries the USPs if images are blocked. Social icons
   // are charcoal tiles to its right, so the whole bar stays charcoal in dark mode.
   html += '<tr><td style="padding:0;">' + TABLE + ' width="100%" style="border-collapse:collapse;"><tr>'
-    + '<td width="629" bgcolor="#211E20" style="width:629px;padding:0;background:#211E20;font-size:0;line-height:0;">'
-    +   '<img src="' + ART + 'bar-' + state.region.toLowerCase() + '.png" width="629" height="36" alt="' + r.proof.map(esc).join(' | ') + '" style="display:block;border:0;width:629px;height:36px;' + small + 'color:#ffffff;">'
+    + '<td width="629" bgcolor="#211E20" style="width:86.76%;padding:0;background:#211E20;font-size:0;line-height:0;">'
+    +   '<img src="' + ART + 'bar-' + state.region.toLowerCase() + '.png" width="629" height="36" alt="' + r.proof.map(esc).join(' | ') + '" style="display:block;border:0;width:100%;max-width:629px;height:auto;' + small + 'color:#ffffff;">'
     + '</td>'
-    + r.social.map(([t, u]) => '<td width="32" bgcolor="#211E20" style="width:32px;padding:0;background:#211E20;font-size:0;line-height:0;"><a href="' + u + '" style="text-decoration:none;">'
-        + '<img src="' + ART + 'bar-' + t.toLowerCase() + '.png" width="32" height="36" alt="' + t + '" style="display:block;border:0;width:32px;height:36px;' + small + 'color:#ffffff;"></a></td>').join('')
+    + r.social.map(([t, u]) => '<td width="32" bgcolor="#211E20" style="width:4.41%;padding:0;background:#211E20;font-size:0;line-height:0;"><a href="' + u + '" style="text-decoration:none;">'
+        + '<img src="' + ART + 'bar-' + t.toLowerCase() + '.png" width="32" height="36" alt="' + t + '" style="display:block;border:0;width:100%;max-width:32px;height:auto;' + small + 'color:#ffffff;"></a></td>').join('')
     + '</tr></table></td></tr>';
   if (d.banner) {
     // Fixed address per region: replace that one file to change every signature's banner
     const b = BANNER[state.region];
     html += '<tr><td style="padding:10px 0 0;"><a href="' + b.link + '" style="text-decoration:none;">'
-      + '<img src="' + b.img + '" width="725" height="158" alt="' + esc(b.alt) + '" style="display:block;border:0;width:725px;height:158px;' + F + 'font-size:14px;color:#232323;"></a></td></tr>';
+      + '<img src="' + b.img + '" width="725" height="158" alt="' + esc(b.alt) + '" style="display:block;border:0;width:100%;max-width:725px;height:auto;' + F + 'font-size:14px;color:#232323;"></a></td></tr>';
   }
   html += '</table>'
     + '<div style="' + F + 'font-size:10px;line-height:14px;color:#999999;padding:10px 0 0;max-width:725px;">This email and any attachments are confidential and intended only for the named recipient. If you received it in error, please tell the sender and delete it.</div>';
@@ -279,11 +289,13 @@ function topoCard(d, r, storeName, mainPhone) {
 
 function render() {
   const sig = $('sig'); sig.innerHTML = signature(data());
-  // Mobile preview: scale the signature to the phone's screen width, like phone mail apps do
-  const wrap = sig.parentNode; sig.style.transform = ''; wrap.style.height = '';
-  if (state.device !== 'mobile') return;
+  // Tablet/phone: the signature reflows to the screen width. Only if something is still wider
+  // than the screen, scale it down to fit, as phone mail apps do.
+  const wrap = sig.parentNode; sig.style.transform = ''; sig.style.width = ''; wrap.style.height = '';
+  if (state.device === 'desktop') return;
   const avail = wrap.clientWidth, w = sig.scrollWidth;
-  const s = Math.min(1, avail / w);
+  if (w <= avail) return;
+  const s = avail / w;
   sig.style.width = w + 'px'; sig.style.transform = 'scale(' + s + ')';
   wrap.style.height = Math.ceil(sig.offsetHeight * s) + 'px';
 }
@@ -303,7 +315,7 @@ seg('region', 'region', () => {
   e.value = e.value.replace(/@roofracksgalore\.(com\.au|co\.nz)$/, state.region === 'NZ' ? '@roofracksgalore.co.nz' : '@roofracksgalore.com.au');
 });
 seg('mark', 'mark');
-seg('device', 'device', () => { $('email-frame').classList.toggle('phone', state.device === 'mobile'); $('sig').style.width = ''; });
+seg('device', 'device', () => { const fr = $('email-frame'); fr.classList.toggle('phone', state.device === 'phone'); fr.classList.toggle('tablet', state.device === 'tablet'); });
 seg('mode', 'mode', () => $('email-frame').classList.toggle('dark', state.mode === 'dark'));
 $('f').addEventListener('input', render);
 
