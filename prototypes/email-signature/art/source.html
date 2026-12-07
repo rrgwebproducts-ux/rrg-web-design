@@ -46,8 +46,52 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
 <div data-out="bar-instagram" class="bartile"><span><img src="icon-instagram.svg" alt=""></span></div>
 <div data-out="bar-youtube" class="bartile"><span><img src="icon-youtube.svg" alt=""></span></div>
 
-<!-- Campaign banners are designed in Figma (RRG Campaign Templates, e.g. "Email Sig Promo — Rack Friday"),
-     1640 x 460, exported at 1x straight into ../art/banner-au.png / banner-nz.png. Not rendered here. -->
+<!-- Campaign banners. Usually designed in Figma (RRG Campaign Templates › "Email Sig Promo 2 — Rack
+     Friday", the thin version, 1640 x 357) and exported at 1x into banner-au.png / banner-nz.png.
+     The Christmas delivery cut-off ones below follow that template's layout (transparent top 30px
+     and bottom 54px, band 30-303, dark band 63-181, headline / category line / terms positions)
+     in the homepage Christmas-sale style: festive green, snow, gold, the Ranger cut-out (src/). -->
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&display=block" rel="stylesheet">
+<style>
+.xb{width:1640px;height:357px;background:transparent;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase}
+.xb .band{position:absolute;left:0;right:0;top:30px;height:273px;overflow:hidden;background:radial-gradient(ellipse 520px 260px at 1290px 170px,#1f7d4c 0%,#0E5A36 60%,#0b4a2c 100%)}
+.xb .dark{position:absolute;left:0;right:0;top:63px;height:118px;background:linear-gradient(90deg,#052a18 0%,#06331d 55%,rgba(6,51,29,.0) 100%)}
+.xb .snow{position:absolute;inset:0}
+.xb .h1{position:absolute;left:126px;top:62px;font-weight:800;font-style:italic;font-size:104px;line-height:1;color:#fff;letter-spacing:.5px;white-space:nowrap}
+.xb .h1 span{color:#F5C04A}
+.xb .cat{position:absolute;left:129px;top:188px;font-weight:700;font-size:44px;line-height:1;color:#fff;white-space:nowrap}
+.xb .terms{position:absolute;left:131px;top:247px;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:16px;letter-spacing:1px;color:rgba(255,255,255,.78);white-space:nowrap}
+.xb .ute{position:absolute;left:975px;top:18px;width:640px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+.xb .spark{position:absolute;color:#F5C04A;font-family:Arial,sans-serif;line-height:1;text-shadow:0 0 12px rgba(245,192,74,.6)}
+</style>
+<div data-out="banner-au" class="xb">
+  <div class="band"><svg class="snow" data-snow width="1640" height="273"></svg></div><div class="dark"></div>
+  <span class="spark" style="left:930px;top:44px;font-size:46px">&#10022;</span><span class="spark" style="left:1560px;top:52px;font-size:30px">&#10022;</span><span class="spark" style="left:960px;top:250px;font-size:24px">&#10022;</span><span class="spark" style="left:1600px;top:250px;font-size:20px">&#10022;</span>
+  <div class="h1">Order by <span>Fri 18 Dec</span></div>
+  <div class="cat">For delivery before Christmas</div>
+  <div class="terms">Metro NSW, ACT, VIC, QLD &amp; SA &nbsp;&middot;&nbsp; WA, TAS, NT &amp; regional earlier</div>
+  <img class="ute" src="src/ranger-cutout.png" alt="">
+</div>
+<div data-out="banner-nz" class="xb">
+  <div class="band"><svg class="snow" data-snow width="1640" height="273"></svg></div><div class="dark"></div>
+  <span class="spark" style="left:930px;top:44px;font-size:46px">&#10022;</span><span class="spark" style="left:1560px;top:52px;font-size:30px">&#10022;</span><span class="spark" style="left:960px;top:250px;font-size:24px">&#10022;</span><span class="spark" style="left:1600px;top:250px;font-size:20px">&#10022;</span>
+  <div class="h1">Order by <span>Sat 19 Dec</span></div>
+  <div class="cat">For delivery before Christmas</div>
+  <div class="terms">NZ Post advice &nbsp;&middot;&nbsp; Rural &amp; oversized items earlier</div>
+  <img class="ute" src="src/ranger-cutout.png" alt="">
+</div>
+<script>
+// Snow: fixed pseudo-random dots (seeded, so every render is identical)
+document.querySelectorAll('[data-snow]').forEach(svg => {
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 170; i++) {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', (rnd() * 1640).toFixed(1)); c.setAttribute('cy', (rnd() * 273).toFixed(1));
+    c.setAttribute('r', (0.8 + rnd() * 2.4).toFixed(1)); c.setAttribute('fill', '#fff'); c.setAttribute('opacity', (0.25 + rnd() * 0.5).toFixed(2));
+    svg.appendChild(c);
+  }
+});
+</script>
 
 <!-- Brand icon: the red "A" from the logo (the two red paths of logo-dark.svg), transparent, shown 150 x 118 -->
 <div data-out="mark-red" style="width:150px;height:118px;background:transparent"><svg width="150" height="118" viewBox="82.5 23.5 61 48"><path fill="#BB0220" d="M143 24.9h-1.7c-28.3 0-52 19.8-58 46.3 9.6-20.1 30-34 53.8-34 2 0 4 .1 6 .3l-.1-12.6z"/><path fill="#BB0220" d="M105.1 66v5.9l37.9.1V40.3c-2-.2-4-.3-6-.3-2.2 0-4.4.1-6.6.4l.1 25.6h-25.4z"/></svg></div>
