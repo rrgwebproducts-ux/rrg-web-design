@@ -263,7 +263,8 @@ function topoCard(d, r, storeName, mainPhone) {
     + '</td></tr></table>';
   let html = TABLE + ' width="' + W + '" bgcolor="#ffffff" style="border-collapse:collapse;width:100%;max-width:' + W + 'px;background:#ffffff;">'
     + '<tr><td bgcolor="#ffffff" background="' + bg + '" style="padding:' + size.pad + 'px 0;background:#ffffff url(' + bg + ') no-repeat right top;background-size:620px auto;">'
-    + details + brand
+    // Logo block first in the code: on desktop it floats right; on a phone it stacks on top (Brenton)
+    + brand + details
     + '</td></tr>';
 
   // USP bar: the text is an image (art/bar-au|nz.png) so it keeps the bold Barlow Condensed and
