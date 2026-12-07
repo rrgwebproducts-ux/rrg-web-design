@@ -33,8 +33,22 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
 .usp .c b{color:#E01E3C;font-weight:800}
 .usp .c i{font-style:normal;color:#BB0220;margin:0 8px;font-weight:600}
 </style>
-<div data-out="bar-au" class="usp"><span class="r"><b>200,000+</b>Racks fitted</span><span class="c"><b>35+</b> Stores nationwide<i>|</i><b>Expert</b> fitting</span></div>
-<div data-out="bar-nz" class="usp"><span class="r"><b>200,000+</b>Racks fitted</span><span class="c"><b>Auckland</b> showroom<i>|</i><b>Expert</b> fitting</span></div>
+
+<!-- The bar in pieces (Brenton 2026-12-07: the one-image bar was too small on phones). Each piece is
+     its own image at full size; in the signature they float, so on desktop they make one bar and on
+     a phone they wrap into two rows on the charcoal background. Widths come from the text. -->
+<style>
+.piece{height:36px;background:#211E20;display:inline-flex;align-items:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;color:#fff;font-size:16px;letter-spacing:.2px;white-space:nowrap}
+.piece .r{background:#BB0220;height:100%;display:flex;align-items:center;padding:0 22px 0 14px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.piece .r b{font-weight:800;font-size:18px;margin-right:5px}
+.piece b.k{color:#E01E3C;font-weight:800;margin-right:4px}
+.piece i{font-style:normal;color:#BB0220;margin:0 9px 0 2px;font-weight:600}
+.piece.txt{padding:0 6px 0 8px}
+</style>
+<div data-out="bar-lead" class="piece"><span class="r"><b>200,000+</b>Racks fitted</span></div>
+<div data-out="bar-stores-au" class="piece txt"><b class="k">35+</b>Stores nationwide</div>
+<div data-out="bar-stores-nz" class="piece txt"><b class="k">Auckland</b>showroom</div>
+<div data-out="bar-expert" class="piece txt"><i>|</i><b class="k">Expert</b>fitting</div>
 
 <!-- Social icons as charcoal tiles for the USP bar (32 x 36 each, 3 = 96px, so the 629px bar image +
      tiles = 725 exactly). Fully opaque, so the whole bar stays charcoal in dark mode. -->
@@ -51,7 +65,9 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
      Friday", the thin version, 1640 x 357) and exported at 1x into banner-au.png / banner-nz.png.
      The Christmas delivery cut-off ones below follow that template's layout (transparent top 30px
      and bottom 54px, band 30-303, dark band 63-181, headline / category line / terms positions)
-     in the homepage Christmas-sale style: festive green, snow, gold, the Ranger cut-out (src/). -->
+     in the homepage Christmas-sale style: festive green, snow, gold, the Ranger cut-out (src/).
+     These are DRAFTS (banner-draft-*.png): the live banner-au/-nz.png are exported from Brenton's
+     edited Figma frames, so rendering here must never overwrite them. -->
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&display=block" rel="stylesheet">
 <style>
 .xb{width:1640px;height:357px;background:transparent;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase}
@@ -65,7 +81,7 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
 .xb .ute{position:absolute;left:975px;top:18px;width:640px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
 .xb .spark{position:absolute;color:#F5C04A;font-family:Arial,sans-serif;line-height:1;text-shadow:0 0 12px rgba(245,192,74,.6)}
 </style>
-<div data-out="banner-au" class="xb">
+<div data-out="banner-draft-au" class="xb">
   <div class="band"><svg class="snow" data-snow width="1640" height="273"></svg></div><div class="dark"></div>
   <span class="spark" style="left:930px;top:44px;font-size:46px">&#10022;</span><span class="spark" style="left:1560px;top:52px;font-size:30px">&#10022;</span><span class="spark" style="left:960px;top:250px;font-size:24px">&#10022;</span><span class="spark" style="left:1600px;top:250px;font-size:20px">&#10022;</span>
   <div class="h1">Order by <span>Fri 18 Dec</span></div>
@@ -73,7 +89,7 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
   <div class="terms">Metro NSW, ACT, VIC, QLD &amp; SA &nbsp;&middot;&nbsp; WA, TAS, NT &amp; regional earlier</div>
   <img class="ute" src="src/ranger-cutout.png" alt="">
 </div>
-<div data-out="banner-nz" class="xb">
+<div data-out="banner-draft-nz" class="xb">
   <div class="band"><svg class="snow" data-snow width="1640" height="273"></svg></div><div class="dark"></div>
   <span class="spark" style="left:930px;top:44px;font-size:46px">&#10022;</span><span class="spark" style="left:1560px;top:52px;font-size:30px">&#10022;</span><span class="spark" style="left:960px;top:250px;font-size:24px">&#10022;</span><span class="spark" style="left:1600px;top:250px;font-size:20px">&#10022;</span>
   <div class="h1">Order by <span>Sat 19 Dec</span></div>
