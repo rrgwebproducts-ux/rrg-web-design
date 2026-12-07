@@ -83,6 +83,32 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
   </svg>
 </div>
 
+<!-- USP bar text (Brenton 2026-12-07: "make the key USPs jump"). Baked into an image so it keeps
+     Barlow Condensed (email can't load web fonts) and doesn't recolour in dark mode. Red block on
+     the left with a slant into charcoal; key words in red on the charcoal. 464 x 36 shown; the
+     social icons sit to its right as separate clickable images. -->
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=block" rel="stylesheet">
+<style>
+.usp{width:464px;height:36px;background:#211E20;display:flex;align-items:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;color:#fff;font-size:16px;letter-spacing:.2px;white-space:nowrap}
+.usp .r{background:#BB0220;height:100%;display:flex;align-items:center;padding:0 20px 0 14px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);margin-right:6px}
+.usp .r b{font-weight:800;font-size:18px;margin-right:5px}
+.usp .c b{color:#E01E3C;font-weight:800}
+.usp .c i{font-style:normal;color:#BB0220;margin:0 8px;font-weight:600}
+</style>
+<div data-out="bar-au" class="usp"><span class="r"><b>200,000+</b>Racks fitted</span><span class="c"><b>35+</b> Stores nationwide<i>|</i><b>Expert</b> fitting</span></div>
+<div data-out="bar-nz" class="usp"><span class="r"><b>200,000+</b>Racks fitted</span><span class="c"><b>Auckland</b> showroom<i>|</i><b>Expert</b> fitting</span></div>
+
+<!-- Social icons as charcoal tiles for the USP bar (32 x 36 each, 3 = 96px, so the bar image +
+     tiles = 560 exactly). Fully opaque, so the whole bar stays charcoal in dark mode. -->
+<style>
+.bartile{width:32px;height:36px;background:#211E20;display:flex;align-items:center;justify-content:flex-start}
+.bartile span{width:22px;height:22px;border-radius:50%;background:#BB0220;display:flex;align-items:center;justify-content:center}
+.bartile img{width:12px;height:12px}
+</style>
+<div data-out="bar-facebook" class="bartile"><span><img src="icon-facebook.svg" alt=""></span></div>
+<div data-out="bar-instagram" class="bartile"><span><img src="icon-instagram.svg" alt=""></span></div>
+<div data-out="bar-youtube" class="bartile"><span><img src="icon-youtube.svg" alt=""></span></div>
+
 <!-- Brand icon: the red "A" from the logo (the two red paths of logo-dark.svg), transparent, shown 150 x 118 -->
 <div data-out="mark-red" style="width:150px;height:118px;background:transparent"><svg width="150" height="118" viewBox="82.5 23.5 61 48"><path fill="#BB0220" d="M143 24.9h-1.7c-28.3 0-52 19.8-58 46.3 9.6-20.1 30-34 53.8-34 2 0 4 .1 6 .3l-.1-12.6z"/><path fill="#BB0220" d="M105.1 66v5.9l37.9.1V40.3c-2-.2-4-.3-6-.3-2.2 0-4.4.1-6.6.4l.1 25.6h-25.4z"/></svg></div>
 
