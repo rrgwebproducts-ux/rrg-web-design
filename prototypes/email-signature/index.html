@@ -79,8 +79,6 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
         <div class="seg" id="region"><button type="button" data-v="AU" aria-pressed="true">Australia</button><button type="button" data-v="NZ" aria-pressed="false">New Zealand</button></div></div>
       <div class="field"><span class="label">Brand mark</span>
         <div class="seg" id="mark"><button type="button" data-v="logo" aria-pressed="true">Logo</button><button type="button" data-v="icon" aria-pressed="false">Icon</button></div></div>
-      <div class="field"><span class="label">Logo side</span>
-        <div class="seg" id="side"><button type="button" data-v="left" aria-pressed="true">Left</button><button type="button" data-v="right" aria-pressed="false">Right</button></div></div>
       <div class="field"><label for="store">Location</label><select id="store"></select></div>
       <div class="field"><label for="mobile">Mobile or direct line</label><input id="mobile" placeholder="0400 000 000"><div class="hint">Optional</div></div>
       <div class="field"><label for="email">Email</label><input id="email" type="email" value="jordan.smith@roofracksgalore.com.au"></div>
@@ -133,10 +131,8 @@ const REGIONS = {
         social: [['Facebook', 'https://www.facebook.com/p/Roof-Racks-Galore-NZ-61578861132860/'], ['Instagram', 'https://www.instagram.com/roofracksgalore_nz'], YOUTUBE] }
 };
 const NZ_STORE = { n: 'Auckland', a: '195A Wairau Road, Wairau Valley, Auckland 0627', p: '09 481 1919' };
-// Hosted logo: art/logo-email.png, 600 × 132 PNG on a solid white tile (shown at 285 × 63, 2x). The white is
-// baked in so the logo survives dark mode, which never inverts images. Move to a company-domain
-// copy before rollout.
-const LOGO = (location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/') + 'logo-email.png';
+// Logo: art/logo-email-clear.png, 600 × 132 transparent PNG with a faint white halo (shown at
+// 285 × 63, 2x). Move all art to a company-domain copy before rollout.
 
 // Campaign banner slot (2026-12-07). Every signature points at ONE fixed image + link per region;
 // to change the campaign, replace the image file at that address (and repoint the link).
@@ -157,7 +153,7 @@ const BANNER = {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const tel = s => 'tel:' + s.replace(/[^0-9+]/g, '');
-const state = { region: 'AU', mode: 'light', mark: 'logo', side: 'left', device: 'desktop' };
+const state = { region: 'AU', mode: 'light', mark: 'logo', device: 'desktop' };
 // Artwork rendered to PNG from art/source.html: topo background, red icons, brand mark, USP bar
 // and social tiles. Images, because email can't draw shapes or load the brand font.
 const ART = location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/';
@@ -233,12 +229,11 @@ function topoCard(d, r, storeName, mainPhone) {
 
   // Contour lines sit on the top (card) cell only, so they stop at the USP bar and never show
   // through the gap above the banner or the banner's transparent strips (Brenton, 2026-12-07)
-  // Logo side (Brenton, 2026-12-07): logo left (default) or right. The contour lines stay on the
-  // right either way, so on the right the logo sits over them: it uses a transparent version with
-  // a faint white halo instead of the white-tile one (which would show as a box).
-  const flip = state.side === 'right';
+  // Layout (Brenton, 2026-12-07): details on the left, logo on the right, the only layout. The
+  // logo sits over the contour lines, so it is the transparent version with a faint white halo
+  // (the white-tile one would show as a box).
   const bg = BG;
-  const logoSrc = state.mark === 'icon' ? ART + 'mark-red.png' : (flip ? ART + 'logo-email-clear.png' : LOGO);
+  const logoSrc = state.mark === 'icon' ? ART + 'mark-red.png' : ART + 'logo-email-clear.png';
   const brandCell = '<td width="' + size.left + '" align="center" valign="middle" style="width:' + size.left + 'px;padding:0 ' + size.side + 'px;">'
     +   '<a href="' + r.url + '" style="text-decoration:none;"><img src="' + logoSrc + '" width="' + lw + '" height="' + lh + '" alt="Roof Racks Galore" style="display:block;border:0;width:' + lw + 'px;height:' + lh + 'px;margin:0 auto;"></a>'
     + '</td>';
@@ -246,9 +241,8 @@ function topoCard(d, r, storeName, mainPhone) {
   let html = TABLE + ' width="' + W + '" bgcolor="#ffffff" style="border-collapse:collapse;width:' + W + 'px;background:#ffffff;">'
     + '<tr><td bgcolor="#ffffff" background="' + bg + '" style="padding:' + size.pad + 'px 0;background:#ffffff url(' + bg + ') no-repeat right top;background-size:620px auto;">' + TABLE + ' width="100%"><tr>'
     // Brand mark (the full logo, or the red "A" icon used large) and the red vertical rule
-    + (flip ? '' : brandCell + ruleCell)
     // Name, title, thin line, contacts
-    + '<td valign="middle" style="padding:0 ' + size.gap + 'px 0 ' + (flip ? size.gap + 8 : size.gap) + 'px;">'
+    + '<td valign="middle" style="padding:0 ' + size.gap + 'px 0 ' + (size.gap + 8) + 'px;">'
     // Name/title in table cells with the font repeated on a span: Outlook's signature editor drops
     // div styles (Brenton's new-Outlook test showed the name small, in Outlook's own font)
     +   TABLE + ' width="100%">'
@@ -259,7 +253,7 @@ function topoCard(d, r, storeName, mainPhone) {
     +   '</table>'
     +   TABLE + ' style="margin-top:10px;">' + contacts + '</table>'
     + '</td>'
-    + (flip ? ruleCell + brandCell : '')
+    + ruleCell + brandCell
     + '</tr></table></td></tr>';
 
   // USP bar: the text is an image (art/bar-au|nz.png) so it keeps the bold Barlow Condensed and
@@ -309,7 +303,6 @@ seg('region', 'region', () => {
   e.value = e.value.replace(/@roofracksgalore\.(com\.au|co\.nz)$/, state.region === 'NZ' ? '@roofracksgalore.co.nz' : '@roofracksgalore.com.au');
 });
 seg('mark', 'mark');
-seg('side', 'side');
 seg('device', 'device', () => { $('email-frame').classList.toggle('phone', state.device === 'mobile'); $('sig').style.width = ''; });
 seg('mode', 'mode', () => $('email-frame').classList.toggle('dark', state.mode === 'dark'));
 $('f').addEventListener('input', render);
