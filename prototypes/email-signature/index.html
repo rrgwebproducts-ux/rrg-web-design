@@ -215,7 +215,7 @@ function signature(d) {
 function topoCard(d, r, storeName, mainPhone) {
   const BG = ART + 'topo-bg-soft.png';
   const W = 725;
-  const size = { pad: 26, padBottom: 0, left: 325, side: 20, gap: 24, name: 24, nameLh: 28, role: 15, roleLh: 21, text: 14, textLh: 24, ic: 15, logo: [285, 63], mark: [150, 118] };
+  const size = { pad: 26, padBottom: 12, left: 325, side: 20, gap: 24, name: 24, nameLh: 28, role: 15, roleLh: 21, text: 14, textLh: 24, ic: 15, logo: [285, 63], mark: [150, 118] };
   const ic = (name, alt) => '<img src="' + ART + 'ic-' + name + '.png" width="' + size.ic + '" height="' + size.ic + '" alt="' + alt + '" style="display:block;border:0;width:' + size.ic + 'px;height:' + size.ic + 'px;">';
   const contact = (icon, alt, text, href, wrap) => '<tr>'
     + '<td width="' + size.ic + '" valign="top" style="width:' + size.ic + 'px;padding:' + Math.round((size.textLh - size.ic) / 2) + 'px 10px 0 0;">' + ic(icon, alt) + '</td>'
@@ -259,26 +259,32 @@ function topoCard(d, r, storeName, mainPhone) {
     +   '</table>'
     +   TABLE + ' style="margin-top:10px;">' + contacts + '</table>'
     + '</td></tr></table>';
-  // Logo block: a snug panel around the logo (Brenton chose "snug", 2026-12-07). The contour lines
-  // sit on the logo cell only, so on a phone they stay with the logo and the details are on white.
-  // Centred beside the details on desktop with a top margin in PERCENT of the signature width:
-  // exact at 725px, and it shrinks on a phone (~345px) so the stacked gap stays small. Classic
-  // Outlook ignores the margin, so there it sits top-aligned.
-  const blockH = Math.max(140, lh + 60);
-  const ruleH = blockH - size.pad * 2;
-  const centreOffset = Math.max(0, (detailsH + size.pad + size.padBottom - blockH) / 2);
-  const marginPct = (centreOffset / W * 100).toFixed(2);
+  // Logo block height (Brenton 2026-12-07): as tall as the details on desktop (contour lines run
+  // top to bottom), snug on a phone. Two square transparent spacers above and below the logo do it
+  // with no media queries: width = (290px - cell width) x 9999, clamped to 0..half. The logo cell's
+  // content is 285-287px wide on desktop, so they open to "half" (their height follows their width);
+  // on a phone the cell is wider, so they collapse to 0. Classic Outlook ignores calc() and uses the
+  // width/height attributes, so it gets the desktop (tall) version.
+  const snugH = Math.max(140, lh + 60);
+  const padV = Math.round((snugH - lh) / 2);
+  const detailsTotal = detailsH + size.pad + size.padBottom;
+  const half = Math.max(0, Math.floor((detailsTotal - snugH) / 2));
+  const growSpacer = half ? '<img src="' + ART + 'spacer-sq.png" width="' + half + '" height="' + half + '" alt="" style="display:block;border:0;margin:0 auto;height:auto;min-width:0;max-width:' + half + 'px;width:calc((290px - 100%) * 9999);">' : '';
+  const ruleH = snugH - size.pad * 2;
+  const marginPct = '0';
   // Width: 327px on desktop, full width on a phone, with no media queries (the "Fab Four" trick):
   // min-width 327 / max-width 100% / width = (725px - container) x 9999, which is negative on
   // desktop (clamped to 327) and huge on a phone (clamped to 100%). Clients that drop calc()
   // keep the width attribute (327). Background: art/topo-bg-panel.png (no long fade).
   const panelBg = ART + 'topo-bg-panel.png';
   const brand = TABLE + ' align="right" width="' + (size.left + 2) + '" style="min-width:' + (size.left + 2) + 'px;max-width:100%;width:calc((' + W + 'px - 100%) * 9999);margin-top:' + marginPct + '%;">'
-    + '<tr><td width="2" valign="top" style="width:2px;padding:' + size.pad + 'px 0;font-size:0;line-height:0;">'
+    + '<tr><td width="2" valign="middle" style="width:2px;padding:0;font-size:0;line-height:0;">'
     // Red divider line (comparing on/off, Brenton 2026-12-07: it can't be hidden only on phones)
     +   TABLE + '><tr><td width="2" height="' + ruleH + '"' + (state.line === 'on' ? ' bgcolor="#BB0220"' : '') + ' style="width:2px;height:' + ruleH + 'px;' + (state.line === 'on' ? 'background:#BB0220;' : '') + 'font-size:0;line-height:0;">&nbsp;</td></tr></table></td>'
-    + '<td width="' + size.left + '" height="' + blockH + '" align="center" valign="middle" bgcolor="#ffffff" background="' + panelBg + '" style="width:100%;height:' + blockH + 'px;padding:0 ' + size.side + 'px;background:#ffffff url(' + panelBg + ') no-repeat right center;background-size:620px auto;">'
+    + '<td width="' + size.left + '" align="center" valign="middle" bgcolor="#ffffff" background="' + panelBg + '" style="width:100%;padding:' + padV + 'px ' + size.side + 'px;background:#ffffff url(' + panelBg + ') no-repeat right center;background-size:620px auto;">'
+    +   growSpacer
     +   '<a href="' + r.url + '" style="text-decoration:none;"><img src="' + logoSrc + '" width="' + lw + '" height="' + lh + '" alt="Roof Racks Galore" style="display:block;border:0;width:' + lw + 'px;height:' + lh + 'px;margin:0 auto;"></a>'
+    +   growSpacer
     + '</td></tr></table>';
   let html = TABLE + ' width="' + W + '" bgcolor="#ffffff" style="border-collapse:collapse;width:100%;max-width:' + W + 'px;background:#ffffff;">'
     + '<tr><td bgcolor="#ffffff" style="padding:0;background:#ffffff;">'

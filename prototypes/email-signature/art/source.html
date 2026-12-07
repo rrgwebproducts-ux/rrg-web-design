@@ -144,6 +144,8 @@ document.querySelectorAll('[data-snow]').forEach(svg => {
 
 <!-- Spacer above the USP bar: transparent 725 x 16, shown width:100% so its height scales with the
      signature (16px on desktop, ~7px on a phone) -->
+<!-- Square transparent spacer (scaled by width; its height follows) for the logo panel height trick -->
+<div data-out="spacer-sq" style="width:20px;height:20px;background:transparent"></div>
 <div data-out="spacer-725x16" style="width:725px;height:16px;background:transparent"></div>
 <div data-out="ic-pin" class="glyph"><svg viewBox="0 0 24 24"><path fill="#BB0220" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div>
 
