@@ -215,7 +215,7 @@ function signature(d) {
 function topoCard(d, r, storeName, mainPhone) {
   const BG = ART + 'topo-bg-soft.png';
   const W = 725;
-  const size = { pad: 26, left: 325, side: 20, gap: 24, name: 24, nameLh: 28, role: 15, roleLh: 21, text: 14, textLh: 24, ic: 15, logo: [285, 63], mark: [150, 118] };
+  const size = { pad: 26, padBottom: 16, left: 325, side: 20, gap: 24, name: 24, nameLh: 28, role: 15, roleLh: 21, text: 14, textLh: 24, ic: 15, logo: [285, 63], mark: [150, 118] };
   const ic = (name, alt) => '<img src="' + ART + 'ic-' + name + '.png" width="' + size.ic + '" height="' + size.ic + '" alt="' + alt + '" style="display:block;border:0;width:' + size.ic + 'px;height:' + size.ic + 'px;">';
   const contact = (icon, alt, text, href, wrap) => '<tr>'
     + '<td width="' + size.ic + '" valign="top" style="width:' + size.ic + 'px;padding:' + Math.round((size.textLh - size.ic) / 2) + 'px 10px 0 0;">' + ic(icon, alt) + '</td>'
@@ -248,7 +248,7 @@ function topoCard(d, r, storeName, mainPhone) {
   const detailsH = size.nameLh + size.roleLh + 2 + 10 + 1 + 10 + rows * size.textLh;
   const detailsW = W - size.left - 2;
   const details = TABLE + ' align="left" width="' + detailsW + '" style="width:100%;max-width:' + detailsW + 'px;">'
-    + '<tr><td valign="middle" style="padding:' + size.pad + 'px ' + size.gap + 'px ' + size.pad + 'px ' + size.gap + 'px;">'
+    + '<tr><td valign="middle" style="padding:' + size.pad + 'px ' + size.gap + 'px ' + size.padBottom + 'px ' + size.gap + 'px;">'
     // Name/title in table cells with the font repeated on a span: Outlook's signature editor drops
     // div styles (Brenton's new-Outlook test showed the name small, in Outlook's own font)
     +   TABLE + ' width="100%">'
@@ -266,7 +266,7 @@ function topoCard(d, r, storeName, mainPhone) {
   // Outlook ignores the margin, so there it sits top-aligned.
   const blockH = Math.max(140, lh + 60);
   const ruleH = blockH - size.pad * 2;
-  const centreOffset = Math.max(0, (detailsH + size.pad * 2 - blockH) / 2);
+  const centreOffset = Math.max(0, (detailsH + size.pad + size.padBottom - blockH) / 2);
   const marginPct = (centreOffset / W * 100).toFixed(2);
   const brand = TABLE + ' align="right" width="' + (size.left + 2) + '" style="width:' + (size.left + 2) + 'px;margin-top:' + marginPct + '%;">'
     + '<tr><td width="2" valign="top" style="width:2px;padding:' + size.pad + 'px 0;font-size:0;line-height:0;">'
