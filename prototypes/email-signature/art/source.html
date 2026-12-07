@@ -127,6 +127,24 @@ document.querySelectorAll('[data-snow]').forEach(svg => {
     <g id="topobg-soft" mask="url(#m2)"></g>
   </svg>
 </div>
+
+<!-- Logo panel background (2026-12-07): the same contour lines WITHOUT the long left fade, so they
+     fill the whole panel (the panel is full width on phones). Only the far-left 12% fades. -->
+<div data-out="topo-bg-panel" style="width:620px;height:280px;background:transparent">
+  <svg width="620" height="280" viewBox="0 0 620 280">
+    <defs>
+      <linearGradient id="fade3" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#000"/><stop offset=".12" stop-color="#fff"/><stop offset="1" stop-color="#fff"/>
+      </linearGradient>
+      <mask id="m3"><rect width="620" height="280" fill="url(#fade3)"/></mask>
+    </defs>
+    <g id="topobg-panel" mask="url(#m3)"></g>
+  </svg>
+</div>
+
+<!-- Spacer above the USP bar: transparent 725 x 16, shown width:100% so its height scales with the
+     signature (16px on desktop, ~7px on a phone) -->
+<div data-out="spacer-725x16" style="width:725px;height:16px;background:transparent"></div>
 <div data-out="ic-pin" class="glyph"><svg viewBox="0 0 24 24"><path fill="#BB0220" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div>
 
 <!-- Topo card icons: red glyphs on transparent, 16px shown (Material icon shapes) -->
@@ -196,6 +214,8 @@ document.querySelectorAll('[data-snow]').forEach(svg => {
     if (RED_LEVELS.includes(n)) add(g2, d, 'rgba(187,2,32,.5)', 0.65);
     else add(g2, d, 'rgba(160,155,150,.38)', 0.55);
   }
+  // Same lines into the panel background (no long fade)
+  document.getElementById('topobg-panel').innerHTML = g2.innerHTML;
 })();
 
 </script>

@@ -215,7 +215,7 @@ function signature(d) {
 function topoCard(d, r, storeName, mainPhone) {
   const BG = ART + 'topo-bg-soft.png';
   const W = 725;
-  const size = { pad: 26, padBottom: 16, left: 325, side: 20, gap: 24, name: 24, nameLh: 28, role: 15, roleLh: 21, text: 14, textLh: 24, ic: 15, logo: [285, 63], mark: [150, 118] };
+  const size = { pad: 26, padBottom: 0, left: 325, side: 20, gap: 24, name: 24, nameLh: 28, role: 15, roleLh: 21, text: 14, textLh: 24, ic: 15, logo: [285, 63], mark: [150, 118] };
   const ic = (name, alt) => '<img src="' + ART + 'ic-' + name + '.png" width="' + size.ic + '" height="' + size.ic + '" alt="' + alt + '" style="display:block;border:0;width:' + size.ic + 'px;height:' + size.ic + 'px;">';
   const contact = (icon, alt, text, href, wrap) => '<tr>'
     + '<td width="' + size.ic + '" valign="top" style="width:' + size.ic + 'px;padding:' + Math.round((size.textLh - size.ic) / 2) + 'px 10px 0 0;">' + ic(icon, alt) + '</td>'
@@ -268,11 +268,16 @@ function topoCard(d, r, storeName, mainPhone) {
   const ruleH = blockH - size.pad * 2;
   const centreOffset = Math.max(0, (detailsH + size.pad + size.padBottom - blockH) / 2);
   const marginPct = (centreOffset / W * 100).toFixed(2);
-  const brand = TABLE + ' align="right" width="' + (size.left + 2) + '" style="width:' + (size.left + 2) + 'px;margin-top:' + marginPct + '%;">'
+  // Width: 327px on desktop, full width on a phone, with no media queries (the "Fab Four" trick):
+  // min-width 327 / max-width 100% / width = (725px - container) x 9999, which is negative on
+  // desktop (clamped to 327) and huge on a phone (clamped to 100%). Clients that drop calc()
+  // keep the width attribute (327). Background: art/topo-bg-panel.png (no long fade).
+  const panelBg = ART + 'topo-bg-panel.png';
+  const brand = TABLE + ' align="right" width="' + (size.left + 2) + '" style="min-width:' + (size.left + 2) + 'px;max-width:100%;width:calc((' + W + 'px - 100%) * 9999);margin-top:' + marginPct + '%;">'
     + '<tr><td width="2" valign="top" style="width:2px;padding:' + size.pad + 'px 0;font-size:0;line-height:0;">'
     // Red divider line (comparing on/off, Brenton 2026-12-07: it can't be hidden only on phones)
     +   TABLE + '><tr><td width="2" height="' + ruleH + '"' + (state.line === 'on' ? ' bgcolor="#BB0220"' : '') + ' style="width:2px;height:' + ruleH + 'px;' + (state.line === 'on' ? 'background:#BB0220;' : '') + 'font-size:0;line-height:0;">&nbsp;</td></tr></table></td>'
-    + '<td width="' + size.left + '" height="' + blockH + '" align="center" valign="middle" bgcolor="#ffffff" background="' + bg + '" style="width:' + size.left + 'px;height:' + blockH + 'px;padding:0 ' + size.side + 'px;background:#ffffff url(' + bg + ') no-repeat right top;background-size:620px auto;">'
+    + '<td width="' + size.left + '" height="' + blockH + '" align="center" valign="middle" bgcolor="#ffffff" background="' + panelBg + '" style="width:100%;height:' + blockH + 'px;padding:0 ' + size.side + 'px;background:#ffffff url(' + panelBg + ') no-repeat right center;background-size:620px auto;">'
     +   '<a href="' + r.url + '" style="text-decoration:none;"><img src="' + logoSrc + '" width="' + lw + '" height="' + lh + '" alt="Roof Racks Galore" style="display:block;border:0;width:' + lw + 'px;height:' + lh + 'px;margin:0 auto;"></a>'
     + '</td></tr></table>';
   let html = TABLE + ' width="' + W + '" bgcolor="#ffffff" style="border-collapse:collapse;width:100%;max-width:' + W + 'px;background:#ffffff;">'
@@ -294,6 +299,10 @@ function topoCard(d, r, storeName, mainPhone) {
         + '<img src="' + ART + 'bar-' + t.toLowerCase() + '.png" width="32" height="36" alt="' + t + '" style="display:block;border:0;width:32px;height:36px;' + small + 'color:#ffffff;"></a></td>').join('')
     + '<td width="10" style="width:10px;font-size:0;line-height:0;">&nbsp;</td></tr></table>';
   const [p1, p2, p3] = r.proof, [l1, l2, l3] = r.proofLinks;
+  // Space above the bar: a transparent 725 x 16 image at width:100%, so it is 16px on desktop and
+  // ~7px on a phone (where the logo panel sits right above the bar). The details have no bottom
+  // padding, which keeps the stacked gap between details and logo small on phones.
+  html += '<tr><td style="padding:0;font-size:0;line-height:0;"><img src="' + ART + 'spacer-725x16.png" width="725" height="16" alt="" style="display:block;border:0;width:100%;max-width:725px;height:auto;"></td></tr>';
   html += '<tr><td bgcolor="#211E20" style="padding:0;background:#211E20;">'
     + socials
     + piece('bar-lead.png', 186, p1, l1)
