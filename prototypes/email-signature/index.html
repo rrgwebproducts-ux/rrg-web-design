@@ -74,7 +74,7 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
       <div class="field"><label for="store">Location</label><select id="store"></select></div>
       <div class="field"><label for="mobile">Mobile or direct line</label><input id="mobile" placeholder="0400 000 000"><div class="hint">Optional</div></div>
       <div class="field"><label for="email">Email</label><input id="email" type="email" value="jordan.smith@roofracksgalore.com.au"></div>
-      <div class="field"><label for="banner">Campaign banner image URL</label><input id="banner" placeholder="https://… (1040 × 200 PNG)"><div class="hint">Optional. New emails only, e.g. Rack Friday or Christmas.</div></div>
+      <div class="field"><label for="banner">Campaign banner image URL</label><input id="banner" placeholder="https://… (1240 × 240 PNG)"><div class="hint">Optional, e.g. Rack Friday or Christmas.</div></div>
       <div class="field"><label for="bannerLink">Banner link</label><input id="bannerLink" placeholder="https://www.roofracksgalore.com.au/…"></div>
     </form>
 
@@ -83,7 +83,6 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
         <div class="preview-head">
           <h2>Preview</h2>
           <div class="toggles">
-            <div class="seg" id="variant"><button type="button" data-v="full" aria-pressed="true">New email</button><button type="button" data-v="reply" aria-pressed="false">Reply</button></div>
             <div class="seg" id="mode"><button type="button" data-v="light" aria-pressed="true">Light</button><button type="button" data-v="dark" aria-pressed="false">Dark</button></div>
           </div>
         </div>
@@ -99,8 +98,8 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
       </div>
 
       <div class="steps">
-        <div class="panel"><h2>Outlook (desktop)</h2><ol><li>File › Options › Mail › Signatures</li><li>New, name it "RRG"</li><li>Paste, Save</li><li>Set it for New messages; add the Reply version for Replies/forwards</li></ol></div>
-        <div class="panel"><h2>Outlook (web / new)</h2><ol><li>Settings › Account › Signatures</li><li>New signature, paste, Save</li><li>Choose it under default signatures</li></ol></div>
+        <div class="panel"><h2>Outlook (desktop)</h2><ol><li>File › Options › Mail › Signatures</li><li>New, name it "RRG"</li><li>Paste, Save</li><li>Set it for New messages and Replies/forwards</li></ol></div>
+        <div class="panel"><h2>Outlook (web / new)</h2><ol><li>Settings › Account › Signatures</li><li>New signature, paste, Save</li><li>Choose it for new messages and replies/forwards</li></ol></div>
         <div class="panel"><h2>Gmail</h2><ol><li>Settings › See all settings › General</li><li>Signature › Create new, paste</li><li>Pick it for new emails and replies</li><li>Save Changes at the bottom</li></ol></div>
       </div>
       <p class="note">Tables, inline styles and Arial only, so it holds together in Outlook, Gmail, Apple Mail and on phones. Copy HTML gives IT the raw code for a central rollout through Microsoft 365 or Google Workspace.</p>
@@ -132,7 +131,7 @@ const LOGO = location.protocol === 'file:' ? 'logo-email.png' : 'https://rrg-web
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const tel = s => 'tel:' + s.replace(/[^0-9+]/g, '');
-const state = { region: 'AU', variant: 'full', mode: 'light', mark: 'logo' };
+const state = { region: 'AU', mode: 'light', mark: 'logo' };
 // Artwork rendered to PNG from art/source.html: topo background, red icons, brand mark, USP bar
 // and social tiles. Images, because email can't draw shapes or load the brand font.
 const ART = location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/';
@@ -165,11 +164,11 @@ function data() {
 const F = 'font-family:Arial,Helvetica,sans-serif;';
 const TABLE = '<table role="presentation" cellpadding="0" cellspacing="0" border="0"';
 
-function signature(d, variant) {
+function signature(d) {
   const r = d.r;
   const storeName = d.store ? 'Roof Racks Galore ' + d.store.n : 'Roof Racks Galore';
   const mainPhone = d.store && d.store.p ? d.store.p : r.phone;
-  return topoCard(d, r, storeName, mainPhone, variant === 'reply');
+  return topoCard(d, r, storeName, mainPhone);
 }
 
 // Topo card (Brenton's mockups, 2026-12-07): brand mark left, red vertical rule, name/title, thin
@@ -177,14 +176,12 @@ function signature(d, variant) {
 // transparent background image, which classic Outlook for Windows ignores (and some signature
 // editors strip), so everything else is real content: without the lines it's still a finished
 // white card with the red rule and red icons.
-// New email = 620 wide (every store address fits on one line) + the USP bar + disclaimer.
-// Reply = the same card made compact: 500 wide, smaller type, no address, bar, banner or disclaimer.
-function topoCard(d, r, storeName, mainPhone, reply) {
+// One signature for new emails and replies (Brenton, 2026-12-07): 620 wide so every store
+// address fits on one line, plus the USP bar and disclaimer.
+function topoCard(d, r, storeName, mainPhone) {
   const BG = ART + 'topo-bg-soft.png';
-  const W = reply ? 500 : 620;
-  const size = reply
-    ? { pad: 18, left: 150, side: 16, gap: 20, name: 20, nameLh: 24, role: 14, roleLh: 19, text: 13, textLh: 22, ic: 14, logo: [130, 29], mark: [90, 71] }
-    : { pad: 26, left: 220, side: 20, gap: 24, name: 24, nameLh: 28, role: 15, roleLh: 21, text: 14, textLh: 24, ic: 15, logo: [190, 42], mark: [150, 118] };
+  const W = 620;
+  const size = { pad: 26, left: 220, side: 20, gap: 24, name: 24, nameLh: 28, role: 15, roleLh: 21, text: 14, textLh: 24, ic: 15, logo: [190, 42], mark: [150, 118] };
   const ic = (name, alt) => '<img src="' + ART + 'ic-' + name + '.png" width="' + size.ic + '" height="' + size.ic + '" alt="' + alt + '" style="display:block;border:0;width:' + size.ic + 'px;height:' + size.ic + 'px;">';
   const contact = (icon, alt, text, href) => '<tr>'
     + '<td width="' + size.ic + '" valign="top" style="width:' + size.ic + 'px;padding:' + Math.round((size.textLh - size.ic) / 2) + 'px 10px 0 0;">' + ic(icon, alt) + '</td>'
@@ -196,7 +193,7 @@ function topoCard(d, r, storeName, mainPhone, reply) {
   if (d.email) contacts += contact('email', 'Email', d.email, 'mailto:' + d.email);
   contacts += contact('web', 'Website', r.web, r.url);
   // Address on one line: the card is 620 wide so the longest (Auckland, ~310px at 14px Arial) fits
-  if (d.store && !reply) contacts += contact('pin', 'Address', d.store.a, null);
+  if (d.store) contacts += contact('pin', 'Address', d.store.a, null);
   const small = F + 'font-size:11px;line-height:16px;color:#ffffff;';
   const role = (d.title ? esc(d.title) : '') + (d.title && d.store ? ' &nbsp;&middot;&nbsp; ' : '') + (d.store ? esc(d.store.n) : (d.title ? '' : 'Roof Racks Galore'));
   const [lw, lh] = state.mark === 'icon' ? size.mark : size.logo;
@@ -212,11 +209,10 @@ function topoCard(d, r, storeName, mainPhone, reply) {
     // Name, title, thin line, contacts
     + '<td valign="middle" style="padding:0 ' + size.gap + 'px;">'
     +   '<div style="' + F + 'font-size:' + size.name + 'px;line-height:' + size.nameLh + 'px;font-weight:bold;color:#111111;">' + esc(d.name || 'Your Name') + '</div>'
-    +   '<div style="' + F + 'font-size:' + size.role + 'px;line-height:' + size.roleLh + 'px;color:#333333;padding:2px 0 ' + (reply ? 8 : 10) + 'px;border-bottom:1px solid #9A9A9A;">' + role + '</div>'
-    +   TABLE + ' style="margin-top:' + (reply ? 8 : 10) + 'px;">' + contacts + '</table>'
+    +   '<div style="' + F + 'font-size:' + size.role + 'px;line-height:' + size.roleLh + 'px;color:#333333;padding:2px 0 10px;border-bottom:1px solid #9A9A9A;">' + role + '</div>'
+    +   TABLE + ' style="margin-top:10px;">' + contacts + '</table>'
     + '</td>'
     + '</tr></table></td></tr>';
-  if (reply) return html + '</table>';
 
   // USP bar: the text is an image (art/bar-au|nz.png) so it keeps the bold Barlow Condensed and
   // the red/white highlighting; the alt text carries the USPs if images are blocked. Social icons
@@ -237,7 +233,7 @@ function topoCard(d, r, storeName, mainPhone, reply) {
   return html;
 }
 
-function render() { $('sig').innerHTML = signature(data(), state.variant); }
+function render() { $('sig').innerHTML = signature(data()); }
 
 function seg(id, key, after) {
   $(id).addEventListener('click', e => {
@@ -253,14 +249,13 @@ seg('region', 'region', () => {
   const e = $('email');
   e.value = e.value.replace(/@roofracksgalore\.(com\.au|co\.nz)$/, state.region === 'NZ' ? '@roofracksgalore.co.nz' : '@roofracksgalore.com.au');
 });
-seg('variant', 'variant');
 seg('mark', 'mark');
 seg('mode', 'mode', () => $('email-frame').classList.toggle('dark', state.mode === 'dark'));
 $('f').addEventListener('input', render);
 
 function toast(t) { $('toast').textContent = t; clearTimeout(toast.t); toast.t = setTimeout(() => { $('toast').textContent = ''; }, 2500); }
 $('copySig').addEventListener('click', async () => {
-  const html = signature(data(), state.variant);
+  const html = signature(data());
   try {
     await navigator.clipboard.write([new ClipboardItem({
       'text/html': new Blob([html], { type: 'text/html' }),
@@ -271,10 +266,10 @@ $('copySig').addEventListener('click', async () => {
     const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
     document.execCommand('copy'); sel.removeAllRanges();
   }
-  toast((state.variant === 'reply' ? 'Reply' : 'New email') + ' signature copied');
+  toast('Signature copied');
 });
 $('copyHtml').addEventListener('click', async () => {
-  await navigator.clipboard.writeText(signature(data(), state.variant));
+  await navigator.clipboard.writeText(signature(data()));
   toast('HTML copied');
 });
 
