@@ -102,6 +102,7 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
         </div>
         <div class="actions">
           <button type="button" class="btn btn-primary" id="copySig">Copy signature</button>
+          <button type="button" class="btn" id="installed" hidden>I've installed my signature</button>
           <span class="toast" id="toast" role="status"></span>
         </div>
       </div>
@@ -372,6 +373,25 @@ function updateCopy(showErrors) {
 }
 $('f').addEventListener('input', () => updateCopy(false));
 
+// Rollout log (Brenton 2026-12-07): each copy ("generated") and the "I've installed my signature"
+// click ("installed") is sent to a Google Sheet via an Apps Script web app
+// (docs/email-signature/signature-log-apps-script.gs). Paste the deployed /exec URL into LOG_URL;
+// while it is empty nothing is sent. no-cors + text/plain avoids a CORS preflight (we never read
+// the reply). The mobile number is not logged.
+const LOG_URL = '';
+const LOG_TOKEN = 'rrg-sig-2026';   // must match TOKEN in the Apps Script
+function logEvent(event) {
+  if (!LOG_URL) return;
+  const sel = $('store');
+  const body = JSON.stringify({ token: LOG_TOKEN, event, name: $('name').value.trim(), email: $('email').value.trim(),
+    title: $('title').value.trim(), location: sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '', country: state.region });
+  fetch(LOG_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }).catch(() => {});
+}
+$('installed').addEventListener('click', () => {
+  logEvent('installed');
+  const b = $('installed'); b.textContent = "Thanks, you're all set"; b.setAttribute('aria-disabled', 'true'); b.disabled = true;
+});
+
 function toast(t) { $('toast').textContent = t; clearTimeout(toast.t); toast.t = setTimeout(() => { $('toast').textContent = ''; }, 2500); }
 $('copySig').addEventListener('click', async () => {
   const m = updateCopy(true);
@@ -388,6 +408,8 @@ $('copySig').addEventListener('click', async () => {
     document.execCommand('copy'); sel.removeAllRanges();
   }
   toast('Signature copied');
+  logEvent('generated');
+  $('installed').hidden = false;
 });
 
 fillStores();
