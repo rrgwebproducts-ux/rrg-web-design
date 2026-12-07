@@ -222,8 +222,10 @@ function topoCard(d, r, storeName, mainPhone) {
   const role = (d.title ? esc(d.title) : '') + (d.title && d.store ? ' &nbsp;&middot;&nbsp; ' : '') + (d.store ? esc(d.store.n) : (d.title ? '' : 'Roof Racks Galore'));
   const [lw, lh] = state.mark === 'icon' ? size.mark : size.logo;
 
-  let html = TABLE + ' width="' + W + '" bgcolor="#ffffff" background="' + BG + '" style="border-collapse:collapse;width:' + W + 'px;background:#ffffff url(' + BG + ') no-repeat right top;background-size:620px auto;">'
-    + '<tr><td style="padding:' + size.pad + 'px 0;">' + TABLE + ' width="100%"><tr>'
+  // Contour lines sit on the top (card) cell only, so they stop at the USP bar and never show
+  // through the gap above the banner or the banner's transparent strips (Brenton, 2026-12-07)
+  let html = TABLE + ' width="' + W + '" bgcolor="#ffffff" style="border-collapse:collapse;width:' + W + 'px;background:#ffffff;">'
+    + '<tr><td bgcolor="#ffffff" background="' + BG + '" style="padding:' + size.pad + 'px 0;background:#ffffff url(' + BG + ') no-repeat right top;background-size:620px auto;">' + TABLE + ' width="100%"><tr>'
     // Brand mark: the full logo, or the red "A" icon used large
     + '<td width="' + size.left + '" align="center" valign="middle" style="width:' + size.left + 'px;padding:0 ' + size.side + 'px;">'
     +   '<a href="' + r.url + '" style="text-decoration:none;"><img src="' + (state.mark === 'icon' ? ART + 'mark-red.png' : LOGO) + '" width="' + lw + '" height="' + lh + '" alt="Roof Racks Galore" style="display:block;border:0;width:' + lw + 'px;height:' + lh + 'px;margin:0 auto;"></a>'
