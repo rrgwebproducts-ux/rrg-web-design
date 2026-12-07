@@ -27,8 +27,6 @@ label,.label{display:block;font-weight:700;font-size:13px;margin:0 0 4px}
 input,select{width:100%;font:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--text)}
 input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;border-color:var(--black)}
 .hint{font-size:12px;color:var(--grey);margin-top:3px}
-.check{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
-.check input{width:18px;height:18px;margin:0;accent-color:var(--red)}
 .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .seg button{flex:1;font:inherit;font-weight:700;font-size:14px;padding:8px 12px;background:#fff;border:0;cursor:pointer;color:var(--text);white-space:nowrap}
 .seg button+button{border-left:1px solid var(--line)}
@@ -77,16 +75,11 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
       <h2>Your details</h2>
       <div class="field"><label for="name">Full name</label><input id="name" value="Jordan Smith"></div>
       <div class="field"><label for="title">Job title</label><input id="title" value="Store Manager"></div>
-      <div class="field"><span class="label">Country</span>
-        <div class="seg" id="region"><button type="button" data-v="AU" aria-pressed="true">Australia</button><button type="button" data-v="NZ" aria-pressed="false">New Zealand</button></div></div>
-      <div class="field"><span class="label">Brand mark</span>
-        <div class="seg" id="mark"><button type="button" data-v="logo" aria-pressed="true">Logo</button><button type="button" data-v="icon" aria-pressed="false">Icon</button></div></div>
-      <div class="field"><span class="label">Divider line</span>
-        <div class="seg" id="line"><button type="button" data-v="on" aria-pressed="false">On</button><button type="button" data-v="off" aria-pressed="true">Off</button></div></div>
-      <div class="field"><label for="store">Location</label><select id="store"></select></div>
       <div class="field"><label for="mobile">Mobile or direct line</label><input id="mobile" placeholder="0400 000 000"><div class="hint">Optional</div></div>
       <div class="field"><label for="email">Email</label><input id="email" type="email" value="jordan.smith@roofracksgalore.com.au"></div>
-      <div class="field"><label class="check"><input id="banner" type="checkbox" checked> Include campaign banner</label><div class="hint">The current campaign, updated centrally</div></div>
+      <div class="field"><span class="label">Country</span>
+        <div class="seg" id="region"><button type="button" data-v="AU" aria-pressed="true">Australia</button><button type="button" data-v="NZ" aria-pressed="false">New Zealand</button></div></div>
+      <div class="field"><label for="store">Location</label><select id="store"></select></div>
     </form>
 
     <section>
@@ -160,7 +153,7 @@ const BANNER = {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const tel = s => 'tel:' + s.replace(/[^0-9+]/g, '');
-const state = { region: 'AU', mode: 'light', mark: 'logo', device: 'desktop', line: 'off' };
+const state = { region: 'AU', mode: 'light', device: 'desktop' };
 // Artwork rendered to PNG from art/source.html: topo background, red icons, brand mark, USP bar
 // and social tiles. Images, because email can't draw shapes or load the brand font.
 const ART = location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/';
@@ -190,7 +183,7 @@ function data() {
   const v = $('store').value;
   return {
     name: $('name').value.trim(), title: $('title').value.trim(), mobile: $('mobile').value.trim(),
-    email: $('email').value.trim(), banner: $('banner').checked,
+    email: $('email').value.trim(),
     store: v === '' ? null : v === 'nz' ? NZ_STORE : v.startsWith('hq:') ? { n: v.slice(3) } : STORES[+v], r: REGIONS[state.region]
   };
 }
@@ -215,7 +208,7 @@ function signature(d) {
 function topoCard(d, r, storeName, mainPhone) {
   const BG = ART + 'topo-bg-soft.png';
   const W = 725;
-  const size = { pad: 26, padBottom: 12, left: 325, side: 20, gap: 24, name: 24, nameLh: 28, role: 15, roleLh: 21, text: 14, textLh: 24, ic: 15, logo: [285, 63], mark: [150, 118] };
+  const size = { pad: 26, padBottom: 12, left: 325, side: 20, gap: 24, name: 24, nameLh: 28, role: 15, roleLh: 21, text: 14, textLh: 24, ic: 15, logo: [285, 63] };
   const ic = (name, alt) => '<img src="' + ART + 'ic-' + name + '.png" width="' + size.ic + '" height="' + size.ic + '" alt="' + alt + '" style="display:block;border:0;width:' + size.ic + 'px;height:' + size.ic + 'px;">';
   const contact = (icon, alt, text, href, wrap) => '<tr>'
     + '<td width="' + size.ic + '" valign="top" style="width:' + size.ic + 'px;padding:' + Math.round((size.textLh - size.ic) / 2) + 'px 10px 0 0;">' + ic(icon, alt) + '</td>'
@@ -232,13 +225,13 @@ function topoCard(d, r, storeName, mainPhone) {
   if (d.store && d.store.a) contacts += contact('pin', 'Address', d.store.a, null, true);
   const small = F + 'font-size:11px;line-height:16px;color:#ffffff;';
   const role = (d.title ? esc(d.title) : '') + (d.title && d.store ? ' &nbsp;&middot;&nbsp; ' : '') + (d.store ? esc(d.store.n) : (d.title ? '' : 'Roof Racks Galore'));
-  const [lw, lh] = state.mark === 'icon' ? size.mark : size.logo;
+  const [lw, lh] = size.logo; // full logo only (Brenton 2026-12-07: no icon option)
 
   // Layout (Brenton, 2026-12-07): details on the left, logo on the right, the only layout. The
   // logo sits over the contour lines, so it is the transparent version with a faint white halo
   // (the white-tile one would show as a box).
   const bg = BG;
-  const logoSrc = state.mark === 'icon' ? ART + 'mark-red.png' : ART + 'logo-email-clear.png';
+  const logoSrc = ART + 'logo-email-clear.png';
   // Stacks on narrow screens without media queries (signature editors strip <style>): the details
   // and the logo are two tables with align="left"/"right" (floats). On desktop (725 wide; Outlook
   // uses the fixed width attributes) they sit side by side; on a phone the details table is
@@ -270,7 +263,6 @@ function topoCard(d, r, storeName, mainPhone) {
   const detailsTotal = detailsH + size.pad + size.padBottom;
   const half = Math.max(0, Math.floor((detailsTotal - snugH) / 2));
   const growSpacer = half ? '<img src="' + ART + 'spacer-sq.png" width="' + half + '" height="' + half + '" alt="" style="display:block;border:0;margin:0 auto;height:auto;min-width:0;max-width:' + half + 'px;width:calc((290px - 100%) * 9999);">' : '';
-  const ruleH = snugH - size.pad * 2;
   const marginPct = '0';
   // Width: 327px on desktop, full width on a phone, with no media queries (the "Fab Four" trick):
   // min-width 327 / max-width 100% / width = (725px - container) x 9999, which is negative on
@@ -278,10 +270,8 @@ function topoCard(d, r, storeName, mainPhone) {
   // keep the width attribute (327). Background: art/topo-bg-panel.png (no long fade).
   const panelBg = ART + 'topo-bg-panel.png';
   const brand = TABLE + ' align="right" width="' + (size.left + 2) + '" style="min-width:' + (size.left + 2) + 'px;max-width:100%;width:calc((' + W + 'px - 100%) * 9999);margin-top:' + marginPct + '%;">'
-    + '<tr><td width="2" valign="middle" style="width:2px;padding:0;font-size:0;line-height:0;">'
-    // Red divider line (comparing on/off, Brenton 2026-12-07: it can't be hidden only on phones)
-    +   TABLE + '><tr><td width="2" height="' + ruleH + '"' + (state.line === 'on' ? ' bgcolor="#BB0220"' : '') + ' style="width:2px;height:' + ruleH + 'px;' + (state.line === 'on' ? 'background:#BB0220;' : '') + 'font-size:0;line-height:0;">&nbsp;</td></tr></table></td>'
-    + '<td width="' + size.left + '" align="center" valign="middle" bgcolor="#ffffff" background="' + panelBg + '" style="width:100%;padding:' + padV + 'px ' + size.side + 'px;background:#ffffff url(' + panelBg + ') no-repeat right center;background-size:620px auto;">'
+    // No red divider line (Brenton 2026-12-07)
+    + '<tr><td width="' + (size.left + 2) + '" align="center" valign="middle" bgcolor="#ffffff" background="' + panelBg + '" style="width:100%;padding:' + padV + 'px ' + size.side + 'px;background:#ffffff url(' + panelBg + ') no-repeat right center;background-size:620px auto;">'
     +   growSpacer
     +   '<a href="' + r.url + '" style="text-decoration:none;"><img src="' + logoSrc + '" width="' + lw + '" height="' + lh + '" alt="Roof Racks Galore" style="display:block;border:0;width:' + lw + 'px;height:' + lh + 'px;margin:0 auto;"></a>'
     +   growSpacer
@@ -315,7 +305,7 @@ function topoCard(d, r, storeName, mainPhone) {
     + piece('bar-stores-' + reg + '.png', reg === 'nz' ? 149 : 162, p2, l2)
     + piece('bar-expert.png', 126, p3, l3)
     + '</td></tr>';
-  if (d.banner) {
+  {  // campaign banner: always included (Brenton 2026-12-07)
     // Fixed address per region: replace that one file to change every signature's banner
     const b = BANNER[state.region];
     html += '<tr><td style="padding:10px 0 0;"><a href="' + b.link + '" style="text-decoration:none;">'
@@ -353,8 +343,6 @@ seg('region', 'region', () => {
   const e = $('email');
   e.value = e.value.replace(/@roofracksgalore\.(com\.au|co\.nz)$/, state.region === 'NZ' ? '@roofracksgalore.co.nz' : '@roofracksgalore.com.au');
 });
-seg('mark', 'mark');
-seg('line', 'line');
 seg('device', 'device', () => { const fr = $('email-frame'); fr.classList.toggle('phone', state.device === 'phone'); fr.classList.toggle('tablet', state.device === 'tablet'); });
 seg('mode', 'mode', () => $('email-frame').classList.toggle('dark', state.mode === 'dark'));
 $('f').addEventListener('input', render);
