@@ -81,6 +81,8 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
         <div class="seg" id="region"><button type="button" data-v="AU" aria-pressed="true">Australia</button><button type="button" data-v="NZ" aria-pressed="false">New Zealand</button></div></div>
       <div class="field"><span class="label">Brand mark</span>
         <div class="seg" id="mark"><button type="button" data-v="logo" aria-pressed="true">Logo</button><button type="button" data-v="icon" aria-pressed="false">Icon</button></div></div>
+      <div class="field"><span class="label">Divider line</span>
+        <div class="seg" id="line"><button type="button" data-v="on" aria-pressed="false">On</button><button type="button" data-v="off" aria-pressed="true">Off</button></div></div>
       <div class="field"><label for="store">Location</label><select id="store"></select></div>
       <div class="field"><label for="mobile">Mobile or direct line</label><input id="mobile" placeholder="0400 000 000"><div class="hint">Optional</div></div>
       <div class="field"><label for="email">Email</label><input id="email" type="email" value="jordan.smith@roofracksgalore.com.au"></div>
@@ -158,7 +160,7 @@ const BANNER = {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const tel = s => 'tel:' + s.replace(/[^0-9+]/g, '');
-const state = { region: 'AU', mode: 'light', mark: 'logo', device: 'desktop' };
+const state = { region: 'AU', mode: 'light', mark: 'logo', device: 'desktop', line: 'off' };
 // Artwork rendered to PNG from art/source.html: topo background, red icons, brand mark, USP bar
 // and social tiles. Images, because email can't draw shapes or load the brand font.
 const ART = location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/';
@@ -268,7 +270,8 @@ function topoCard(d, r, storeName, mainPhone) {
   const marginPct = (centreOffset / W * 100).toFixed(2);
   const brand = TABLE + ' align="right" width="' + (size.left + 2) + '" style="width:' + (size.left + 2) + 'px;margin-top:' + marginPct + '%;">'
     + '<tr><td width="2" valign="top" style="width:2px;padding:' + size.pad + 'px 0;font-size:0;line-height:0;">'
-    +   TABLE + '><tr><td width="2" height="' + ruleH + '" bgcolor="#BB0220" style="width:2px;height:' + ruleH + 'px;background:#BB0220;font-size:0;line-height:0;">&nbsp;</td></tr></table></td>'
+    // Red divider line (comparing on/off, Brenton 2026-12-07: it can't be hidden only on phones)
+    +   TABLE + '><tr><td width="2" height="' + ruleH + '"' + (state.line === 'on' ? ' bgcolor="#BB0220"' : '') + ' style="width:2px;height:' + ruleH + 'px;' + (state.line === 'on' ? 'background:#BB0220;' : '') + 'font-size:0;line-height:0;">&nbsp;</td></tr></table></td>'
     + '<td width="' + size.left + '" height="' + blockH + '" align="center" valign="middle" bgcolor="#ffffff" background="' + bg + '" style="width:' + size.left + 'px;height:' + blockH + 'px;padding:0 ' + size.side + 'px;background:#ffffff url(' + bg + ') no-repeat right top;background-size:620px auto;">'
     +   '<a href="' + r.url + '" style="text-decoration:none;"><img src="' + logoSrc + '" width="' + lw + '" height="' + lh + '" alt="Roof Racks Galore" style="display:block;border:0;width:' + lw + 'px;height:' + lh + 'px;margin:0 auto;"></a>'
     + '</td></tr></table>';
@@ -336,6 +339,7 @@ seg('region', 'region', () => {
   e.value = e.value.replace(/@roofracksgalore\.(com\.au|co\.nz)$/, state.region === 'NZ' ? '@roofracksgalore.co.nz' : '@roofracksgalore.com.au');
 });
 seg('mark', 'mark');
+seg('line', 'line');
 seg('device', 'device', () => { const fr = $('email-frame'); fr.classList.toggle('phone', state.device === 'phone'); fr.classList.toggle('tablet', state.device === 'tablet'); });
 seg('mode', 'mode', () => $('email-frame').classList.toggle('dark', state.mode === 'dark'));
 $('f').addEventListener('input', render);
