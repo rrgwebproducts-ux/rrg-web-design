@@ -133,12 +133,12 @@ const LOGO = (location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.v
 // to change the campaign, replace the image file at that address (and repoint the link).
 // Before rollout these move to the live site, e.g. /media/email/signature-banner-au.png and a
 // /email-banner redirect, with the image path excluded from Cloudflare's cache (it otherwise
-// keeps the old image for up to a year). Artwork: art/source.html → banner-au/-nz (live slot),
-// banner-default-au/-nz (evergreen fallback).
+// keeps the old image for up to a year). Banners are designed in Figma (RRG Campaign Templates,
+// 'Email Sig Promo' frames, 1640 x 460) and exported at 1x; shown at 725 x 203.
 const BANNER_BASE = location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/';
 const BANNER = {
-  AU: { img: BANNER_BASE + 'banner-au.png', link: 'https://www.roofracksgalore.com.au/', alt: 'Christmas delivery: order by Fri 18 Dec. Shop now' },
-  NZ: { img: BANNER_BASE + 'banner-nz.png', link: 'https://www.roofracksgalore.co.nz/', alt: 'Christmas delivery: order by Sat 19 Dec. Shop now' }
+  AU: { img: BANNER_BASE + 'banner-au.png', link: 'https://www.roofracksgalore.com.au/', alt: 'Rack Friday sale: roof racks, platforms, accessories. In-store + online' },
+  NZ: { img: BANNER_BASE + 'banner-nz.png', link: 'https://www.roofracksgalore.co.nz/', alt: 'Rack Friday sale: roof racks, platforms, accessories. In-store + online' }
 };
 
 const $ = id => document.getElementById(id);
@@ -254,7 +254,7 @@ function topoCard(d, r, storeName, mainPhone) {
     // Fixed address per region: replace that one file to change every signature's banner
     const b = BANNER[state.region];
     html += '<tr><td style="padding:10px 0 0;"><a href="' + b.link + '" style="text-decoration:none;">'
-      + '<img src="' + b.img + '" width="725" height="130" alt="' + esc(b.alt) + '" style="display:block;border:0;width:725px;height:130px;' + F + 'font-size:14px;color:#232323;"></a></td></tr>';
+      + '<img src="' + b.img + '" width="725" height="203" alt="' + esc(b.alt) + '" style="display:block;border:0;width:725px;height:203px;' + F + 'font-size:14px;color:#232323;"></a></td></tr>';
   }
   html += '</table>'
     + '<div style="' + F + 'font-size:10px;line-height:14px;color:#999999;padding:10px 0 0;max-width:725px;">This email and any attachments are confidential and intended only for the named recipient. If you received it in error, please tell the sender and delete it.</div>';
