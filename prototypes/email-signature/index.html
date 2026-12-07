@@ -27,6 +27,9 @@ label,.label{display:block;font-weight:700;font-size:13px;margin:0 0 4px}
 input,select{width:100%;font:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--text)}
 input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;border-color:var(--black)}
 .hint{font-size:12px;color:var(--grey);margin-top:3px}
+.err{display:none;font-size:12px;font-weight:700;color:var(--red);margin-top:3px}
+.field.invalid input,.field.invalid select{border-color:var(--red);outline:1px solid var(--red)}
+.field.invalid .err{display:block}
 .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .seg button{flex:1;font:inherit;font-weight:700;font-size:14px;padding:8px 12px;background:#fff;border:0;cursor:pointer;color:var(--text);white-space:nowrap}
 .seg button+button{border-left:1px solid var(--line)}
@@ -55,6 +58,8 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
 .btn:hover{background:var(--bg)}
 .btn-primary{background:var(--cta);border-color:var(--cta)}
 .btn-primary:hover{background:var(--cta-hover);border-color:var(--cta-hover)}
+.btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.btn[aria-disabled=true]:hover{background:var(--cta);border-color:var(--cta)}
 .toast{font-size:14px;font-weight:700;color:#1E7A34;align-self:center}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
 .steps h2{font-size:17px;margin-bottom:8px}
@@ -73,13 +78,13 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
   <div class="grid">
     <form class="panel" id="f" autocomplete="off" onsubmit="return false">
       <h2>Your details</h2>
-      <div class="field"><label for="name">Full name</label><input id="name" value="Jordan Smith"></div>
-      <div class="field"><label for="title">Job title</label><input id="title" value="Store Manager"></div>
+      <div class="field" data-req="name"><label for="name">Full name</label><input id="name" placeholder="e.g. Jordan Smith"><div class="err">Enter your full name</div></div>
+      <div class="field" data-req="title"><label for="title">Job title</label><input id="title" placeholder="e.g. Store Manager"><div class="err">Enter your job title</div></div>
       <div class="field"><label for="mobile">Mobile or direct line</label><input id="mobile" placeholder="0400 000 000"><div class="hint">Optional</div></div>
-      <div class="field"><label for="email">Email</label><input id="email" type="email" value="jordan.smith@roofracksgalore.com.au"></div>
+      <div class="field" data-req="email"><label for="email">Email</label><input id="email" type="email" placeholder="name@roofracksgalore.com.au"><div class="err">Enter your Roof Racks Galore email address</div></div>
       <div class="field"><span class="label">Country</span>
         <div class="seg" id="region"><button type="button" data-v="AU" aria-pressed="true">Australia</button><button type="button" data-v="NZ" aria-pressed="false">New Zealand</button></div></div>
-      <div class="field"><label for="store">Location</label><select id="store"></select></div>
+      <div class="field" data-req="store"><label for="store">Location</label><select id="store"></select><div class="err">Choose your store or team</div></div>
     </form>
 
     <section>
@@ -97,7 +102,6 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
         </div>
         <div class="actions">
           <button type="button" class="btn btn-primary" id="copySig">Copy signature</button>
-          <button type="button" class="btn" id="copyHtml">Copy HTML</button>
           <span class="toast" id="toast" role="status"></span>
         </div>
       </div>
@@ -107,7 +111,7 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
         <div class="panel"><h2>Outlook (web / new)</h2><ol><li>Settings › Account › Signatures</li><li>New signature, paste, Save</li><li>Choose it for new messages and replies/forwards</li></ol></div>
         <div class="panel"><h2>Gmail</h2><ol><li>Settings › See all settings › General</li><li>Signature › Create new, paste</li><li>Pick it for new emails and replies</li><li>Save Changes at the bottom</li></ol></div>
       </div>
-      <p class="note">Tables, inline styles and Arial only, so it holds together in Outlook, Gmail, Apple Mail and on phones. Copy HTML gives IT the raw code for a central rollout through Microsoft 365 or Google Workspace.</p>
+      <p class="note">Tables, inline styles and Arial only, so it holds together in Outlook, Gmail, Apple Mail and on phones.</p>
     </section>
   </div>
 </main>
@@ -147,7 +151,7 @@ const NZ_STORE = { n: 'Auckland', a: '195A Wairau Road, Wairau Valley, Auckland 
 const BANNER_BASE = location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/';
 const BANNER = {
   AU: { img: 'https://www.roofracksgalore.com.au/pub/media/email/staff-email/email-signature-banner-au.png', link: 'https://www.roofracksgalore.com.au/email-promo-au-direct', alt: 'Roof Racks Galore: see our latest offer' },
-  NZ: { img: BANNER_BASE + 'banner-nz.png', link: 'https://www.roofracksgalore.co.nz/email-promo-nz-direct', alt: 'Roof Racks Galore: see our latest offer' }
+  NZ: { img: 'https://www.roofracksgalore.com.au/pub/media/email/staff-email/email-signature-banner-nz.png', link: 'https://www.roofracksgalore.co.nz/email-promo-nz-direct', alt: 'Roof Racks Galore: see our latest offer' }
 };
 
 const $ = id => document.getElementById(id);
@@ -163,7 +167,8 @@ const HQ_TEAMS = ['Head Office', 'Customer Service', 'Digital Team'];
 function fillStores() {
   const sel = $('store'); sel.innerHTML = '';
   const add = (parent, v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; parent.appendChild(o); };
-  if (state.region === 'NZ') { add(sel, 'nz', 'Auckland showroom'); add(sel, '', 'Office / online (no address)'); return; }
+  add(sel, '', 'Select your location');
+  if (state.region === 'NZ') { add(sel, 'nz', 'Auckland showroom'); add(sel, 'none', 'Office / online (no address)'); return; }
   // Head office teams (Brenton, 2026-12-07): shown in place of a store name, no address, 1300 number
   const hq = document.createElement('optgroup'); hq.label = 'Head office';
   HQ_TEAMS.forEach(t => add(hq, 'hq:' + t, t));
@@ -175,8 +180,6 @@ function fillStores() {
     byState[st].sort((a, b) => a[1].localeCompare(b[1])).forEach(([i, n]) => add(g, i, n));
     sel.appendChild(g);
   });
-  const nl = STORES.findIndex(s => s.n === 'North Lakes');
-  if (nl > -1) sel.value = String(nl);
 }
 
 function data() {
@@ -184,7 +187,7 @@ function data() {
   return {
     name: $('name').value.trim(), title: $('title').value.trim(), mobile: $('mobile').value.trim(),
     email: $('email').value.trim(),
-    store: v === '' ? null : v === 'nz' ? NZ_STORE : v.startsWith('hq:') ? { n: v.slice(3) } : STORES[+v], r: REGIONS[state.region]
+    store: v === '' || v === 'none' ? null : v === 'nz' ? NZ_STORE : v.startsWith('hq:') ? { n: v.slice(3) } : STORES[+v], r: REGIONS[state.region]
   };
 }
 
@@ -206,7 +209,6 @@ function signature(d) {
 // One signature for new emails and replies (Brenton, 2026-12-07): 725 wide: every store
 // address fits on one line, plus the USP bar and disclaimer.
 function topoCard(d, r, storeName, mainPhone) {
-  const BG = ART + 'topo-bg-soft.png';
   const W = 725;
   const size = { pad: 26, padBottom: 12, left: 325, side: 20, gap: 24, name: 24, nameLh: 28, role: 15, roleLh: 21, text: 14, textLh: 24, ic: 15, logo: [285, 63] };
   const ic = (name, alt) => '<img src="' + ART + 'ic-' + name + '.png" width="' + size.ic + '" height="' + size.ic + '" alt="' + alt + '" style="display:block;border:0;width:' + size.ic + 'px;height:' + size.ic + 'px;">';
@@ -230,7 +232,6 @@ function topoCard(d, r, storeName, mainPhone) {
   // Layout (Brenton, 2026-12-07): details on the left, logo on the right, the only layout. The
   // logo sits over the contour lines, so it is the transparent version with a faint white halo
   // (the white-tile one would show as a box).
-  const bg = BG;
   const logoSrc = ART + 'logo-email-clear.png';
   // Stacks on narrow screens without media queries (signature editors strip <style>): the details
   // and the logo are two tables with align="left"/"right" (floats). On desktop (725 wide; Outlook
@@ -318,6 +319,7 @@ function topoCard(d, r, storeName, mainPhone) {
 
 function render() {
   const sig = $('sig'); sig.innerHTML = signature(data());
+  updateCopy(false); // e.g. switching country resets Location, so re-check what's still missing
   // Tablet/phone: the signature reflows to the screen width. Only if something is still wider
   // than the screen, scale it down to fit, as phone mail apps do.
   const wrap = sig.parentNode; sig.style.transform = ''; sig.style.width = ''; wrap.style.height = '';
@@ -347,8 +349,30 @@ seg('device', 'device', () => { const fr = $('email-frame'); fr.classList.toggle
 seg('mode', 'mode', () => $('email-frame').classList.toggle('dark', state.mode === 'dark'));
 $('f').addEventListener('input', render);
 
+const EMAIL_OK = /^[^\s@]+@roofracksgalore\.(com\.au|co\.nz)$/i;
+function missing() {
+  const m = [];
+  if (!$('name').value.trim()) m.push('name');
+  if (!$('title').value.trim()) m.push('title');
+  if (!EMAIL_OK.test($('email').value.trim())) m.push('email');
+  if (!$('store').value) m.push('store');
+  return m;
+}
+function updateCopy(showErrors) {
+  const m = missing();
+  $('copySig').setAttribute('aria-disabled', String(m.length > 0));
+  document.querySelectorAll('[data-req]').forEach(el => {
+    const bad = m.includes(el.dataset.req);
+    if (showErrors || !bad) el.classList.toggle('invalid', bad && (showErrors || el.classList.contains('invalid')));
+  });
+  return m;
+}
+$('f').addEventListener('input', () => updateCopy(false));
+
 function toast(t) { $('toast').textContent = t; clearTimeout(toast.t); toast.t = setTimeout(() => { $('toast').textContent = ''; }, 2500); }
 $('copySig').addEventListener('click', async () => {
+  const m = updateCopy(true);
+  if (m.length) { $(m[0]).focus(); toast(''); return; }
   const html = signature(data());
   try {
     await navigator.clipboard.write([new ClipboardItem({
@@ -362,13 +386,10 @@ $('copySig').addEventListener('click', async () => {
   }
   toast('Signature copied');
 });
-$('copyHtml').addEventListener('click', async () => {
-  await navigator.clipboard.writeText(signature(data()));
-  toast('HTML copied');
-});
 
 fillStores();
 render();
+updateCopy(false);
 </script>
 </body>
 </html>
