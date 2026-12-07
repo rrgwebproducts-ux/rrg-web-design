@@ -226,16 +226,18 @@ function topoCard(d, r, storeName, mainPhone) {
 
   // Contour lines sit on the top (card) cell only, so they stop at the USP bar and never show
   // through the gap above the banner or the banner's transparent strips (Brenton, 2026-12-07)
-  // Logo side (Brenton, 2026-12-07): logo left (default) or right. The contour lines fade out
-  // towards the logo, so the right-hand layout uses a mirrored copy anchored on the left.
+  // Logo side (Brenton, 2026-12-07): logo left (default) or right. The contour lines stay on the
+  // right either way, so on the right the logo sits over them: it uses a transparent version with
+  // a faint white halo instead of the white-tile one (which would show as a box).
   const flip = state.side === 'right';
-  const bg = flip ? ART + 'topo-bg-soft-flip.png' : BG;
+  const bg = BG;
+  const logoSrc = state.mark === 'icon' ? ART + 'mark-red.png' : (flip ? ART + 'logo-email-clear.png' : LOGO);
   const brandCell = '<td width="' + size.left + '" align="center" valign="middle" style="width:' + size.left + 'px;padding:0 ' + size.side + 'px;">'
-    +   '<a href="' + r.url + '" style="text-decoration:none;"><img src="' + (state.mark === 'icon' ? ART + 'mark-red.png' : LOGO) + '" width="' + lw + '" height="' + lh + '" alt="Roof Racks Galore" style="display:block;border:0;width:' + lw + 'px;height:' + lh + 'px;margin:0 auto;"></a>'
+    +   '<a href="' + r.url + '" style="text-decoration:none;"><img src="' + logoSrc + '" width="' + lw + '" height="' + lh + '" alt="Roof Racks Galore" style="display:block;border:0;width:' + lw + 'px;height:' + lh + 'px;margin:0 auto;"></a>'
     + '</td>';
   const ruleCell = '<td width="2" style="width:2px;min-width:2px;background:#BB0220;font-size:0;line-height:0;">&nbsp;</td>';
   let html = TABLE + ' width="' + W + '" bgcolor="#ffffff" style="border-collapse:collapse;width:' + W + 'px;background:#ffffff;">'
-    + '<tr><td bgcolor="#ffffff" background="' + bg + '" style="padding:' + size.pad + 'px 0;background:#ffffff url(' + bg + ') no-repeat ' + (flip ? 'left' : 'right') + ' top;background-size:620px auto;">' + TABLE + ' width="100%"><tr>'
+    + '<tr><td bgcolor="#ffffff" background="' + bg + '" style="padding:' + size.pad + 'px 0;background:#ffffff url(' + bg + ') no-repeat right top;background-size:620px auto;">' + TABLE + ' width="100%"><tr>'
     // Brand mark (the full logo, or the red "A" icon used large) and the red vertical rule
     + (flip ? '' : brandCell + ruleCell)
     // Name, title, thin line, contacts
