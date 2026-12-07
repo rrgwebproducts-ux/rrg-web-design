@@ -243,12 +243,12 @@ function topoCard(d, r, storeName, mainPhone) {
   contacts += contact('phone', 'Phone', mainPhone, tel(mainPhone));
   if (d.email) contacts += contact('email', 'Email', d.email, 'mailto:' + d.email);
   contacts += contact('web', 'Website', r.web, r.url);
-  // Address on two deliberate lines (street, then suburb + postcode) so a long one can't widen the card
-  if (d.store) contacts += contact('pin', 'Address', '', null, d.store.a.split(/,\s*(?=[^,]+$)/).map(esc).join('<br>'));
+  // Address on one line: the card is 620 wide so the longest (Auckland, ~310px at 14px Arial) fits
+  if (d.store) contacts += contact('pin', 'Address', d.store.a, null);
   const small = F + 'font-size:11px;line-height:16px;color:#ffffff;';
   const role = (d.title ? esc(d.title) : '') + (d.title && d.store ? ' &nbsp;&middot;&nbsp; ' : '') + (d.store ? esc(d.store.n) : (d.title ? '' : 'Roof Racks Galore'));
 
-  let html = TABLE + ' width="560" bgcolor="#ffffff" background="' + BG + '" style="border-collapse:collapse;width:560px;background:#ffffff url(' + BG + ') no-repeat right top;background-size:560px auto;">'
+  let html = TABLE + ' width="620" bgcolor="#ffffff" background="' + BG + '" style="border-collapse:collapse;width:620px;background:#ffffff url(' + BG + ') no-repeat right top;background-size:620px auto;">'
     + '<tr><td style="padding:26px 0;">' + TABLE + ' width="100%"><tr>'
     // Brand mark: the full logo, or the red "A" icon used large
     + '<td width="220" align="center" valign="middle" style="width:220px;padding:0 20px;">'
@@ -271,18 +271,18 @@ function topoCard(d, r, storeName, mainPhone) {
     // the red/white highlighting; the alt text carries the USPs if images are blocked. Social
     // icons sit to its right on charcoal.
     + '<tr><td style="padding:0;">' + TABLE + ' width="100%" style="border-collapse:collapse;"><tr>'
-    + '<td width="464" bgcolor="#211E20" style="width:464px;padding:0;background:#211E20;font-size:0;line-height:0;">'
-    +   '<img src="' + ART + 'bar-' + state.region.toLowerCase() + '.png" width="464" height="36" alt="' + r.proof.map(esc).join(' | ') + '" style="display:block;border:0;width:464px;height:36px;' + small + 'color:#ffffff;">'
+    + '<td width="524" bgcolor="#211E20" style="width:524px;padding:0;background:#211E20;font-size:0;line-height:0;">'
+    +   '<img src="' + ART + 'bar-' + state.region.toLowerCase() + '.png" width="524" height="36" alt="' + r.proof.map(esc).join(' | ') + '" style="display:block;border:0;width:524px;height:36px;' + small + 'color:#ffffff;">'
     + '</td>'
     + r.social.map(([t, u]) => '<td width="32" bgcolor="#211E20" style="width:32px;padding:0;background:#211E20;font-size:0;line-height:0;"><a href="' + u + '" style="text-decoration:none;">'
         + '<img src="' + ART + 'bar-' + t.toLowerCase() + '.png" width="32" height="36" alt="' + t + '" style="display:block;border:0;width:32px;height:36px;' + small + 'color:#ffffff;"></a></td>').join('')
     + '</tr></table></td></tr>';
   if (d.banner) {
-    const img = '<img src="' + esc(d.banner) + '" width="560" alt="Roof Racks Galore offer" style="display:block;border:0;width:560px;max-width:100%;height:auto;">';
+    const img = '<img src="' + esc(d.banner) + '" width="620" alt="Roof Racks Galore offer" style="display:block;border:0;width:620px;max-width:100%;height:auto;">';
     html += '<tr><td style="padding:0;">' + (d.bannerLink ? '<a href="' + esc(d.bannerLink) + '">' + img + '</a>' : img) + '</td></tr>';
   }
   html += '</table>'
-    + '<div style="' + F + 'font-size:10px;line-height:14px;color:#999999;padding:10px 0 0;max-width:560px;">This email and any attachments are confidential and intended only for the named recipient. If you received it in error, please tell the sender and delete it.</div>';
+    + '<div style="' + F + 'font-size:10px;line-height:14px;color:#999999;padding:10px 0 0;max-width:620px;">This email and any attachments are confidential and intended only for the named recipient. If you received it in error, please tell the sender and delete it.</div>';
   return html;
 }
 

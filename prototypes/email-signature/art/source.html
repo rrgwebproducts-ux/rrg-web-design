@@ -85,11 +85,11 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
 
 <!-- USP bar text (Brenton 2026-12-07: "make the key USPs jump"). Baked into an image so it keeps
      Barlow Condensed (email can't load web fonts) and doesn't recolour in dark mode. Red block on
-     the left with a slant into charcoal; key words in red on the charcoal. 464 x 36 shown; the
+     the left with a slant into charcoal; key words in red on the charcoal. 524 x 36 shown; the
      social icons sit to its right as separate clickable images. -->
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=block" rel="stylesheet">
 <style>
-.usp{width:464px;height:36px;background:#211E20;display:flex;align-items:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;color:#fff;font-size:16px;letter-spacing:.2px;white-space:nowrap}
+.usp{width:524px;height:36px;background:#211E20;display:flex;align-items:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;color:#fff;font-size:16px;letter-spacing:.2px;white-space:nowrap}
 .usp .r{background:#BB0220;height:100%;display:flex;align-items:center;padding:0 20px 0 14px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);margin-right:6px}
 .usp .r b{font-weight:800;font-size:18px;margin-right:5px}
 .usp .c b{color:#E01E3C;font-weight:800}
@@ -98,8 +98,8 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
 <div data-out="bar-au" class="usp"><span class="r"><b>200,000+</b>Racks fitted</span><span class="c"><b>35+</b> Stores nationwide<i>|</i><b>Expert</b> fitting</span></div>
 <div data-out="bar-nz" class="usp"><span class="r"><b>200,000+</b>Racks fitted</span><span class="c"><b>Auckland</b> showroom<i>|</i><b>Expert</b> fitting</span></div>
 
-<!-- Social icons as charcoal tiles for the USP bar (32 x 36 each, 3 = 96px, so the bar image +
-     tiles = 560 exactly). Fully opaque, so the whole bar stays charcoal in dark mode. -->
+<!-- Social icons as charcoal tiles for the USP bar (32 x 36 each, 3 = 96px, so the 524px bar image +
+     tiles = 620 exactly). Fully opaque, so the whole bar stays charcoal in dark mode. -->
 <style>
 .bartile{width:32px;height:36px;background:#211E20;display:flex;align-items:center;justify-content:flex-start}
 .bartile span{width:22px;height:22px;border-radius:50%;background:#BB0220;display:flex;align-items:center;justify-content:center}
@@ -114,14 +114,14 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
 
 <!-- Topo card v2/v3 (Brenton's 2nd mockup): a real contour map (height field + marching squares),
      hairline pale-grey lines, a few red lines only toward the right edge, fading in from mid-card -->
-<div data-out="topo-bg-soft" style="width:560px;height:280px;background:transparent">
-  <svg width="560" height="280" viewBox="0 0 560 280">
+<div data-out="topo-bg-soft" style="width:620px;height:280px;background:transparent">
+  <svg width="620" height="280" viewBox="0 0 620 280">
     <defs>
       <linearGradient id="fade2" x1="0" x2="1" y1="0" y2="0">
         <stop offset="0" stop-color="#000"/><stop offset=".5" stop-color="#000"/>
         <stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#fff"/>
       </linearGradient>
-      <mask id="m2"><rect width="560" height="280" fill="url(#fade2)"/></mask>
+      <mask id="m2"><rect width="620" height="280" fill="url(#fade2)"/></mask>
     </defs>
     <g id="topobg-soft" mask="url(#m2)"></g>
   </svg>
@@ -162,7 +162,7 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
   // undulation), contoured with marching squares at even heights, like a real map. Fixed numbers,
   // so every render is identical.
   const g2 = document.getElementById('topobg-soft');
-  const W = 560, H = 280, S = 2;
+  const W = 620, H = 280, S = 2, TERRAIN_W = 560; // card is 620 wide; terrain stays anchored to its 560 design
   const hills = [
     { x: 520, y: 10, h: 1.0, sx: 110, sy: 70 },  // big hill off the top-right corner
     { x: 430, y: 150, h: 0.45, sx: 34, sy: 24 }, // knoll mid-right (small closed loops)
@@ -180,7 +180,7 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
   // ZOOM > 1 magnifies the terrain around the top-right corner: bigger, more spread-out lines.
   const ZOOM = 1.5;
   const cols = W / S + 1, rows = H / S + 1, grid = [];
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) grid[j * cols + i] = height(W - (W - i * S) / ZOOM, (j * S) / ZOOM);
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) grid[j * cols + i] = height(TERRAIN_W - (W - i * S) / ZOOM, (j * S) / ZOOM);
   function contour(level) {
     let d = '';
     const lerp = (a, b) => (level - a) / (b - a);
