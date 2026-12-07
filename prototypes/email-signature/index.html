@@ -129,9 +129,12 @@ const YOUTUBE = ['YouTube', 'https://www.youtube.com/@roofracksgaloremedia?sub_c
 const REGIONS = {
   AU: { phone: '1300 071 264', web: 'roofracksgalore.com.au', url: 'https://www.roofracksgalore.com.au',
         proof: ['200,000+ racks fitted', '35+ stores nationwide', 'Expert fitting'],
+        // USP bar links (2026-12-07, pages checked live): fitting claims → installation page, stores → locations
+        proofLinks: ['https://www.roofracksgalore.com.au/roof-rack-installation-and-fitting-costs', 'https://www.roofracksgalore.com.au/locations', 'https://www.roofracksgalore.com.au/roof-rack-installation-and-fitting-costs'],
         social: [['Facebook', 'https://www.facebook.com/Roof-Racks-Galore-424952180981076'], ['Instagram', 'https://www.instagram.com/roofracksgalore'], YOUTUBE] },
   NZ: { phone: '09 481 1919', web: 'roofracksgalore.co.nz', url: 'https://www.roofracksgalore.co.nz',
         proof: ['200,000+ racks fitted', 'Auckland showroom', 'Expert fitting'],
+        proofLinks: ['https://www.roofracksgalore.co.nz/roof-rack-installation-and-fitting-costs', 'https://www.roofracksgalore.co.nz/contact-us', 'https://www.roofracksgalore.co.nz/roof-rack-installation-and-fitting-costs'],
         social: [['Facebook', 'https://www.facebook.com/p/Roof-Racks-Galore-NZ-61578861132860/'], ['Instagram', 'https://www.instagram.com/roofracksgalore_nz'], YOUTUBE] }
 };
 const NZ_STORE = { n: 'Auckland', a: '195A Wairau Road, Wairau Valley, Auckland 0627', p: '09 481 1919' };
@@ -284,18 +287,18 @@ function topoCard(d, r, storeName, mainPhone) {
   // icons come first in the code so they float right on the FIRST row (next to the red block).
   // Alt text carries the words if images are blocked.
   const reg = state.region.toLowerCase();
-  const piece = (file, w, alt) => TABLE + ' align="left" style="border-collapse:collapse;"><tr><td style="padding:0;font-size:0;line-height:0;">'
-    + '<img src="' + ART + file + '" width="' + w + '" height="36" alt="' + esc(alt) + '" style="display:block;border:0;width:' + w + 'px;height:36px;' + small + 'color:#ffffff;"></td></tr></table>';
+  const piece = (file, w, alt, href) => TABLE + ' align="left" style="border-collapse:collapse;"><tr><td style="padding:0;font-size:0;line-height:0;">'
+    + '<a href="' + esc(href) + '" style="text-decoration:none;"><img src="' + ART + file + '" width="' + w + '" height="36" alt="' + esc(alt) + '" style="display:block;border:0;width:' + w + 'px;height:36px;' + small + 'color:#ffffff;"></a></td></tr></table>';
   const socials = TABLE + ' align="right" style="border-collapse:collapse;"><tr>'
     + r.social.map(([t, u]) => '<td width="32" style="width:32px;padding:0;font-size:0;line-height:0;"><a href="' + u + '" style="text-decoration:none;">'
         + '<img src="' + ART + 'bar-' + t.toLowerCase() + '.png" width="32" height="36" alt="' + t + '" style="display:block;border:0;width:32px;height:36px;' + small + 'color:#ffffff;"></a></td>').join('')
     + '<td width="10" style="width:10px;font-size:0;line-height:0;">&nbsp;</td></tr></table>';
-  const [p1, p2, p3] = r.proof;
+  const [p1, p2, p3] = r.proof, [l1, l2, l3] = r.proofLinks;
   html += '<tr><td bgcolor="#211E20" style="padding:0;background:#211E20;">'
     + socials
-    + piece('bar-lead.png', 186, p1)
-    + piece('bar-stores-' + reg + '.png', reg === 'nz' ? 149 : 162, p2)
-    + piece('bar-expert.png', 126, p3)
+    + piece('bar-lead.png', 186, p1, l1)
+    + piece('bar-stores-' + reg + '.png', reg === 'nz' ? 149 : 162, p2, l2)
+    + piece('bar-expert.png', 126, p3, l3)
     + '</td></tr>';
   if (d.banner) {
     // Fixed address per region: replace that one file to change every signature's banner
