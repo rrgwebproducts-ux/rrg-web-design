@@ -142,17 +142,17 @@ const NZ_STORE = { n: 'Auckland', a: '195A Wairau Road, Wairau Valley, Auckland 
 // Campaign banner slot (2026-12-07). Every signature points at ONE fixed image + link per region;
 // to change the campaign, replace the image file at that address (and repoint the link).
 // Links (Brenton 2026-12-07): /email-promo-au-direct and /email-promo-nz-direct on the live sites,
-// AU image live at /pub/media/email/staff-email/ (uploaded via cPanel; note /media/ gives 403).
-// which redirect to whichever campaign is active. Images: still on Vercel until Brenton uploads the
-// files to the live site (cPanel) and sends the URLs; that path must be excluded from Cloudflare's
-// cache (it otherwise keeps the old image for up to a year). Alt text is generic because it is
+// which redirect to whichever campaign is active. Images load from static.roofracksgalore.com.au
+// (Marc 2026-12-07): the static subdomain bypasses Cloudflare, so a re-uploaded banner shows straight
+// away with no purge (the www address caches it for a year). Files live in /pub/media/email/staff-email/
+// (uploaded via cPanel). Alt text is generic because it is
 // fixed in every signature while the image changes. Banners are designed in Figma (RRG Campaign Templates,
 // 'Email Sig Promo' frames; the thin template is 1640 x 357) and exported at 1x; shown at 725 x 158.
 // Current: Christmas delivery cut-off (Figma frames 'Email Sig Promo — Christmas Cut-off AU/NZ').
 const BANNER_BASE = location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/';
 const BANNER = {
-  AU: { img: 'https://www.roofracksgalore.com.au/pub/media/email/staff-email/email-signature-banner-au.png', link: 'https://www.roofracksgalore.com.au/email-promo-au-direct', alt: 'Roof Racks Galore: see our latest offer' },
-  NZ: { img: 'https://www.roofracksgalore.com.au/pub/media/email/staff-email/email-signature-banner-nz.png', link: 'https://www.roofracksgalore.co.nz/email-promo-nz-direct', alt: 'Roof Racks Galore: see our latest offer' }
+  AU: { img: 'https://static.roofracksgalore.com.au/pub/media/email/staff-email/email-signature-banner-au.png', link: 'https://www.roofracksgalore.com.au/email-promo-au-direct', alt: 'Roof Racks Galore: see our latest offer' },
+  NZ: { img: 'https://static.roofracksgalore.com.au/pub/media/email/staff-email/email-signature-banner-nz.png', link: 'https://www.roofracksgalore.co.nz/email-promo-nz-direct', alt: 'Roof Racks Galore: see our latest offer' }
 };
 
 const $ = id => document.getElementById(id);
