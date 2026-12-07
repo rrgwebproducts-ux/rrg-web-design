@@ -136,11 +136,16 @@ const state = { region: 'AU', mode: 'light', mark: 'logo' };
 // and social tiles. Images, because email can't draw shapes or load the brand font.
 const ART = location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/';
 
+const HQ_TEAMS = ['Head Office', 'Customer Service', 'Digital Team'];
+
 function fillStores() {
   const sel = $('store'); sel.innerHTML = '';
   const add = (parent, v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; parent.appendChild(o); };
   if (state.region === 'NZ') { add(sel, 'nz', 'Auckland showroom'); add(sel, '', 'Office / online (no address)'); return; }
-  add(sel, '', 'Head office / online (no address)');
+  // Head office teams (Brenton, 2026-12-07): shown in place of a store name, no address, 1300 number
+  const hq = document.createElement('optgroup'); hq.label = 'Head office';
+  HQ_TEAMS.forEach(t => add(hq, 'hq:' + t, t));
+  sel.appendChild(hq);
   const byState = {};
   STORES.forEach((s, i) => (byState[s.s] = byState[s.s] || []).push([i, s.n]));
   Object.keys(byState).forEach(st => {
@@ -157,7 +162,7 @@ function data() {
   return {
     name: $('name').value.trim(), title: $('title').value.trim(), mobile: $('mobile').value.trim(),
     email: $('email').value.trim(), banner: $('banner').value.trim(), bannerLink: $('bannerLink').value.trim(),
-    store: v === '' ? null : v === 'nz' ? NZ_STORE : STORES[+v], r: REGIONS[state.region]
+    store: v === '' ? null : v === 'nz' ? NZ_STORE : v.startsWith('hq:') ? { n: v.slice(3) } : STORES[+v], r: REGIONS[state.region]
   };
 }
 
@@ -193,7 +198,7 @@ function topoCard(d, r, storeName, mainPhone) {
   if (d.email) contacts += contact('email', 'Email', d.email, 'mailto:' + d.email);
   contacts += contact('web', 'Website', r.web, r.url);
   // Address on one line: the card is 620 wide so the longest (Auckland, ~310px at 14px Arial) fits
-  if (d.store) contacts += contact('pin', 'Address', d.store.a, null);
+  if (d.store && d.store.a) contacts += contact('pin', 'Address', d.store.a, null);
   const small = F + 'font-size:11px;line-height:16px;color:#ffffff;';
   const role = (d.title ? esc(d.title) : '') + (d.title && d.store ? ' &nbsp;&middot;&nbsp; ' : '') + (d.store ? esc(d.store.n) : (d.title ? '' : 'Roof Racks Galore'));
   const [lw, lh] = state.mark === 'icon' ? size.mark : size.logo;
