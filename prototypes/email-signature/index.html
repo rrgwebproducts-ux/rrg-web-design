@@ -162,9 +162,9 @@ const state = { region: 'AU', mode: 'light', device: 'desktop' };
 // Artwork rendered to PNG from art/source.html (logo, panel background, icons, USP bar pieces,
 // social tiles, spacers). Images, because email can't draw shapes or load the brand font.
 // LIVE (2026-12-07): uploaded by Brenton to the live site and checked byte-for-byte against art/.
-// To change one: re-render, re-upload with the SAME file name (they're cached for a year, so purge
-// the address in Cloudflare after replacing).
-const ART = 'https://www.roofracksgalore.com.au/pub/media/email/staff-email/';
+// Served from the static subdomain (Marc 2026-12-07), which bypasses Cloudflare: to change one,
+// re-render and re-upload with the SAME file name and every signature picks it up straight away.
+const ART = 'https://static.roofracksgalore.com.au/pub/media/email/staff-email/';
 
 const HQ_TEAMS = ['Head Office', 'Customer Service', 'Digital Team'];
 
