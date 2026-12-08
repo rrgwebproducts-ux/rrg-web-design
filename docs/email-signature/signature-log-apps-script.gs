@@ -12,6 +12,12 @@
  *   4. Deploy → New deployment → type "Web app". Execute as: Me. Who has access: Anyone. Deploy.
  *   5. Copy the Web app URL (ends in /exec) and send it to Claude to put in the generator.
  *   6. Paste the staff list into the Staff tab (columns A-D: Name, Email, Store, Area manager).
+ *   7. Check it: open the Web app URL with ?test=1 on the end in a browser; a test row should
+ *      appear in the Log tab.
+ *
+ * Changing this script later: Deploy → Manage deployments → pencil → Version: New version → Deploy.
+ * That keeps the same URL. (Saving alone does NOT update the live web app, and "New deployment"
+ * makes a new URL that the generator doesn't know about.)
  *
  * "Anyone" access is needed so staff can log without signing in. The script only ever appends
  * rows to the Log tab; it never reads anything back out.
@@ -27,8 +33,7 @@ function doPost(e) {
     if (d.token !== TOKEN) return out({ ok: false, error: 'bad token' });
     const event = d.event === 'installed' ? 'installed' : 'generated';
     const clean = v => String(v || '').slice(0, 200);
-    const sheet = SpreadsheetApp.getActive().getSheetByName(LOG);
-    sheet.appendRow([
+    logSheet().appendRow([
       new Date(), event, clean(d.name), clean(d.email).toLowerCase().trim(),
       clean(d.title), clean(d.location), clean(d.country)
     ]);
@@ -36,6 +41,32 @@ function doPost(e) {
   } catch (err) {
     return out({ ok: false, error: String(err) });
   }
+}
+
+/**
+ * Health check: open the web app URL in a browser.
+ *   .../exec          → says whether the script can see its sheet
+ *   .../exec?test=1   → also writes a "test" row to the Log tab (delete it afterwards)
+ */
+function doGet(e) {
+  try {
+    const sheet = logSheet();
+    if (e && e.parameter && e.parameter.test) {
+      sheet.appendRow([new Date(), 'test', 'Test row (delete me)', '', '', '', '']);
+      return out({ ok: true, message: 'Test row written to the Log tab of "' + SpreadsheetApp.getActive().getName() + '"' });
+    }
+    return out({ ok: true, message: 'Connected to "' + SpreadsheetApp.getActive().getName() + '"' });
+  } catch (err) {
+    return out({ ok: false, error: String(err) });
+  }
+}
+
+/** The Log tab; builds all three tabs first if setup() was never run. */
+function logSheet() {
+  const ss = SpreadsheetApp.getActive();
+  if (!ss) throw new Error('This script is not attached to a sheet: open the Google Sheet, then Extensions → Apps Script, and paste it there.');
+  if (!ss.getSheetByName(LOG)) setup();
+  return ss.getSheetByName(LOG);
 }
 
 function out(obj) {
@@ -85,7 +116,7 @@ function setup() {
   [log, staff, sum].forEach(s => s.getRange('1:1').setFontWeight('bold'));
   const blank = ss.getSheetByName('Sheet1');
   if (blank && blank.getLastRow() === 0) ss.deleteSheet(blank);
-  ss.setActiveSheet(staff);
+  try { ss.setActiveSheet(staff); } catch (e) {}   // no active view when called from the web app
 }
 
 function rule(range, text, colour) {
