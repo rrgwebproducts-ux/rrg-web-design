@@ -251,7 +251,8 @@ function signature(d) {
 function topoCard(d, r, storeName, mainPhone) {
   const W = 725;
   const B = BRAND[state.region], A = B.sfx ? ART_UK : ART;
-  const size = { pad: 26, padBottom: 12, left: 325, side: 20, gap: 24, name: 24, nameLh: 28, role: 15, roleLh: 21, text: 14, textLh: 24, ic: 15, logo: [B.logo[1], B.logo[2]] };
+  // Type sizes (Brenton 2026-12-09: "a bit big"): contact lines 13px = Outlook's 10pt body text; title 14px; name 20px.
+  const size = { pad: 26, padBottom: 12, left: 325, side: 20, gap: 24, name: 20, nameLh: 24, role: 14, roleLh: 19, text: 13, textLh: 22, ic: 14, logo: [B.logo[1], B.logo[2]] };
   const ic = (name, alt) => '<img src="' + A + 'ic-' + name + B.sfx + '.png" width="' + size.ic + '" height="' + size.ic + '" alt="' + alt + '" style="display:block;border:0;width:' + size.ic + 'px;height:' + size.ic + 'px;vertical-align:middle;">';
   const contact = (icon, alt, text, href, wrap) => '<tr>'
     + '<td width="' + (size.ic + 10) + '" height="' + size.textLh + '" valign="middle" style="width:' + (size.ic + 10) + 'px;height:' + size.textLh + 'px;padding:0;font-size:0;line-height:0;mso-line-height-rule:exactly;">' + ic(icon, alt) + '</td>'
