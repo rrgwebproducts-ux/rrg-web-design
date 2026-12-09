@@ -6,13 +6,13 @@ Outlook included. The edges fade to transparent (left: already in topo-bg-panel;
 here) so the image blends into the white panel when the panel is taller than it (desktop).
 
 Inputs (rendered from source.html at 2x): topo-bg-panel(-uk).png 1240x560, logo-email-clear.png,
-logo-email-uk.png. Output: logo-panel(-uk).png, 600 x 340 (shown at 300 x 170).
+logo-email-uk.png. Output: logo-panel(-uk).png, 560 x 320 (shown at 280 x 160).
 Run from this folder:  python build-panel.py
 """
 from PIL import Image
 
-W, H = 600, 340          # 2x of 300 x 170 (the full panel width; signature 660 wide since 2026-12-09)
-FADE = 56                # 2x px of top/bottom fade
+W, H = 560, 320          # 2x of 280 x 160 (the full panel width; signature 600 wide since 2026-12-09)
+FADE = 50                # 2x px of top/bottom fade
 
 
 def panel(topo_file, logo_file, logo_size, out):
@@ -36,5 +36,5 @@ def panel(topo_file, logo_file, logo_size, out):
     print(out, img.size)
 
 
-panel('topo-bg-panel.png', 'logo-email-clear.png', (520, 114), 'logo-panel.png')      # logo shown 260 x 57
-panel('topo-bg-panel-uk.png', 'logo-email-uk.png', (164, 200), 'logo-panel-uk.png')   # badge shown 82 x 100
+panel('topo-bg-panel.png', 'logo-email-clear.png', (480, 106), 'logo-panel.png')      # logo shown 240 x 53
+panel('topo-bg-panel-uk.png', 'logo-email-uk.png', (148, 180), 'logo-panel-uk.png')   # badge shown 74 x 90

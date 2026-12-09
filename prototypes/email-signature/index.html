@@ -140,7 +140,7 @@ const REGIONS = {
   UK: { phone: '015396 21884', web: 'roofbox.co.uk', url: 'https://www.roofbox.co.uk',
         proof: ["UK's largest range", 'Next working day delivery', 'Expert fitting'],
         proofLinks: ['https://www.roofbox.co.uk/', 'https://www.roofbox.co.uk/about-us/delivery.php', 'https://www.roofbox.co.uk/locations/'],
-        social: [['Facebook', 'https://www.facebook.com/The-Roof-Box-Company-160612236596/?ref=ts'], ['Instagram', 'https://www.instagram.com/roofboxcompany/'], ['YouTube', 'https://www.youtube.com/user/RoofBoxCompany'], ['X', 'https://twitter.com/roofbox_company']] }
+        social: [['Facebook', 'https://www.facebook.com/The-Roof-Box-Company-160612236596/?ref=ts'], ['Instagram', 'https://www.instagram.com/roofboxcompany/'], ['YouTube', 'https://www.youtube.com/user/RoofBoxCompany']] }  // X dropped 2026-12-09: 4 icons don't fit the 600px bar
 };
 // Brand per region: company name, email domain, logo, panel background, icon/bar art suffix, bar pieces.
 const BRAND = {
@@ -164,7 +164,7 @@ const NZ_STORE = { n: 'Auckland', a: '195A Wairau Road, Wairau Valley, Auckland 
 
 // No campaign running (Brenton 2026-12-09): upload art/email-signature-banner-blank.png (1640 x 2,
 // transparent) under that region's banner name. The img has a width but no height attribute, so its
-// height follows the image: a real banner shows at 660 x 144, the blank one collapses to under 1px.
+// height follows the image: a real banner shows at 600 x 131, the blank one collapses to under 1px.
 // Campaign banner slot (2026-12-07). Every signature points at ONE fixed image + link per region;
 // to change the campaign, replace the image file at that address (and repoint the link).
 // Links (Brenton 2026-12-07): /email-promo-au-direct and /email-promo-nz-direct on the live sites,
@@ -173,7 +173,7 @@ const NZ_STORE = { n: 'Auckland', a: '195A Wairau Road, Wairau Valley, Auckland 
 // away with no purge (the www address caches it for a year). Files live in /pub/media/email/staff-email/
 // (uploaded via cPanel). Alt text is generic because it is
 // fixed in every signature while the image changes. Banners are designed in Figma (RRG Campaign Templates,
-// 'Email Sig Promo' frames; the thin template is 1640 x 357) and exported at 1x; shown at 660 x 144.
+// 'Email Sig Promo' frames; the thin template is 1640 x 357) and exported at 1x; shown at 600 x 131.
 // Current: Christmas delivery cut-off (Figma frames 'Email Sig Promo — Christmas Cut-off AU/NZ').
 const BANNER_BASE = location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/';
 const BANNER = {
@@ -246,14 +246,14 @@ function signature(d) {
 // transparent background image, which classic Outlook for Windows ignores (and some signature
 // editors strip), so everything else is real content: without the lines it's still a finished
 // white card with the red rule and red icons.
-// One signature for new emails and replies (Brenton, 2026-12-07). 660 wide since 2026-12-09: at 725 it
-// stacked into the phone layout in new Outlook, whose reading pane is ~720px. Every store
+// One signature for new emails and replies (Brenton, 2026-12-07). 600 wide since 2026-12-09: wider ones
+// stacked into the phone layout in new Outlook (Brenton's reading pane has ~605px for the message). Every store
 // address fits on one line, plus the USP bar and disclaimer.
 function topoCard(d, r, storeName, mainPhone) {
-  const W = 660;
+  const W = 600;
   const B = BRAND[state.region], A = B.sfx ? ART_UK : ART;
-  // Type sizes (Brenton 2026-12-09: "a bit big"): contact lines 13px = Outlook's 10pt body text; title 14px; name 20px.
-  const size = { pad: 26, padBottom: 12, left: 298, side: 20, gap: 24, name: 20, nameLh: 24, role: 14, roleLh: 19, text: 13, textLh: 22, ic: 14, logo: [B.logo[1], B.logo[2]] };
+  // Type sizes (Brenton 2026-12-09: "a bit big"; his old signature used 8.5pt): contact lines 12px (9pt); title 13px; name 18px.
+  const size = { pad: 22, padBottom: 12, left: 278, side: 20, gap: 20, name: 18, nameLh: 22, role: 13, roleLh: 18, text: 12, textLh: 20, ic: 13, logo: [B.logo[1], B.logo[2]] };
   const ic = (name, alt) => '<img src="' + A + 'ic-' + name + B.sfx + '.png" width="' + size.ic + '" height="' + size.ic + '" alt="' + alt + '" style="display:block;border:0;width:' + size.ic + 'px;height:' + size.ic + 'px;vertical-align:middle;">';
   const contact = (icon, alt, text, href, wrap) => '<tr>'
     + '<td width="' + (size.ic + 10) + '" height="' + size.textLh + '" valign="middle" style="width:' + (size.ic + 10) + 'px;height:' + size.textLh + 'px;padding:0;font-size:0;line-height:0;mso-line-height-rule:exactly;">' + ic(icon, alt) + '</td>'
@@ -277,7 +277,7 @@ function topoCard(d, r, storeName, mainPhone) {
   // (the white-tile one would show as a box).
   const logoSrc = A + B.logo[0];
   // Stacks on narrow screens without media queries (signature editors strip <style>): the details
-  // and the logo are two tables with align="left"/"right" (floats). On desktop (660 wide; Outlook
+  // and the logo are two tables with align="left"/"right" (floats). On desktop (600 wide; Outlook
   // uses the fixed width attributes) they sit side by side; on a phone the details table is
   // 100% wide, so the logo block drops underneath. The red rule is the logo block's left edge,
   // and that block is as tall as the details so the rule spans them on desktop.
@@ -305,18 +305,18 @@ function topoCard(d, r, storeName, mainPhone) {
   // Logo panel = ONE image (Brenton 2026-12-09): the logo baked onto the contour lines
   // (art/logo-panel(-uk).png, built by art/build-panel.py). It used to be a td background, but
   // Outlook's signature editor deletes background images and some apps ignore background-size.
-  // The image is 300 x 170 with soft top/bottom edges; on desktop two square transparent spacers
-  // centre it in a panel as tall as the details: width = (305px - cell width) x 9999, clamped to
-  // 0..half. The cell is 300 wide on desktop, so they open; on a phone it is wider (full width), so
+  // The image is 280 x 160 with soft top/bottom edges; on desktop two square transparent spacers
+  // centre it in a panel as tall as the details: width = (285px - cell width) x 9999, clamped to
+  // 0..half. The cell is 280 wide on desktop, so they open; on a phone it is wider (full width), so
   // they collapse and the panel is just the image (snug). Classic Outlook ignores calc() and uses
   // the width/height attributes: desktop version.
-  const PW = size.left + 2, PH = 170;
+  const PW = size.left + 2, PH = 160;
   const detailsTotal = detailsH + size.pad + size.padBottom;
   const half = Math.max(0, Math.floor((detailsTotal - PH) / 2));
-  const growSpacer = half ? '<img src="' + ART + 'spacer-sq.png" width="' + half + '" height="' + half + '" alt="" style="display:block;border:0;margin:0 auto;height:auto;min-width:0;max-width:' + half + 'px;width:calc((305px - 100%) * 9999);">' : '';
-  // Width: 300px on desktop, full width on a phone, with no media queries (the "Fab Four" trick):
-  // min-width 300 / max-width 100% / width = (660px - container) x 9999, which is negative on
-  // desktop (clamped to 300) and huge on a phone (clamped to 100%). New Outlook keeps the calc()
+  const growSpacer = half ? '<img src="' + ART + 'spacer-sq.png" width="' + half + '" height="' + half + '" alt="" style="display:block;border:0;margin:0 auto;height:auto;min-width:0;max-width:' + half + 'px;width:calc((285px - 100%) * 9999);">' : '';
+  // Width: 280px on desktop, full width on a phone, with no media queries (the "Fab Four" trick):
+  // min-width 280 / max-width 100% / width = (600px - container) x 9999, which is negative on
+  // desktop (clamped to 280) and huge on a phone (clamped to 100%). New Outlook keeps the calc()
   // (it rewrites it, e.g. calc(-999900% + 6.5993e+06px)) but strips every width/height attribute.
   const panelImg = ART_PANEL + (B.sfx ? 'logo-panel-uk.png' : 'logo-panel.png');
   const brand = TABLE + ' align="right" width="' + PW + '" style="min-width:' + PW + 'px;max-width:100%;width:calc((' + W + 'px - 100%) * 9999);">'
