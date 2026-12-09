@@ -194,6 +194,9 @@ const state = { region: 'AU', mode: 'light', device: 'desktop' };
 const ART = 'https://static.roofracksgalore.com.au/pub/media/email/staff-email/';
 // UK art (*-uk.png): uploaded by Brenton 2026-12-09, same folder, checked byte-for-byte against art/.
 const ART_UK = ART;
+// Logo panels (logo-panel.png, logo-panel-uk.png, 2026-12-09): NOT uploaded yet, so they load from
+// this site's art/ folder. Once Brenton uploads them to the staff-email folder, set ART_PANEL = ART.
+const ART_PANEL = location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/';
 
 const HQ_TEAMS = ['Head Office', 'Customer Service', 'Digital Team'];
 
@@ -298,22 +301,28 @@ function topoCard(d, r, storeName, mainPhone) {
   // content is 285-287px wide on desktop, so they open to "half" (their height follows their width);
   // on a phone the cell is wider, so they collapse to 0. Classic Outlook ignores calc() and uses the
   // width/height attributes, so it gets the desktop (tall) version.
-  const snugH = Math.max(140, lh + 60);
-  const padV = Math.round((snugH - lh) / 2);
+  // Logo panel = ONE image (Brenton 2026-12-09): the logo baked onto the contour lines
+  // (art/logo-panel(-uk).png, built by art/build-panel.py). It used to be a td background, but
+  // Outlook's signature editor deletes background images and some apps ignore background-size.
+  // The image is 327 x 170 with soft top/bottom edges; on desktop two square transparent spacers
+  // centre it in a panel as tall as the details: width = (332px - cell width) x 9999, clamped to
+  // 0..half. The cell is 327 wide on desktop, so they open; on a phone it is wider (full width), so
+  // they collapse and the panel is just the image (snug). Classic Outlook ignores calc() and uses
+  // the width/height attributes: desktop version.
+  const PW = size.left + 2, PH = 170;
   const detailsTotal = detailsH + size.pad + size.padBottom;
-  const half = Math.max(0, Math.floor((detailsTotal - snugH) / 2));
-  const growSpacer = half ? '<img src="' + ART + 'spacer-sq.png" width="' + half + '" height="' + half + '" alt="" style="display:block;border:0;margin:0 auto;height:auto;min-width:0;max-width:' + half + 'px;width:calc((290px - 100%) * 9999);">' : '';
-  const marginPct = '0';
+  const half = Math.max(0, Math.floor((detailsTotal - PH) / 2));
+  const growSpacer = half ? '<img src="' + ART + 'spacer-sq.png" width="' + half + '" height="' + half + '" alt="" style="display:block;border:0;margin:0 auto;height:auto;min-width:0;max-width:' + half + 'px;width:calc((332px - 100%) * 9999);">' : '';
   // Width: 327px on desktop, full width on a phone, with no media queries (the "Fab Four" trick):
   // min-width 327 / max-width 100% / width = (725px - container) x 9999, which is negative on
   // desktop (clamped to 327) and huge on a phone (clamped to 100%). Clients that drop calc()
-  // keep the width attribute (327). Background: art/topo-bg-panel.png (no long fade).
-  const panelBg = A + B.panel;
-  const brand = TABLE + ' align="right" width="' + (size.left + 2) + '" style="min-width:' + (size.left + 2) + 'px;max-width:100%;width:calc((' + W + 'px - 100%) * 9999);margin-top:' + marginPct + '%;">'
+  // keep the width attribute (327).
+  const panelImg = ART_PANEL + (B.sfx ? 'logo-panel-uk.png' : 'logo-panel.png');
+  const brand = TABLE + ' align="right" width="' + PW + '" style="min-width:' + PW + 'px;max-width:100%;width:calc((' + W + 'px - 100%) * 9999);">'
     // No red divider line (Brenton 2026-12-07)
-    + '<tr><td width="' + (size.left + 2) + '" align="center" valign="middle" bgcolor="#ffffff" background="' + panelBg + '" style="width:100%;padding:' + padV + 'px ' + size.side + 'px;background:#ffffff url(' + panelBg + ') no-repeat right center;background-size:620px auto;">'
+    + '<tr><td width="' + PW + '" align="center" valign="middle" bgcolor="#ffffff" style="width:100%;padding:0;background:#ffffff;font-size:0;line-height:0;">'
     +   growSpacer
-    +   '<a href="' + r.url + '" style="' + A_IMG + '"><img src="' + logoSrc + '" width="' + lw + '" height="' + lh + '" alt="' + B.company + '" style="display:block;border:0;width:' + lw + 'px;height:' + lh + 'px;margin:0 auto;vertical-align:middle;"></a>'
+    +   '<a href="' + r.url + '" style="' + A_IMG + '"><img src="' + panelImg + '" width="' + PW + '" height="' + PH + '" alt="' + B.company + '" style="display:block;border:0;width:100%;height:auto;margin:0 auto;vertical-align:middle;' + F + 'font-size:16px;font-weight:bold;color:#211E20;"></a>'
     +   growSpacer
     + '</td></tr></table>';
   let html = TABLE + ' width="' + W + '" bgcolor="#ffffff" style="border-collapse:collapse;width:100%;max-width:' + W + 'px;background:#ffffff;">'
