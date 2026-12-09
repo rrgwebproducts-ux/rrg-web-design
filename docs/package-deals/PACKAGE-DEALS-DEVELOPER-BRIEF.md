@@ -23,8 +23,8 @@
 5. **Qualifying categories:** the tile grid (Section 4). 4 columns desktop, 2 under 900px, 1 under 400px. No product counts, no prices, no "X qualifying products". Category name + "Shop package deals" only.
 6. **Two entry panels:** "Already have an accessory in mind?" (scrolls to the tiles) and "Need a roof rack set?" (Shop roof rack sets + Fit My Vehicle). No Fit Finder inside any tile.
 7. **Example saving:** one real product (CRUZ Easy 430, from the Roof Boxes PLP) with RRP, our price and the with-a-rack price. The saving is worked out by `rrgPackageSaving()`, not typed in.
-8. **FAQs:** 6 questions. Unconfirmed answers carry a visible **TBC** chip. T&Cs link is a placeholder (`href="#"`, TBC). No `FAQPage` JSON-LD until the TBC answers are signed off.
-9. **Trust band:** as on the VCLP, "35+ stores" wording, Reviews.io rating left as **TBC**.
+8. **FAQs:** 6 questions (Section 7 has the answers as policy). Ends with a "Package Deal terms and conditions" link to the T&Cs CMS page.
+9. **Trust band:** as on the VCLP: "35+ stores" wording and the same Reviews.io badge (4.3 / 5 from 1,914 reviews), fed from the live Reviews.io widget in production.
 10. Brands strip, footer.
 
 **Prototype only:** the dashed "Demo cart" bar at the top (loads a demo cart for each state, plus a "Show future categories" switch) and the Phase 1 / UK notes. None of these ship.
@@ -62,7 +62,7 @@ All tiles come from one array, `PD_CATEGORIES`, in the page script:
 - Every tile links to the existing category page with **`?package_deal=1`** appended (`&package_deal=1` when the URL already has a query). On the category page this param should filter the listing to products whose package category qualifies, the same as any other layered-navigation filter, and should be a normal removable filter chip. Without the param the category shows everything as today. The prototype PLPs don't apply the filter yet (every roof box in the demo qualifies anyway).
 - Notes: the Bike Racks tile photo is a tow-bar rack; swap for a roof-mounted shot before it goes live. Cargo Bags has no PLP in the prototype, and `cart.js` doesn't count bags as qualifying yet.
 
-**The live Package Deals category** (currently 5 CRUZ boxes) becomes the Roof Boxes filtered view (`/roof-boxes?package_deal=1`), and the hub takes the **`/package-deals`** URL, with a 301 from the old category URL if it changes. **Brenton to confirm.**
+**The live Package Deals category** (currently 5 CRUZ boxes) becomes the Roof Boxes filtered view (`/roof-boxes?package_deal=1`), and the hub takes the **`/package-deals`** URL, with a 301 from the old category URL.
 
 ---
 
@@ -73,7 +73,7 @@ No % or $ is typed into the page. Everything comes from `RRG_PACKAGE_DEAL` and i
 - General copy uses `defaultRate` (10%). If any brand rate is higher it reads "up to {highest}%" (`rrgPackageRateMax()`), the same wording as the PLP banner.
 - The example card and the cart use the product's own rate (`rrgPackageRate()`), so a brand rate shows there.
 
-**Needs confirming:** the 3 Dec meetings agreed a **flat 10%** with a complete rack set, CRUZ roof boxes first. The `cart.js` demo still has CRUZ at 15% (`brandRates: { CRUZ: 0.15 }`), so today the hub says "up to 15%" and the CRUZ example shows 15%. If it's flat 10%, empty `brandRates` and every surface (hub, PDP tag, PLP banner, cart) reads 10% with no other change. The hero and example show a "Rate TBC" chip until this is settled.
+**Setting the rate:** the 3 Dec meetings agreed a **flat 10%** with a complete rack set, CRUZ roof boxes first. The `cart.js` demo still carries CRUZ at 15% (`brandRates: { CRUZ: 0.15 }`), so the prototype hub reads "up to 15%" and the CRUZ example shows 15%. For the flat 10%, empty `brandRates` (in Magento: leave the accessory rate attribute at the default) and every surface (hub, PDP tag, PLP banner, cart) reads 10% with no other change.
 
 ---
 
@@ -84,17 +84,16 @@ No % or $ is typed into the page. Everything comes from `RRG_PACKAGE_DEAL` and i
 - **Tiles:** one admin-editable list (label, image, category URL, on/off). Adding a category is one row.
 - **Copy:** every string is in `PD_COPY` in the page script, per region (`AU`, `NZ`), so NZ reuses the same layout with NZ currency (follows the store view), NZ imagery and NZ store wording. **No UK version yet.**
 - **Accessibility:** one H1, H2 per section, H3 per step. Tiles are plain links, the FAQ is native `<details>`, visible focus rings on everything, white-on-blue text is 5.7:1, reduced motion turns off tile hover movement and smooth scrolling. Images below the fold lazy-load.
-- **SEO:** `<title>` "Package Deals: Roof Rack + Accessory", canonical `/package-deals`, BreadcrumbList JSON-LD. No FAQPage JSON-LD while answers are TBC.
+- **SEO:** `<title>` "Package Deals: Roof Rack + Accessory", canonical `/package-deals`, BreadcrumbList JSON-LD, and FAQPage JSON-LD built from the same FAQ text as the accordion.
 
 ---
 
-## 7. Open questions
+## 7. How the deal works (the FAQ answers, as policy)
 
-1. **Rate:** flat 10% for everything, or by brand (CRUZ 15%)? (Section 5)
-2. **T&Cs:** wording and page URL for the "Package Deal terms and conditions" link.
-3. **In store:** does the deal apply at the counter, and how is it applied there? (FAQ answer is TBC.)
-4. **Other promotions / returns:** does it combine with discount codes; what happens to the accessory's saving if the rack is returned after the order? (FAQ answers TBC.)
-5. **What counts as a complete roof rack set:** the FAQ wording is based on what `cart.js` excludes (tracks, brackets, leg packs, fitting kits, spares). Confirm.
-6. **URL:** hub at `/package-deals`, old Package Deals category becomes the Roof Boxes filtered view (Brenton to confirm).
-7. **NZ timing:** launch together with AU or later? NZ store count wording to confirm.
-8. **Reviews rating** for the trust band.
+1. **Order:** either order. The saving applies as soon as a complete roof rack set and a qualifying accessory are in the same order.
+2. **Complete roof rack set:** a set of roof bars or a platform with everything needed to fit it to the vehicle (package category `rack`). Tracks, brackets, leg packs, fitting kits and spares on their own are never a rack set.
+3. **Qualifying accessories:** roof boxes at launch, more categories added one tile at a time. Brackets, extensions and spares never qualify.
+4. **Other promotions:** stacks on sale prices (the % comes off the accessory's current price). Not combinable with discount codes: when a coupon is applied, the Package Deal discount is dropped from the quote, or the coupon is refused, whichever Magento's rule priority makes simpler.
+5. **In store:** same deal at the counter. Store staff apply the same % to the accessory when a rack set is on the same sale.
+6. **Rack removed or returned:** removed from the cart = the accessory goes back to its normal price and the cart shows the potential saving (already built in `cart.js`). Rack set returned after the order = the Package Deal saving is deducted from the refund.
+7. **NZ:** launches with AU on the same layout, NZ currency and NZ store wording (`PD_COPY.NZ`). No UK version.

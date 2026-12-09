@@ -6,7 +6,7 @@
 <link rel="icon" href="../_shared/favicon.ico">
 <title>Package Deals: Roof Rack + Accessory | Roof Racks Galore</title>
 <meta name="description" content="Buy a complete roof rack set and a qualifying accessory in the same order and save on the accessory. Rack first or accessory first, the saving comes off in your cart.">
-<!-- /package-deals is the proposed URL (Brenton to confirm, see the brief). The live Package Deals
+<!-- /package-deals: the hub's URL. The live Package Deals
      category (5 CRUZ boxes) becomes the Roof Boxes tile's filtered view. -->
 <link rel="canonical" href="https://www.roofracksgalore.com.au/package-deals">
 <meta property="og:type" content="website">
@@ -41,8 +41,6 @@
   .pd-demo-future{display:inline-flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;}
   .pd-demo button:focus-visible,.pd-demo input:focus-visible{outline:3px solid var(--rrg-deal);outline-offset:2px;}
 
-  /* TBC chip: anything not yet confirmed. */
-  .pd-tbc{display:inline-block;margin-left:6px;padding:1px 7px;border:1px solid #E0B341;border-radius:999px;background:#FFF4D6;color:#6B4700;font-family:'Lato',Arial,sans-serif;font-size:11px;font-weight:900;font-style:normal;letter-spacing:.04em;line-height:1.5;text-transform:uppercase;vertical-align:middle;white-space:nowrap;}
 
   /* 1. State bar: hidden in the empty-cart state. Solid Package Deal blue, white text (5.7:1). */
   .pd-state{margin:12px 0 0;padding:12px 16px;border-radius:var(--radius);background:var(--rrg-deal);color:#fff;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:15px;line-height:1.45;}
@@ -70,7 +68,6 @@
   .pd-hero .plp-pkg-banner-op{width:32px;height:32px;font-size:22px;}
   .pd-hero .plp-pkg-banner-save{margin-top:0;margin-bottom:0;padding:20px 36px 20px 44px;font-size:58px;}
   .pd-hero .plp-pkg-banner-save small{font-size:14px;}
-  .pd-hero .plp-pkg-banner-save .pd-tbc{margin:8px 0 0;font-size:10px;}
 
   /* Shared section heading spacing on this page. */
   .pd-section{margin:var(--space-section) 0;}
@@ -118,7 +115,6 @@
   .pd-terms{margin:16px 0 0;font-size:14px;}
 
   /* 8. Trust band: the VCLP's. */
-  .pd-trust-rating{display:inline-flex;align-items:center;gap:8px;font-weight:700;}
 
   /* Phase 1: the hub is part of the Package Deal, which is Phase 2. */
   .pd-phase-note{margin:24px 0;padding:20px 22px;border:1px dashed var(--rrg-grey-500);border-radius:var(--radius);background:var(--rrg-bg);}
@@ -139,7 +135,6 @@
     .pd-hero h1{font-size:32px;}
     .pd-hero-sub{font-size:15px;}
     .pd-hero .plp-pkg-banner-save{flex-direction:row;align-items:baseline;justify-content:center;gap:8px;margin:0;padding:14px 18px;clip-path:none;font-size:36px;flex-wrap:wrap;}
-    .pd-hero .plp-pkg-banner-save .pd-tbc{margin:0;}
     .pd-hero-ctas .btn{flex:1 1 100%;}
     .pd-entry{grid-template-columns:1fr;}
     .pd-entry-panel{padding:20px;}
@@ -260,7 +255,7 @@
   <section class="faq-section pd-faq" aria-labelledby="pdFaqTitle">
     <h2 class="faq-heading" id="pdFaqTitle">Package Deal questions</h2>
     <div class="faq-list" id="pdFaq"></div>
-    <p class="pd-terms"><a href="#" data-todo-link="Package Deal T&amp;Cs page URL">Package Deal terms and conditions</a><span class="pd-tbc">TBC</span></p>
+    <p class="pd-terms"><a href="#" data-todo-link="Package Deal T&amp;Cs page URL">Package Deal terms and conditions</a></p>
   </section>
 
   </div><!-- /#pdContent -->
@@ -273,7 +268,7 @@
     <div class="vclp-trust-inner">
       <h2>Friendly + Trusted Nationwide Experts in Roof Rack Supply and Installation</h2>
       <p data-pd-text="trustLine"></p>
-      <div class="vclp-reviews-badge pd-trust-rating">Reviews.io rating <span class="pd-tbc">TBC</span></div>
+      <div class="vclp-reviews-badge"><span class="stars" aria-hidden="true">★★★★<span class="star-dim">★</span></span> Reviews.io: 4.3 / 5 from 1,914 reviews</div>
       <div class="vclp-trust-ctas">
         <a href="../installation/index.html" class="btn btn-primary">Book An Installation</a>
         <a href="../store-finder/index.html" class="btn btn-outline">Store Finder</a>
@@ -362,15 +357,15 @@ const PD_COPY = {
     trustLine: 'Expert advice and fitting at 35+ stores nationwide.',
     faq: [
       { q: 'Do I need to buy the rack first?', a: 'No. Add the roof rack set and the accessory in either order. The saving applies as soon as both are in the same order.' },
-      { q: 'What counts as a complete roof rack set?', a: 'A set of roof bars or a platform with everything needed to fit it to your vehicle. Tracks, brackets, leg packs, fitting kits and spares on their own don\'t count.', tbc: true },
+      { q: 'What counts as a complete roof rack set?', a: 'A set of roof bars or a platform with everything needed to fit it to your vehicle. Tracks, brackets, leg packs, fitting kits and spares on their own don\'t count.' },
       { q: 'Which accessories qualify?', a: 'Roof boxes for now. We\'ll add more categories over time, and each category on this page shows only the products that qualify. Brackets, extensions and spares never qualify.' },
-      { q: 'Does it work with other promotions?', a: 'The saving comes off the accessory\'s current price, so it works on sale prices. Whether it combines with discount codes or other promotions is still being confirmed.', tbc: true },
-      { q: 'Can I use it in store?', a: 'Still being confirmed. Ask your local store team in the meantime.', tbc: true },
-      { q: 'What if I remove the rack from my cart?', a: 'The saving only applies while a roof rack set is in the same order. Remove the rack and the accessory goes back to its normal price, and your cart shows what you\'d save by adding one back. What happens if you return the rack after your order is still being confirmed.', tbc: true }
+      { q: 'Does it work with other promotions?', a: 'Yes, it works on sale prices. The saving comes off the accessory\'s current price, so you get the sale price and the Package Deal together. It can\'t be combined with discount codes.' },
+      { q: 'Can I use it in store?', a: 'Yes. Buy a complete roof rack set and a qualifying accessory together in any of our stores and the team applies the same saving at the counter.' },
+      { q: 'What if I remove the rack from my cart?', a: 'The saving only applies while a roof rack set is in the same order. Remove the rack and the accessory goes back to its normal price, and your cart shows what you\'d save by adding one back. If you return the rack set after your order, the Package Deal saving is taken off your refund.' }
     ]
   }
 };
-// NZ: same copy, NZ store wording. Store count unconfirmed.
+// NZ: same copy, NZ store wording.
 PD_COPY.NZ = { ...PD_COPY.AU, trustLine: 'Expert advice and fitting at our New Zealand stores.' };
 
 const pdCopy = () => PD_COPY[typeof currentRegion === 'string' && PD_COPY[currentRegion] ? currentRegion : 'AU'];
@@ -431,8 +426,8 @@ function pdRenderHero(state, c) {
   document.getElementById('pdHeroCtas').innerHTML = ctas[state] + how;
   // The saving graphic: "Save" / rate, from the config.
   const save = document.getElementById('pdHeroSave');
-  save.innerHTML = `<small>Save${pdHasRange() ? ' up to' : ''}</small>${rrgPackageRateMax()}<span class="pd-tbc">Rate TBC</span>`;
-  save.setAttribute('aria-label', `Save ${pdRateLabel()} on the accessory. Rate to be confirmed.`);
+  save.innerHTML = `<small>Save${pdHasRange() ? ' up to' : ''}</small>${rrgPackageRateMax()}`;
+  save.setAttribute('aria-label', `Save ${pdRateLabel()} on the accessory.`);
 }
 
 function pdRenderSteps(c) {
@@ -458,7 +453,7 @@ function pdRenderExample(c) {
     <div class="pd-example-copy">
       <h2 id="pdExampleTitle">${c.exampleTitle}</h2>
       <p>${pdFill(c.exampleBody, { pct })}</p>
-      <p class="pd-example-note">${c.exampleNote}${pdHasRange() ? ` The ${pct} on this ${rrgEsc(p.brand)} box is its brand rate.<span class="pd-tbc">Rate TBC</span>` : ''}</p>
+      <p class="pd-example-note">${c.exampleNote}</p>
     </div>
     <div class="pkg-product">
       <img src="${p.image}" alt="${rrgEsc(p.name)}" loading="lazy">
@@ -480,7 +475,7 @@ function pdRenderFaq(c) {
   const open = [...list.querySelectorAll('details')].map(d => d.open);
   list.innerHTML = c.faq.map((f, i) => `
     <details class="faq-item"${(open.length ? open[i] : i === 0) ? ' open' : ''}>
-      <summary>${f.q}${f.tbc ? '<span class="pd-tbc">TBC</span>' : ''}</summary>
+      <summary>${f.q}</summary>
       <div class="faq-answer"><p>${f.a}</p></div>
     </details>`).join('');
 }
