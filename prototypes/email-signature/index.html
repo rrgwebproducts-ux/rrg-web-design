@@ -162,6 +162,9 @@ const NZ_STORE = { n: 'Auckland', a: '195A Wairau Road, Wairau Valley, Auckland 
 // Logo: art/logo-email-clear.png, 600 × 132 transparent PNG with a faint white halo (shown at
 // 285 × 63, 2x). Move all art to a company-domain copy before rollout.
 
+// No campaign running (Brenton 2026-12-09): upload art/email-signature-banner-blank.png (1640 x 2,
+// transparent) under that region's banner name. The img has a width but no height attribute, so its
+// height follows the image: a real banner shows at 725 x 158, the blank one collapses to under 1px.
 // Campaign banner slot (2026-12-07). Every signature points at ONE fixed image + link per region;
 // to change the campaign, replace the image file at that address (and repoint the link).
 // Links (Brenton 2026-12-07): /email-promo-au-direct and /email-promo-nz-direct on the live sites,
@@ -175,7 +178,8 @@ const NZ_STORE = { n: 'Auckland', a: '195A Wairau Road, Wairau Valley, Auckland 
 const BANNER_BASE = location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/';
 const BANNER = {
   AU: { img: 'https://static.roofracksgalore.com.au/pub/media/email/staff-email/email-signature-banner-au.png', link: 'https://www.roofracksgalore.com.au/email-promo-au-direct', alt: 'Roof Racks Galore: see our latest offer' },
-  NZ: { img: 'https://static.roofracksgalore.com.au/pub/media/email/staff-email/email-signature-banner-nz.png', link: 'https://www.roofracksgalore.co.nz/email-promo-nz-direct', alt: 'Roof Racks Galore: see our latest offer' }
+  NZ: { img: 'https://static.roofracksgalore.com.au/pub/media/email/staff-email/email-signature-banner-nz.png', link: 'https://www.roofracksgalore.co.nz/email-promo-nz-direct', alt: 'Roof Racks Galore: see our latest offer' },
+  UK: { img: 'https://static.roofracksgalore.com.au/pub/media/email/staff-email/email-signature-banner-uk.png', link: 'https://www.roofbox.co.uk/email-promo-uk-direct', alt: 'The Roof Box Company: see our latest offer' }
 };
 
 const $ = id => document.getElementById(id);
@@ -188,9 +192,8 @@ const state = { region: 'AU', mode: 'light', device: 'desktop' };
 // Served from the static subdomain (Marc 2026-12-07), which bypasses Cloudflare: to change one,
 // re-render and re-upload with the SAME file name and every signature picks it up straight away.
 const ART = 'https://static.roofracksgalore.com.au/pub/media/email/staff-email/';
-// UK art (*-uk.png): NOT uploaded yet, so it loads from this site's art/ folder. Once Brenton uploads
-// the -uk files to the staff-email folder, set ART_UK = ART.
-const ART_UK = location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/';
+// UK art (*-uk.png): uploaded by Brenton 2026-12-09, same folder, checked byte-for-byte against art/.
+const ART_UK = ART;
 
 const HQ_TEAMS = ['Head Office', 'Customer Service', 'Digital Team'];
 
@@ -346,7 +349,7 @@ function topoCard(d, r, storeName, mainPhone) {
     // Fixed address per region: replace that one file to change every signature's banner
     const b = BANNER[state.region];
     html += '<tr><td style="padding:10px 0 0;font-size:0;line-height:0;"><a href="' + b.link + '" style="' + A_IMG + '">'
-      + '<img src="' + b.img + '" width="725" height="158" alt="' + esc(b.alt) + '" style="display:block;border:0;width:100%;max-width:725px;height:auto;vertical-align:top;' + F + 'font-size:14px;color:#232323;"></a></td></tr>';
+      + '<img src="' + b.img + '" width="725" alt="' + esc(b.alt) + '" style="display:block;border:0;width:100%;max-width:725px;height:auto;vertical-align:top;' + F + 'font-size:14px;color:#232323;"></a></td></tr>';
   }
   html += '</table>'
     + '<div style="' + F + 'font-size:10px;line-height:14px;color:#999999;padding:10px 0 0;max-width:725px;">This email and any attachments are confidential and intended only for the named recipient. If you received it in error, please tell the sender and delete it.</div>';
