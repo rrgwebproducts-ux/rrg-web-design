@@ -1,0 +1,100 @@
+# Package Deals Hub: Developer Brief
+
+*Written 2026-12-09. Prototype: `prototypes/package-deals/index.html` (open it with `?phase=2`: the Package Deal is Phase 2). No screenshots until final handover.*
+
+## 1. Project context
+
+**Audience:** Marc. Same format as the other briefs. The Package Deal logic itself (cart, PDP tag, drawer, PLP banner) is already described in `DEVELOPER-BRIEF.md`, `PLP-DEVELOPER-BRIEF.md` and `spec.md` §19. This brief covers only the new hub page.
+
+**What the deal is:** if the cart has a complete roof rack set and at least one qualifying accessory, the accessory gets the Package Deal discount. The rack set stays at its normal price. It works in either order: rack first, then accessory, or accessory first, then rack. The cart works it out; there are no package SKUs.
+
+**What this page is:** a landing page in the style of the Vehicle Category Landing Page, **not a product category**. It explains the deal and shows one tile per qualifying category. Each tile links to the existing category page filtered to qualifying products, so the normal category never hides anything.
+
+**Reused, not rebuilt:** shared header, footer and breadcrumb row; the VLP category tile (`.cat-tile`); the PLP package banner's rack + accessory = saving graphic (`.plp-pkg-banner-*`, `plp.css`); the Package Deal drawer and its "How it works" (`rrgOpenPackageDrawer()`, `cart.js`); the drawer's price card (`.pkg-product`); the FAQ accordion (`.faq-section`); the VCLP trust band (`.vclp-trust-banner`). Package Deal blue `#0A66C2` (`--rrg-deal`), gold CTA, Barlow Condensed + Lato, 1280px container, the usual 1100 / 900 / 640px breakpoints.
+
+---
+
+## 2. Page layout, top to bottom
+
+1. **Breadcrumb row:** `Home › Package Deals`.
+2. **State bar** (Section 3). Hidden when the cart is empty.
+3. **Hero** in Package Deal blue: eyebrow, H1, one line of copy, CTAs, a "How it works" link that opens the existing Package Deal drawer, and the rack + accessory = saving graphic. The graphic hides below 1100px; on phones the gold saving block drops under the copy.
+4. **How it works:** 3 steps. 1) add a rack set or a qualifying accessory, either first; 2) add the other; 3) the saving comes off the accessory in the cart, the rack set stays at its normal price.
+5. **Qualifying categories:** the tile grid (Section 4). 4 columns desktop, 2 under 900px, 1 under 400px. No product counts, no prices, no "X qualifying products". Category name + "Shop package deals" only.
+6. **Two entry panels:** "Already have an accessory in mind?" (scrolls to the tiles) and "Need a roof rack set?" (Shop roof rack sets + Fit My Vehicle). No Fit Finder inside any tile.
+7. **Example saving:** one real product (CRUZ Easy 430, from the Roof Boxes PLP) with RRP, our price and the with-a-rack price. The saving is worked out by `rrgPackageSaving()`, not typed in.
+8. **FAQs:** 6 questions. Unconfirmed answers carry a visible **TBC** chip. T&Cs link is a placeholder (`href="#"`, TBC). No `FAQPage` JSON-LD until the TBC answers are signed off.
+9. **Trust band:** as on the VCLP, "35+ stores" wording, Reviews.io rating left as **TBC**.
+10. Brands strip, footer.
+
+**Prototype only:** the dashed "Demo cart" bar at the top (loads a demo cart for each state, plus a "Show future categories" switch) and the Phase 1 / UK notes. None of these ship.
+
+---
+
+## 3. The four cart states
+
+The page reads the real cart through `rrgPackageDeal()` (`cart.js`), the same function the cart uses, so the page and the cart can never disagree.
+
+| State | Detected when | State bar | Main hero CTA |
+|---|---|---|---|
+| **Empty** | no rack set and no qualifying accessory (other products may be in the cart) | hidden | "Start with a roof rack set" (Fit My Vehicle) + "Start with an accessory" (scrolls to tiles) |
+| **Rack only** | `deal.hasRack` and no `deal.accessories` | "You've got a roof rack set in your cart. Add any accessory below to save {rate}." | "Shop qualifying accessories" (scrolls to tiles) |
+| **Accessory only** | `deal.accessories.length` and no rack | "You've got the {accessory} in your cart. Add a complete roof rack set to save {$ saving} on it." `{$ saving}` = `deal.potential` | "Find a roof rack set" (Fit My Vehicle) |
+| **Both** | rack and accessory | "Package Deal unlocked. You're saving {$} on your {label}." `{$}` = `deal.discount` + "View cart" button | "View cart" |
+
+- What counts as a rack or a qualifying accessory is `rrgPackageRole()`: `rack`, `rmp` (qualifying accessory) or nothing. In Magento this is the **package category** product attribute already described in `cart.js` (`RRG_PACKAGE_DEAL` comment).
+- The page re-renders on `rrg-cart-change` (cart edited in another tab or the mini-cart) and on region change. The bar is `role="status"` so a change is announced.
+- On a cached CMS page, render the state client-side from the customer's quote (customer-data section), not server-side.
+
+---
+
+## 4. Category tiles and the filter param
+
+All tiles come from one array, `PD_CATEGORIES`, in the page script:
+
+```js
+{ key: 'roof-boxes', label: 'Roof Boxes', pkgCategory: 'roof-box', img: 'roof-boxes', href: 'plp-roof-boxes/index.html', on: true }
+```
+
+- `on: true` = live on the hub. Live now: **Roof Boxes** only.
+- Switched off, shown only with the demo "Show future categories" switch and marked **Example**: Bike Racks, Cargo Bags, Awnings, Roof Top Tents, Water Sports, Snow Sports.
+- **Adding a category = adding one entry** (or, in Magento, one row in whatever list drives the tiles) and switching on its package category in the qualifying list. Nothing else changes.
+- Every tile links to the existing category page with **`?package_deal=1`** appended (`&package_deal=1` when the URL already has a query). On the category page this param should filter the listing to products whose package category qualifies, the same as any other layered-navigation filter, and should be a normal removable filter chip. Without the param the category shows everything as today. The prototype PLPs don't apply the filter yet (every roof box in the demo qualifies anyway).
+- Notes: the Bike Racks tile photo is a tow-bar rack; swap for a roof-mounted shot before it goes live. Cargo Bags has no PLP in the prototype, and `cart.js` doesn't count bags as qualifying yet.
+
+**The live Package Deals category** (currently 5 CRUZ boxes) becomes the Roof Boxes filtered view (`/roof-boxes?package_deal=1`), and the hub takes the **`/package-deals`** URL, with a 301 from the old category URL if it changes. **Brenton to confirm.**
+
+---
+
+## 5. Rate
+
+No % or $ is typed into the page. Everything comes from `RRG_PACKAGE_DEAL` and its helpers in `cart.js`:
+
+- General copy uses `defaultRate` (10%). If any brand rate is higher it reads "up to {highest}%" (`rrgPackageRateMax()`), the same wording as the PLP banner.
+- The example card and the cart use the product's own rate (`rrgPackageRate()`), so a brand rate shows there.
+
+**Needs confirming:** the 3 Dec meetings agreed a **flat 10%** with a complete rack set, CRUZ roof boxes first. The `cart.js` demo still has CRUZ at 15% (`brandRates: { CRUZ: 0.15 }`), so today the hub says "up to 15%" and the CRUZ example shows 15%. If it's flat 10%, empty `brandRates` and every surface (hub, PDP tag, PLP banner, cart) reads 10% with no other change. The hero and example show a "Rate TBC" chip until this is settled.
+
+---
+
+## 6. Magento build notes
+
+- **Page type:** a CMS page (or a small landing template) at `/package-deals`. Hero, steps, panels, FAQ and trust band are static content; the state bar, hero CTAs and example card need a small script reading the cart (Section 3).
+- **Attributes:** the two Package Deal product attributes already described in `cart.js`: **package category** (rack / roof-box / roof-bike / awning / rooftop-tent / water-snow / none) on every product, and the **rate** on accessories (brand rates as defaults). The `?package_deal=1` filter filters on package category.
+- **Tiles:** one admin-editable list (label, image, category URL, on/off). Adding a category is one row.
+- **Copy:** every string is in `PD_COPY` in the page script, per region (`AU`, `NZ`), so NZ reuses the same layout with NZ currency (follows the store view), NZ imagery and NZ store wording. **No UK version yet.**
+- **Accessibility:** one H1, H2 per section, H3 per step. Tiles are plain links, the FAQ is native `<details>`, visible focus rings on everything, white-on-blue text is 5.7:1, reduced motion turns off tile hover movement and smooth scrolling. Images below the fold lazy-load.
+- **SEO:** `<title>` "Package Deals: Roof Rack + Accessory", canonical `/package-deals`, BreadcrumbList JSON-LD. No FAQPage JSON-LD while answers are TBC.
+
+---
+
+## 7. Open questions
+
+1. **Rate:** flat 10% for everything, or by brand (CRUZ 15%)? (Section 5)
+2. **T&Cs:** wording and page URL for the "Package Deal terms and conditions" link.
+3. **In store:** does the deal apply at the counter, and how is it applied there? (FAQ answer is TBC.)
+4. **Other promotions / returns:** does it combine with discount codes; what happens to the accessory's saving if the rack is returned after the order? (FAQ answers TBC.)
+5. **What counts as a complete roof rack set:** the FAQ wording is based on what `cart.js` excludes (tracks, brackets, leg packs, fitting kits, spares). Confirm.
+6. **URL:** hub at `/package-deals`, old Package Deals category becomes the Roof Boxes filtered view (Brenton to confirm).
+7. **NZ timing:** launch together with AU or later? NZ store count wording to confirm.
+8. **Reviews rating** for the trust band.

@@ -61,6 +61,7 @@ function buildSiteAdminPanel(currentKey) {
       { key: 'brand', label: 'Brand Page — Thule', href: RRG_PROTO + 'brand/index.html?brand=thule' },
       { key: 'brands', label: 'Brands Hub' },
       { key: 'search-results', label: 'Search Results' },
+      { key: 'package-deals', label: 'Package Deals hub (Phase 2)' },
     ] },
     { title: 'Review tools', items: [
       { key: 'header', label: 'Header &amp; Footer' },
@@ -74,6 +75,7 @@ function buildSiteAdminPanel(currentKey) {
     { label: 'PLP / VPLP', href: 'docs/plp/plp-dev-brief-viewer.html' },
     { label: 'Search Results', href: 'docs/search-results/search-results-dev-brief-viewer.html' },
     { label: 'Vehicle Category Landing (VCLP)', href: 'docs/vehicle-category-landing/vclp-dev-brief-viewer.html' },
+    { label: 'Package Deals hub', href: 'docs/package-deals/package-deals-dev-brief-viewer.html' },
     { label: 'Header', href: 'docs/header/header-dev-brief-viewer.html' },
     { label: 'Footer', href: 'docs/footer/footer-dev-brief-viewer.html' },
   ];
