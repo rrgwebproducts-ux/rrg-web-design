@@ -194,9 +194,8 @@ const state = { region: 'AU', mode: 'light', device: 'desktop' };
 const ART = 'https://static.roofracksgalore.com.au/pub/media/email/staff-email/';
 // UK art (*-uk.png): uploaded by Brenton 2026-12-09, same folder, checked byte-for-byte against art/.
 const ART_UK = ART;
-// Logo panels (logo-panel.png, logo-panel-uk.png, 2026-12-09): NOT uploaded yet, so they load from
-// this site's art/ folder. Once Brenton uploads them to the staff-email folder, set ART_PANEL = ART.
-const ART_PANEL = location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/';
+// Logo panels (logo-panel.png, logo-panel-uk.png): uploaded 2026-12-09, checked byte-for-byte.
+const ART_PANEL = ART;
 
 const HQ_TEAMS = ['Head Office', 'Customer Service', 'Digital Team'];
 
@@ -347,7 +346,7 @@ function topoCard(d, r, storeName, mainPhone) {
   // Space above the bar: a transparent 725 x 16 image at width:100%, so it is 16px on desktop and
   // ~7px on a phone (where the logo panel sits right above the bar). The details have no bottom
   // padding, which keeps the stacked gap between details and logo small on phones.
-  html += '<tr><td style="padding:0;font-size:0;line-height:0;"><img src="' + ART + 'spacer-725x16.png" width="725" height="16" alt="" style="display:block;border:0;width:100%;max-width:725px;height:auto;"></td></tr>';
+  // No gap above the bar or above the banner (Brenton 2026-12-09: sharpen it up)
   html += '<tr><td bgcolor="#211E20" height="36" style="padding:0;background:#211E20;font-size:0;line-height:0;mso-line-height-rule:exactly;">'
     + socials
     + piece(B.bar[0][0], B.bar[0][1], p1, l1)
@@ -357,7 +356,7 @@ function topoCard(d, r, storeName, mainPhone) {
   if (BANNER[state.region]) {  // campaign banner: always included (Brenton 2026-12-07); UK has none until it gets its own image + link
     // Fixed address per region: replace that one file to change every signature's banner
     const b = BANNER[state.region];
-    html += '<tr><td style="padding:10px 0 0;font-size:0;line-height:0;"><a href="' + b.link + '" style="' + A_IMG + '">'
+    html += '<tr><td style="padding:0;font-size:0;line-height:0;"><a href="' + b.link + '" style="' + A_IMG + '">'
       + '<img src="' + b.img + '" width="725" alt="' + esc(b.alt) + '" style="display:block;border:0;width:100%;max-width:725px;height:auto;vertical-align:top;' + F + 'font-size:14px;color:#232323;"></a></td></tr>';
   }
   html += '</table>'
