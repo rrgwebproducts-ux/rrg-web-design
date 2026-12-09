@@ -197,6 +197,10 @@ function data() {
 
 const F = 'font-family:Arial,Helvetica,sans-serif;';
 const TABLE = '<table role="presentation" cellpadding="0" cellspacing="0" border="0"';
+// Link styles spelled out in full (2026-12-09): Graham's mail app adds its own padding/line-height to
+// links, which made the bar, the contact rows and the banner gap taller. Inline styles beat that.
+const A_IMG = 'display:block;text-decoration:none;padding:0;margin:0;border:0;font-size:0;line-height:0;';
+const A_TXT = 'color:#232323;text-decoration:none;padding:0;margin:0;border:0;display:inline;';
 
 function signature(d) {
   const r = d.r;
@@ -215,12 +219,12 @@ function signature(d) {
 function topoCard(d, r, storeName, mainPhone) {
   const W = 725;
   const size = { pad: 26, padBottom: 12, left: 325, side: 20, gap: 24, name: 24, nameLh: 28, role: 15, roleLh: 21, text: 14, textLh: 24, ic: 15, logo: [285, 63] };
-  const ic = (name, alt) => '<img src="' + ART + 'ic-' + name + '.png" width="' + size.ic + '" height="' + size.ic + '" alt="' + alt + '" style="display:block;border:0;width:' + size.ic + 'px;height:' + size.ic + 'px;">';
+  const ic = (name, alt) => '<img src="' + ART + 'ic-' + name + '.png" width="' + size.ic + '" height="' + size.ic + '" alt="' + alt + '" style="display:block;border:0;width:' + size.ic + 'px;height:' + size.ic + 'px;vertical-align:middle;">';
   const contact = (icon, alt, text, href, wrap) => '<tr>'
-    + '<td width="' + size.ic + '" valign="top" style="width:' + size.ic + 'px;padding:' + Math.round((size.textLh - size.ic) / 2) + 'px 10px 0 0;">' + ic(icon, alt) + '</td>'
-    + '<td valign="middle" style="' + F + 'font-size:' + size.text + 'px;line-height:' + size.textLh + 'px;color:#232323;' + (wrap ? '' : 'white-space:nowrap;') + 'padding:0;">'
+    + '<td width="' + (size.ic + 10) + '" height="' + size.textLh + '" valign="middle" style="width:' + (size.ic + 10) + 'px;height:' + size.textLh + 'px;padding:0;font-size:0;line-height:0;mso-line-height-rule:exactly;">' + ic(icon, alt) + '</td>'
+    + '<td valign="middle" height="' + size.textLh + '" style="' + F + 'font-size:' + size.text + 'px;line-height:' + size.textLh + 'px;mso-line-height-rule:exactly;color:#232323;' + (wrap ? '' : 'white-space:nowrap;') + 'padding:0;margin:0;">'
     // Inner span repeats colour + no-underline: Outlook restyles bare links blue/underlined
-    + (href ? '<a href="' + esc(href) + '" style="color:#232323;text-decoration:none;"><span style="' + F + 'font-size:' + size.text + 'px;color:#232323;text-decoration:none;">' + esc(text) + '</span></a>'
+    + (href ? '<a href="' + esc(href) + '" style="' + A_TXT + 'line-height:' + size.textLh + 'px;"><span style="' + F + 'font-size:' + size.text + 'px;color:#232323;text-decoration:none;">' + esc(text) + '</span></a>'
             : '<span style="' + F + 'font-size:' + size.text + 'px;color:#232323;">' + esc(text) + '</span>') + '</td></tr>';
   let contacts = '';
   if (d.mobile) contacts += contact('mobile', 'Mobile', d.mobile, tel(d.mobile));
@@ -278,7 +282,7 @@ function topoCard(d, r, storeName, mainPhone) {
     // No red divider line (Brenton 2026-12-07)
     + '<tr><td width="' + (size.left + 2) + '" align="center" valign="middle" bgcolor="#ffffff" background="' + panelBg + '" style="width:100%;padding:' + padV + 'px ' + size.side + 'px;background:#ffffff url(' + panelBg + ') no-repeat right center;background-size:620px auto;">'
     +   growSpacer
-    +   '<a href="' + r.url + '" style="text-decoration:none;"><img src="' + logoSrc + '" width="' + lw + '" height="' + lh + '" alt="Roof Racks Galore" style="display:block;border:0;width:' + lw + 'px;height:' + lh + 'px;margin:0 auto;"></a>'
+    +   '<a href="' + r.url + '" style="' + A_IMG + '"><img src="' + logoSrc + '" width="' + lw + '" height="' + lh + '" alt="Roof Racks Galore" style="display:block;border:0;width:' + lw + 'px;height:' + lh + 'px;margin:0 auto;vertical-align:middle;"></a>'
     +   growSpacer
     + '</td></tr></table>';
   let html = TABLE + ' width="' + W + '" bgcolor="#ffffff" style="border-collapse:collapse;width:100%;max-width:' + W + 'px;background:#ffffff;">'
@@ -293,18 +297,18 @@ function topoCard(d, r, storeName, mainPhone) {
   // icons come first in the code so they float right on the FIRST row (next to the red block).
   // Alt text carries the words if images are blocked.
   const reg = state.region.toLowerCase();
-  const piece = (file, w, alt, href) => TABLE + ' align="left" style="border-collapse:collapse;"><tr><td style="padding:0;font-size:0;line-height:0;">'
-    + '<a href="' + esc(href) + '" style="text-decoration:none;"><img src="' + ART + file + '" width="' + w + '" height="36" alt="' + esc(alt) + '" style="display:block;border:0;width:' + w + 'px;height:36px;' + small + 'color:#ffffff;"></a></td></tr></table>';
-  const socials = TABLE + ' align="right" style="border-collapse:collapse;"><tr>'
-    + r.social.map(([t, u]) => '<td width="32" style="width:32px;padding:0;font-size:0;line-height:0;"><a href="' + u + '" style="text-decoration:none;">'
-        + '<img src="' + ART + 'bar-' + t.toLowerCase() + '.png" width="32" height="36" alt="' + t + '" style="display:block;border:0;width:32px;height:36px;' + small + 'color:#ffffff;"></a></td>').join('')
+  const piece = (file, w, alt, href) => TABLE + ' align="left" style="border-collapse:collapse;margin:0;"><tr><td height="36" style="padding:0;height:36px;font-size:0;line-height:0;">'
+    + '<a href="' + esc(href) + '" style="' + A_IMG + '"><img src="' + ART + file + '" width="' + w + '" height="36" alt="' + esc(alt) + '" style="display:block;border:0;width:' + w + 'px;height:36px;vertical-align:top;' + small + 'color:#ffffff;"></a></td></tr></table>';
+  const socials = TABLE + ' align="right" style="border-collapse:collapse;margin:0;"><tr>'
+    + r.social.map(([t, u]) => '<td width="32" height="36" style="width:32px;height:36px;padding:0;font-size:0;line-height:0;"><a href="' + u + '" style="' + A_IMG + '">'
+        + '<img src="' + ART + 'bar-' + t.toLowerCase() + '.png" width="32" height="36" alt="' + t + '" style="display:block;border:0;width:32px;height:36px;vertical-align:top;' + small + 'color:#ffffff;"></a></td>').join('')
     + '<td width="10" style="width:10px;font-size:0;line-height:0;">&nbsp;</td></tr></table>';
   const [p1, p2, p3] = r.proof, [l1, l2, l3] = r.proofLinks;
   // Space above the bar: a transparent 725 x 16 image at width:100%, so it is 16px on desktop and
   // ~7px on a phone (where the logo panel sits right above the bar). The details have no bottom
   // padding, which keeps the stacked gap between details and logo small on phones.
   html += '<tr><td style="padding:0;font-size:0;line-height:0;"><img src="' + ART + 'spacer-725x16.png" width="725" height="16" alt="" style="display:block;border:0;width:100%;max-width:725px;height:auto;"></td></tr>';
-  html += '<tr><td bgcolor="#211E20" style="padding:0;background:#211E20;">'
+  html += '<tr><td bgcolor="#211E20" height="36" style="padding:0;background:#211E20;font-size:0;line-height:0;mso-line-height-rule:exactly;">'
     + socials
     + piece('bar-lead.png', 186, p1, l1)
     + piece('bar-stores-' + reg + '.png', reg === 'nz' ? 149 : 162, p2, l2)
@@ -313,8 +317,8 @@ function topoCard(d, r, storeName, mainPhone) {
   {  // campaign banner: always included (Brenton 2026-12-07)
     // Fixed address per region: replace that one file to change every signature's banner
     const b = BANNER[state.region];
-    html += '<tr><td style="padding:10px 0 0;"><a href="' + b.link + '" style="text-decoration:none;">'
-      + '<img src="' + b.img + '" width="725" height="158" alt="' + esc(b.alt) + '" style="display:block;border:0;width:100%;max-width:725px;height:auto;' + F + 'font-size:14px;color:#232323;"></a></td></tr>';
+    html += '<tr><td style="padding:10px 0 0;font-size:0;line-height:0;"><a href="' + b.link + '" style="' + A_IMG + '">'
+      + '<img src="' + b.img + '" width="725" height="158" alt="' + esc(b.alt) + '" style="display:block;border:0;width:100%;max-width:725px;height:auto;vertical-align:top;' + F + 'font-size:14px;color:#232323;"></a></td></tr>';
   }
   html += '</table>'
     + '<div style="' + F + 'font-size:10px;line-height:14px;color:#999999;padding:10px 0 0;max-width:725px;">This email and any attachments are confidential and intended only for the named recipient. If you received it in error, please tell the sender and delete it.</div>';
