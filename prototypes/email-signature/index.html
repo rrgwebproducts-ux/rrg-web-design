@@ -283,7 +283,7 @@ function topoCard(d, r, storeName, mainPhone) {
   // and that block is as tall as the details so the rule spans them on desktop.
   const rows = (contacts.match(/<tr>/g) || []).length;
   const detailsH = size.nameLh + size.roleLh + 2 + 10 + 1 + 10 + rows * size.textLh;
-  const detailsW = W - size.left - 2;
+  const detailsW = W - size.left - 4; // 318: 2px slack so details + 280 panel always fit in 600
   const details = TABLE + ' align="left" width="' + detailsW + '" style="width:100%;max-width:' + detailsW + 'px;">'
     + '<tr><td valign="middle" style="padding:' + size.pad + 'px ' + size.gap + 'px ' + size.padBottom + 'px ' + size.gap + 'px;">'
     // Name/title in table cells with the font repeated on a span: Outlook's signature editor drops
@@ -296,35 +296,22 @@ function topoCard(d, r, storeName, mainPhone) {
     +   '</table>'
     +   TABLE + ' style="margin-top:10px;">' + contacts + '</table>'
     + '</td></tr></table>';
-  // Logo block height (Brenton 2026-12-07): as tall as the details on desktop (contour lines run
-  // top to bottom), snug on a phone. Two square transparent spacers above and below the logo do it
-  // with no media queries: width = (290px - cell width) x 9999, clamped to 0..half. The logo cell's
-  // content is 285-287px wide on desktop, so they open to "half" (their height follows their width);
-  // on a phone the cell is wider, so they collapse to 0. Classic Outlook ignores calc() and uses the
-  // width/height attributes, so it gets the desktop (tall) version.
-  // Logo panel = ONE image (Brenton 2026-12-09): the logo baked onto the contour lines
-  // (art/logo-panel(-uk).png, built by art/build-panel.py). It used to be a td background, but
-  // Outlook's signature editor deletes background images and some apps ignore background-size.
-  // The image is 280 x 160 with soft top/bottom edges; on desktop two square transparent spacers
-  // centre it in a panel as tall as the details: width = (285px - cell width) x 9999, clamped to
-  // 0..half. The cell is 280 wide on desktop, so they open; on a phone it is wider (full width), so
-  // they collapse and the panel is just the image (snug). Classic Outlook ignores calc() and uses
-  // the width/height attributes: desktop version.
+  // Logo panel (2026-12-09, after Brenton's new-Outlook tests): NO calc() tricks. New Outlook rewrites
+  // calc() when it saves a signature and the result doesn't work, so the old "Fab Four" panel sized
+  // itself to the image, got too wide and dropped under the details even in a wide window.
+  // Now: the details float left (max 318px); the panel is a plain 280px table, NOT floated, centred
+  // (align=center + margin auto). A table can't overlap a float, so when there's room (600px) it sits
+  // beside the details; when there isn't (a phone, where the details take the full width) it moves
+  // under them, centred. The panel is as tall as the details, with the image (logo baked onto the
+  // contour lines, art/logo-panel(-uk).png, 280 x 160) centred vertically: no spacers.
   const PW = size.left + 2, PH = 160;
   const detailsTotal = detailsH + size.pad + size.padBottom;
-  const half = Math.max(0, Math.floor((detailsTotal - PH) / 2));
-  const growSpacer = half ? '<img src="' + ART + 'spacer-sq.png" width="' + half + '" height="' + half + '" alt="" style="display:block;border:0;margin:0 auto;height:auto;min-width:0;max-width:' + half + 'px;width:calc((285px - 100%) * 9999);">' : '';
-  // Width: 280px on desktop, full width on a phone, with no media queries (the "Fab Four" trick):
-  // min-width 280 / max-width 100% / width = (600px - container) x 9999, which is negative on
-  // desktop (clamped to 280) and huge on a phone (clamped to 100%). New Outlook keeps the calc()
-  // (it rewrites it, e.g. calc(-999900% + 6.5993e+06px)) but strips every width/height attribute.
+  const panelH = Math.max(PH, detailsTotal);
   const panelImg = ART_PANEL + (B.sfx ? 'logo-panel-uk.png' : 'logo-panel.png');
-  const brand = TABLE + ' align="right" width="' + PW + '" style="min-width:' + PW + 'px;max-width:100%;width:calc((' + W + 'px - 100%) * 9999);">'
+  const brand = TABLE + ' align="center" width="' + PW + '" style="width:' + PW + 'px;margin:0 auto;">'
     // No red divider line (Brenton 2026-12-07)
-    + '<tr><td width="' + PW + '" align="center" valign="middle" bgcolor="#ffffff" style="width:100%;padding:0;background:#ffffff;font-size:0;line-height:0;">'
-    +   growSpacer
-    +   '<a href="' + r.url + '" style="' + A_IMG + '"><img src="' + panelImg + '" width="' + PW + '" height="' + PH + '" alt="' + B.company + '" style="display:block;border:0;width:100%;max-width:420px;height:auto;margin:0 auto;vertical-align:middle;' + F + 'font-size:16px;font-weight:bold;color:#211E20;"></a>'
-    +   growSpacer
+    + '<tr><td width="' + PW + '" height="' + panelH + '" align="center" valign="middle" bgcolor="#ffffff" style="width:' + PW + 'px;height:' + panelH + 'px;padding:0;background:#ffffff;font-size:0;line-height:0;vertical-align:middle;">'
+    +   '<a href="' + r.url + '" style="' + A_IMG + '"><img src="' + panelImg + '" width="' + PW + '" height="' + PH + '" alt="' + B.company + '" style="display:block;border:0;width:' + PW + 'px;height:' + PH + 'px;margin:0 auto;' + F + 'font-size:16px;font-weight:bold;color:#211E20;"></a>'
     + '</td></tr></table>';
   let html = TABLE + ' width="' + W + '" bgcolor="#ffffff" style="border-collapse:collapse;width:100%;max-width:' + W + 'px;background:#ffffff;">'
     + '<tr><td bgcolor="#ffffff" style="padding:0;background:#ffffff;">'
