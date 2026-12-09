@@ -234,6 +234,34 @@ const TABLE = '<table role="presentation" cellpadding="0" cellspacing="0" border
 const A_IMG = 'display:block;text-decoration:none;padding:0;margin:0;border:0;font-size:0;line-height:0;';
 const A_TXT = 'color:#232323;text-decoration:none;padding:0;margin:0;border:0;display:inline;';
 
+// Link tracking (Brenton 2026-12-09). Every link to our own sites gets UTM tags so GA4 can report
+// signature traffic by link, store and person:
+//   utm_source=email-signature  utm_medium=email  utm_campaign=staff-signature (banner: sig-banner)
+//   utm_content=website | logo | usp-1..3 | banner   utm_term=<store>-<staff code>
+// No names or emails in links (Google Analytics bans personal data, and anyone could read them by
+// hovering a link): the staff code is a fixed 6-character code worked out from the email address, and
+// the rollout log records it next to the person's name, so the Sheet says who each code is.
+// Social, phone and email links are not tagged.
+function staffCode(email) {
+  const s = String(email || '').trim().toLowerCase();
+  if (!s) return '';
+  let h = 0x811c9dc5;                                        // FNV-1a, 32-bit
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(36).padStart(7, '0').slice(-6);
+}
+const slugify = s => String(s).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function utmTerm(d) {
+  return [d.store ? slugify(d.store.n) : 'online', staffCode(d.email)].filter(Boolean).join('-');
+}
+function tagLink(url, content, term, campaign) {
+  const q = 'utm_source=email-signature&utm_medium=email&utm_campaign=' + (campaign || 'staff-signature')
+    + '&utm_content=' + content + (term ? '&utm_term=' + encodeURIComponent(term) : '');
+  let [base, hash] = url.split('#');
+  if (/^https?:\/\/[^/?]+$/.test(base)) base += '/';         // bare domain → domain/
+
+  return base + (base.includes('?') ? '&' : '?') + q + (hash ? '#' + hash : '');
+}
+
 function signature(d) {
   const r = d.r;
   const storeName = d.store ? 'Roof Racks Galore ' + d.store.n : 'Roof Racks Galore';
@@ -252,6 +280,7 @@ function signature(d) {
 function topoCard(d, r, storeName, mainPhone) {
   const W = 600;
   const B = BRAND[state.region], A = B.sfx ? ART_UK : ART;
+  const term = utmTerm(d), T = (url, content, campaign) => tagLink(url, content, term, campaign);
   // Type sizes (Brenton 2026-12-09: "a bit big"; his old signature used 8.5pt): contact lines 12px (9pt); title 13px; name 18px.
   const size = { pad: 22, padBottom: 12, left: 278, side: 20, gap: 20, name: 18, nameLh: 22, role: 13, roleLh: 18, text: 12, textLh: 20, ic: 13, logo: [B.logo[1], B.logo[2]] };
   const ic = (name, alt) => '<img src="' + A + 'ic-' + name + B.sfx + '.png" width="' + size.ic + '" height="' + size.ic + '" alt="' + alt + '" style="display:block;border:0;width:' + size.ic + 'px;height:' + size.ic + 'px;vertical-align:middle;">';
@@ -265,7 +294,7 @@ function topoCard(d, r, storeName, mainPhone) {
   if (d.mobile) contacts += contact('mobile', 'Mobile', d.mobile, tel(d.mobile));
   contacts += contact('phone', 'Phone', mainPhone, tel(mainPhone));
   if (d.email) contacts += contact('email', 'Email', d.email, 'mailto:' + d.email);
-  contacts += contact('web', 'Website', r.web, r.url);
+  contacts += contact('web', 'Website', r.web, T(r.url, 'website'));
   // Address: one line on desktop (the longest, Auckland, is ~310px at 14px Arial); may wrap on phones
   if (d.store && d.store.a) contacts += contact('pin', 'Address', d.store.a, null, true);
   const small = F + 'font-size:11px;line-height:16px;color:#ffffff;';
@@ -311,7 +340,7 @@ function topoCard(d, r, storeName, mainPhone) {
   const brand = TABLE + ' align="center" width="' + PW + '" style="width:' + PW + 'px;margin:0 auto;">'
     // No red divider line (Brenton 2026-12-07)
     + '<tr><td width="' + PW + '" height="' + panelH + '" align="center" valign="middle" bgcolor="#ffffff" style="width:' + PW + 'px;height:' + panelH + 'px;padding:0;background:#ffffff;font-size:0;line-height:0;vertical-align:middle;">'
-    +   '<a href="' + r.url + '" style="' + A_IMG + '"><img src="' + panelImg + '" width="' + PW + '" height="' + PH + '" alt="' + B.company + '" style="display:block;border:0;width:' + PW + 'px;height:' + PH + 'px;margin:0 auto;' + F + 'font-size:16px;font-weight:bold;color:#211E20;"></a>'
+    +   '<a href="' + esc(T(r.url, 'logo')) + '" style="' + A_IMG + '"><img src="' + panelImg + '" width="' + PW + '" height="' + PH + '" alt="' + B.company + '" style="display:block;border:0;width:' + PW + 'px;height:' + PH + 'px;margin:0 auto;' + F + 'font-size:16px;font-weight:bold;color:#211E20;"></a>'
     + '</td></tr></table>';
   let html = TABLE + ' width="' + W + '" bgcolor="#ffffff" style="border-collapse:collapse;width:100%;max-width:' + W + 'px;background:#ffffff;">'
     + '<tr><td bgcolor="#ffffff" style="padding:0;background:#ffffff;">'
@@ -338,14 +367,14 @@ function topoCard(d, r, storeName, mainPhone) {
   // No gap above the bar or above the banner (Brenton 2026-12-09: sharpen it up)
   html += '<tr><td bgcolor="#211E20" height="36" style="padding:0;background:#211E20;font-size:0;line-height:0;mso-line-height-rule:exactly;">'
     + socials
-    + piece(B.bar[0][0], B.bar[0][1], p1, l1)
-    + piece(B.bar[1][0], B.bar[1][1], p2, l2)
-    + piece(B.bar[2][0], B.bar[2][1], p3, l3)
+    + piece(B.bar[0][0], B.bar[0][1], p1, T(l1, 'usp-1'))
+    + piece(B.bar[1][0], B.bar[1][1], p2, T(l2, 'usp-2'))
+    + piece(B.bar[2][0], B.bar[2][1], p3, T(l3, 'usp-3'))
     + '</td></tr>';
   if (BANNER[state.region]) {  // campaign banner: always included (Brenton 2026-12-07); UK has none until it gets its own image + link
     // Fixed address per region: replace that one file to change every signature's banner
     const b = BANNER[state.region];
-    html += '<tr><td style="padding:0;font-size:0;line-height:0;"><a href="' + b.link + '" style="' + A_IMG + '">'
+    html += '<tr><td style="padding:0;font-size:0;line-height:0;"><a href="' + esc(T(b.link, 'banner', 'sig-banner')) + '" style="' + A_IMG + '">'
       + '<img src="' + b.img + '" width="' + W + '" alt="' + esc(b.alt) + '" style="display:block;border:0;width:100%;max-width:' + W + 'px;height:auto;vertical-align:top;' + F + 'font-size:14px;color:#232323;"></a></td></tr>';
   }
   html += '</table>'
@@ -419,7 +448,7 @@ function logEvent(event) {
   if (!LOG_URL) return;
   const sel = $('store');
   const body = JSON.stringify({ token: LOG_TOKEN, event, name: $('name').value.trim(), email: $('email').value.trim(),
-    title: $('title').value.trim(), location: sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '', country: state.region });
+    title: $('title').value.trim(), location: sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '', country: state.region, code: utmTerm(data()) });
   fetch(LOG_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }).catch(() => {});
 }
 $('installed').addEventListener('click', () => {

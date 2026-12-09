@@ -35,7 +35,7 @@ function doPost(e) {
     const clean = v => String(v || '').slice(0, 200);
     logSheet().appendRow([
       new Date(), event, clean(d.name), clean(d.email).toLowerCase().trim(),
-      clean(d.title), clean(d.location), clean(d.country)
+      clean(d.title), clean(d.location), clean(d.country), clean(d.code)
     ]);
     return out({ ok: true });
   } catch (err) {
@@ -66,7 +66,10 @@ function logSheet() {
   const ss = SpreadsheetApp.getActive();
   if (!ss) throw new Error('This script is not attached to a sheet: open the Google Sheet, then Extensions → Apps Script, and paste it there.');
   if (!ss.getSheetByName(LOG)) setup();
-  return ss.getSheetByName(LOG);
+  const log = ss.getSheetByName(LOG);
+  // Column H added 2026-12-09 (sheets set up before then don't have its heading yet)
+  if (!log.getRange('H1').getValue()) log.getRange('H1').setValue('Tracking code').setFontWeight('bold');
+  return log;
 }
 
 function out(obj) {
@@ -80,7 +83,9 @@ function setup() {
 
   // Log: one row per event, newest at the bottom
   const log = tab(LOG);
-  log.getRange('A1:G1').setValues([['Date', 'Event', 'Name', 'Email', 'Job title', 'Location', 'Country']]);
+  // Tracking code = the utm_term on that person's signature links (<store>-<staff code>), so GA4
+  // signature traffic can be matched back to a name here
+  log.getRange('A1:H1').setValues([['Date', 'Event', 'Name', 'Email', 'Job title', 'Location', 'Country', 'Tracking code']]);
   log.setFrozenRows(1);
   log.getRange('A:A').setNumberFormat('d mmm yyyy h:mm am/pm');
 
