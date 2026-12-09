@@ -73,7 +73,7 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
 <header class="top"><a href="../home/index.html"><img src="../_shared/headerlogo-white.png" alt="Roof Racks Galore"></a></header>
 <main class="wrap">
   <h1>Email signature</h1>
-  <p>One signature for every staff member, in Australia and New Zealand.</p>
+  <p>One signature for every staff member, in Australia, New Zealand and the UK.</p>
 
   <div class="grid">
     <form class="panel" id="f" autocomplete="off" onsubmit="return false">
@@ -81,9 +81,9 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
       <div class="field" data-req="name"><label for="name">Full name</label><input id="name" placeholder="e.g. Jordan Smith"><div class="err">Enter your full name</div></div>
       <div class="field" data-req="title"><label for="title">Job title</label><input id="title" placeholder="e.g. Store Manager"><div class="err">Enter your job title</div></div>
       <div class="field"><label for="mobile">Mobile or direct line</label><input id="mobile" placeholder="0400 000 000"><div class="hint">Optional</div></div>
-      <div class="field" data-req="email"><label for="email">Email</label><input id="email" type="email" placeholder="name@roofracksgalore.com.au"><div class="err">Enter your Roof Racks Galore email address</div></div>
+      <div class="field" data-req="email"><label for="email">Email</label><input id="email" type="email" placeholder="name@roofracksgalore.com.au"><div class="err" id="email-err">Enter your Roof Racks Galore email address</div></div>
       <div class="field"><span class="label">Country</span>
-        <div class="seg" id="region"><button type="button" data-v="AU" aria-pressed="true">Australia</button><button type="button" data-v="NZ" aria-pressed="false">New Zealand</button></div></div>
+        <div class="seg" id="region"><button type="button" data-v="AU" aria-pressed="true">Australia</button><button type="button" data-v="NZ" aria-pressed="false">New Zealand</button><button type="button" data-v="UK" aria-pressed="false">UK</button></div></div>
       <div class="field" data-req="store"><label for="store">Location</label><select id="store"></select><div class="err">Choose your store or team</div></div>
     </form>
 
@@ -133,8 +133,31 @@ const REGIONS = {
   NZ: { phone: '09 481 1919', web: 'roofracksgalore.co.nz', url: 'https://www.roofracksgalore.co.nz',
         proof: ['200,000+ racks fitted', 'Auckland showroom', 'Expert fitting'],
         proofLinks: ['https://www.roofracksgalore.co.nz/roof-rack-installation-and-fitting-costs', 'https://roofracksgalore.co.nz/locations', 'https://www.roofracksgalore.co.nz/roof-rack-installation-and-fitting-costs'],
-        social: [['Facebook', 'https://www.facebook.com/p/Roof-Racks-Galore-NZ-61578861132860/'], ['Instagram', 'https://www.instagram.com/roofracksgalore_nz'], YOUTUBE] }
+        social: [['Facebook', 'https://www.facebook.com/p/Roof-Racks-Galore-NZ-61578861132860/'], ['Instagram', 'https://www.instagram.com/roofracksgalore_nz'], YOUTUBE] },
+  // UK = The Roof Box Company (Brenton 2026-12-09), branded like the header's UK region switch: TRBC
+  // badge logo, TRBC blue in place of the red, yellow key words in the bar. Details from roofbox.co.uk
+  // (2026-12-09): main line 015396 21884 (contact page), USPs from its header, socials from its footer.
+  UK: { phone: '015396 21884', web: 'roofbox.co.uk', url: 'https://www.roofbox.co.uk',
+        proof: ["UK's largest range", 'Next working day delivery', 'Expert fitting'],
+        proofLinks: ['https://www.roofbox.co.uk/', 'https://www.roofbox.co.uk/about-us/delivery.php', 'https://www.roofbox.co.uk/locations/'],
+        social: [['Facebook', 'https://www.facebook.com/The-Roof-Box-Company-160612236596/?ref=ts'], ['Instagram', 'https://www.instagram.com/roofboxcompany/'], ['YouTube', 'https://www.youtube.com/user/RoofBoxCompany'], ['X', 'https://twitter.com/roofbox_company']] }
 };
+// Brand per region: company name, email domain, logo, panel background, icon/bar art suffix, bar pieces.
+const BRAND = {
+  AU: { company: 'Roof Racks Galore', domain: 'roofracksgalore.com.au', logo: ['logo-email-clear.png', 285, 63], panel: 'topo-bg-panel.png', sfx: '',
+        bar: [['bar-lead.png', 186], ['bar-stores-au.png', 162], ['bar-expert.png', 126]] },
+  NZ: { company: 'Roof Racks Galore', domain: 'roofracksgalore.co.nz', logo: ['logo-email-clear.png', 285, 63], panel: 'topo-bg-panel.png', sfx: '',
+        bar: [['bar-lead.png', 186], ['bar-stores-nz.png', 149], ['bar-expert.png', 126]] },
+  UK: { company: 'The Roof Box Company', domain: 'roofbox.co.uk', logo: ['logo-email-uk.png', 82, 100], panel: 'topo-bg-panel-uk.png', sfx: '-uk',
+        bar: [['bar-lead-uk.png', 175], ['bar-delivery-uk.png', 193], ['bar-expert-uk.png', 125]] }
+};
+// UK locations (roofbox.co.uk/locations, 2026-12-09). Castleford has no number of its own yet, so it
+// uses the main line. Sedbergh is the office and warehouse.
+const UK_STORES = [
+  { n: 'Manchester North', a: 'Unit B9, Edge Fold Industrial Estate, Plodder Lane, Farnworth, Bolton, BL4 0LR', p: '01204 899778' },
+  { n: 'Castleford, Leeds', a: 'Units 1 & 2, Allerton Bywater Network Centre, Castleford, WF10 2DB', p: '015396 21884' },
+  { n: 'Sedbergh', a: 'Unit 4 Station Yard, Station Road, Sedbergh, LA10 5HP', p: '015396 21884' }
+];
 const NZ_STORE = { n: 'Auckland', a: '195A Wairau Road, Wairau Valley, Auckland 0627', p: '09 481 1919' };
 // Logo: art/logo-email-clear.png, 600 × 132 transparent PNG with a faint white halo (shown at
 // 285 × 63, 2x). Move all art to a company-domain copy before rollout.
@@ -165,6 +188,9 @@ const state = { region: 'AU', mode: 'light', device: 'desktop' };
 // Served from the static subdomain (Marc 2026-12-07), which bypasses Cloudflare: to change one,
 // re-render and re-upload with the SAME file name and every signature picks it up straight away.
 const ART = 'https://static.roofracksgalore.com.au/pub/media/email/staff-email/';
+// UK art (*-uk.png): NOT uploaded yet, so it loads from this site's art/ folder. Once Brenton uploads
+// the -uk files to the staff-email folder, set ART_UK = ART.
+const ART_UK = location.protocol === 'file:' ? 'art/' : 'https://rrg-web-design.vercel.app/prototypes/email-signature/art/';
 
 const HQ_TEAMS = ['Head Office', 'Customer Service', 'Digital Team'];
 
@@ -173,6 +199,7 @@ function fillStores() {
   const add = (parent, v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; parent.appendChild(o); };
   add(sel, '', 'Select your location');
   if (state.region === 'NZ') { add(sel, 'nz', 'Auckland showroom'); add(sel, 'none', 'Office / online (no address)'); return; }
+  if (state.region === 'UK') { UK_STORES.forEach((s, i) => add(sel, 'uk:' + i, s.n)); add(sel, 'none', 'Office / online (no address)'); return; }
   // Head office teams (Brenton, 2026-12-07): shown in place of a store name, no address, 1300 number
   const hq = document.createElement('optgroup'); hq.label = 'Head office';
   HQ_TEAMS.forEach(t => add(hq, 'hq:' + t, t));
@@ -191,7 +218,7 @@ function data() {
   return {
     name: $('name').value.trim(), title: $('title').value.trim(), mobile: $('mobile').value.trim(),
     email: $('email').value.trim(),
-    store: v === '' || v === 'none' ? null : v === 'nz' ? NZ_STORE : v.startsWith('hq:') ? { n: v.slice(3) } : STORES[+v], r: REGIONS[state.region]
+    store: v === '' || v === 'none' ? null : v === 'nz' ? NZ_STORE : v.startsWith('uk:') ? UK_STORES[+v.slice(3)] : v.startsWith('hq:') ? { n: v.slice(3) } : STORES[+v], r: REGIONS[state.region]
   };
 }
 
@@ -218,8 +245,9 @@ function signature(d) {
 // address fits on one line, plus the USP bar and disclaimer.
 function topoCard(d, r, storeName, mainPhone) {
   const W = 725;
-  const size = { pad: 26, padBottom: 12, left: 325, side: 20, gap: 24, name: 24, nameLh: 28, role: 15, roleLh: 21, text: 14, textLh: 24, ic: 15, logo: [285, 63] };
-  const ic = (name, alt) => '<img src="' + ART + 'ic-' + name + '.png" width="' + size.ic + '" height="' + size.ic + '" alt="' + alt + '" style="display:block;border:0;width:' + size.ic + 'px;height:' + size.ic + 'px;vertical-align:middle;">';
+  const B = BRAND[state.region], A = B.sfx ? ART_UK : ART;
+  const size = { pad: 26, padBottom: 12, left: 325, side: 20, gap: 24, name: 24, nameLh: 28, role: 15, roleLh: 21, text: 14, textLh: 24, ic: 15, logo: [B.logo[1], B.logo[2]] };
+  const ic = (name, alt) => '<img src="' + A + 'ic-' + name + B.sfx + '.png" width="' + size.ic + '" height="' + size.ic + '" alt="' + alt + '" style="display:block;border:0;width:' + size.ic + 'px;height:' + size.ic + 'px;vertical-align:middle;">';
   const contact = (icon, alt, text, href, wrap) => '<tr>'
     + '<td width="' + (size.ic + 10) + '" height="' + size.textLh + '" valign="middle" style="width:' + (size.ic + 10) + 'px;height:' + size.textLh + 'px;padding:0;font-size:0;line-height:0;mso-line-height-rule:exactly;">' + ic(icon, alt) + '</td>'
     + '<td valign="middle" height="' + size.textLh + '" style="' + F + 'font-size:' + size.text + 'px;line-height:' + size.textLh + 'px;mso-line-height-rule:exactly;color:#232323;' + (wrap ? '' : 'white-space:nowrap;') + 'padding:0;margin:0;">'
@@ -234,13 +262,13 @@ function topoCard(d, r, storeName, mainPhone) {
   // Address: one line on desktop (the longest, Auckland, is ~310px at 14px Arial); may wrap on phones
   if (d.store && d.store.a) contacts += contact('pin', 'Address', d.store.a, null, true);
   const small = F + 'font-size:11px;line-height:16px;color:#ffffff;';
-  const role = (d.title ? esc(d.title) : '') + (d.title && d.store ? ' &nbsp;&middot;&nbsp; ' : '') + (d.store ? esc(d.store.n) : (d.title ? '' : 'Roof Racks Galore'));
+  const role = (d.title ? esc(d.title) : '') + (d.title && d.store ? ' &nbsp;&middot;&nbsp; ' : '') + (d.store ? esc(d.store.n) : (d.title ? '' : B.company));
   const [lw, lh] = size.logo; // full logo only (Brenton 2026-12-07: no icon option)
 
   // Layout (Brenton, 2026-12-07): details on the left, logo on the right, the only layout. The
   // logo sits over the contour lines, so it is the transparent version with a faint white halo
   // (the white-tile one would show as a box).
-  const logoSrc = ART + 'logo-email-clear.png';
+  const logoSrc = A + B.logo[0];
   // Stacks on narrow screens without media queries (signature editors strip <style>): the details
   // and the logo are two tables with align="left"/"right" (floats). On desktop (725 wide; Outlook
   // uses the fixed width attributes) they sit side by side; on a phone the details table is
@@ -277,12 +305,12 @@ function topoCard(d, r, storeName, mainPhone) {
   // min-width 327 / max-width 100% / width = (725px - container) x 9999, which is negative on
   // desktop (clamped to 327) and huge on a phone (clamped to 100%). Clients that drop calc()
   // keep the width attribute (327). Background: art/topo-bg-panel.png (no long fade).
-  const panelBg = ART + 'topo-bg-panel.png';
+  const panelBg = A + B.panel;
   const brand = TABLE + ' align="right" width="' + (size.left + 2) + '" style="min-width:' + (size.left + 2) + 'px;max-width:100%;width:calc((' + W + 'px - 100%) * 9999);margin-top:' + marginPct + '%;">'
     // No red divider line (Brenton 2026-12-07)
     + '<tr><td width="' + (size.left + 2) + '" align="center" valign="middle" bgcolor="#ffffff" background="' + panelBg + '" style="width:100%;padding:' + padV + 'px ' + size.side + 'px;background:#ffffff url(' + panelBg + ') no-repeat right center;background-size:620px auto;">'
     +   growSpacer
-    +   '<a href="' + r.url + '" style="' + A_IMG + '"><img src="' + logoSrc + '" width="' + lw + '" height="' + lh + '" alt="Roof Racks Galore" style="display:block;border:0;width:' + lw + 'px;height:' + lh + 'px;margin:0 auto;vertical-align:middle;"></a>'
+    +   '<a href="' + r.url + '" style="' + A_IMG + '"><img src="' + logoSrc + '" width="' + lw + '" height="' + lh + '" alt="' + B.company + '" style="display:block;border:0;width:' + lw + 'px;height:' + lh + 'px;margin:0 auto;vertical-align:middle;"></a>'
     +   growSpacer
     + '</td></tr></table>';
   let html = TABLE + ' width="' + W + '" bgcolor="#ffffff" style="border-collapse:collapse;width:100%;max-width:' + W + 'px;background:#ffffff;">'
@@ -298,10 +326,10 @@ function topoCard(d, r, storeName, mainPhone) {
   // Alt text carries the words if images are blocked.
   const reg = state.region.toLowerCase();
   const piece = (file, w, alt, href) => TABLE + ' align="left" style="border-collapse:collapse;margin:0;"><tr><td height="36" style="padding:0;height:36px;font-size:0;line-height:0;">'
-    + '<a href="' + esc(href) + '" style="' + A_IMG + '"><img src="' + ART + file + '" width="' + w + '" height="36" alt="' + esc(alt) + '" style="display:block;border:0;width:' + w + 'px;height:36px;vertical-align:top;' + small + 'color:#ffffff;"></a></td></tr></table>';
+    + '<a href="' + esc(href) + '" style="' + A_IMG + '"><img src="' + A + file + '" width="' + w + '" height="36" alt="' + esc(alt) + '" style="display:block;border:0;width:' + w + 'px;height:36px;vertical-align:top;' + small + 'color:#ffffff;"></a></td></tr></table>';
   const socials = TABLE + ' align="right" style="border-collapse:collapse;margin:0;"><tr>'
     + r.social.map(([t, u]) => '<td width="32" height="36" style="width:32px;height:36px;padding:0;font-size:0;line-height:0;"><a href="' + u + '" style="' + A_IMG + '">'
-        + '<img src="' + ART + 'bar-' + t.toLowerCase() + '.png" width="32" height="36" alt="' + t + '" style="display:block;border:0;width:32px;height:36px;vertical-align:top;' + small + 'color:#ffffff;"></a></td>').join('')
+        + '<img src="' + A + 'bar-' + t.toLowerCase() + B.sfx + '.png" width="32" height="36" alt="' + t + '" style="display:block;border:0;width:32px;height:36px;vertical-align:top;' + small + 'color:#ffffff;"></a></td>').join('')
     + '<td width="10" style="width:10px;font-size:0;line-height:0;">&nbsp;</td></tr></table>';
   const [p1, p2, p3] = r.proof, [l1, l2, l3] = r.proofLinks;
   // Space above the bar: a transparent 725 x 16 image at width:100%, so it is 16px on desktop and
@@ -310,11 +338,11 @@ function topoCard(d, r, storeName, mainPhone) {
   html += '<tr><td style="padding:0;font-size:0;line-height:0;"><img src="' + ART + 'spacer-725x16.png" width="725" height="16" alt="" style="display:block;border:0;width:100%;max-width:725px;height:auto;"></td></tr>';
   html += '<tr><td bgcolor="#211E20" height="36" style="padding:0;background:#211E20;font-size:0;line-height:0;mso-line-height-rule:exactly;">'
     + socials
-    + piece('bar-lead.png', 186, p1, l1)
-    + piece('bar-stores-' + reg + '.png', reg === 'nz' ? 149 : 162, p2, l2)
-    + piece('bar-expert.png', 126, p3, l3)
+    + piece(B.bar[0][0], B.bar[0][1], p1, l1)
+    + piece(B.bar[1][0], B.bar[1][1], p2, l2)
+    + piece(B.bar[2][0], B.bar[2][1], p3, l3)
     + '</td></tr>';
-  {  // campaign banner: always included (Brenton 2026-12-07)
+  if (BANNER[state.region]) {  // campaign banner: always included (Brenton 2026-12-07); UK has none until it gets its own image + link
     // Fixed address per region: replace that one file to change every signature's banner
     const b = BANNER[state.region];
     html += '<tr><td style="padding:10px 0 0;font-size:0;line-height:0;"><a href="' + b.link + '" style="' + A_IMG + '">'
@@ -351,13 +379,16 @@ function seg(id, key, after) {
 seg('region', 'region', () => {
   fillStores();
   const e = $('email');
-  e.value = e.value.replace(/@roofracksgalore\.(com\.au|co\.nz)$/, state.region === 'NZ' ? '@roofracksgalore.co.nz' : '@roofracksgalore.com.au');
+  const B = BRAND[state.region];
+  e.value = e.value.replace(/@(roofracksgalore\.(com\.au|co\.nz)|roofbox\.co\.uk)$/i, '@' + B.domain);
+  e.placeholder = 'name@' + B.domain;
+  $('email-err').textContent = 'Enter your ' + B.company + ' email address';
 });
 seg('device', 'device', () => { const fr = $('email-frame'); fr.classList.toggle('phone', state.device === 'phone'); fr.classList.toggle('tablet', state.device === 'tablet'); });
 seg('mode', 'mode', () => $('email-frame').classList.toggle('dark', state.mode === 'dark'));
 $('f').addEventListener('input', render);
 
-const EMAIL_OK = /^[^\s@]+@roofracksgalore\.(com\.au|co\.nz)$/i;
+const EMAIL_OK = /^[^\s@]+@(roofracksgalore\.(com\.au|co\.nz)|roofbox\.co\.uk)$/i;
 function missing() {
   const m = [];
   if (!$('name').value.trim()) m.push('name');

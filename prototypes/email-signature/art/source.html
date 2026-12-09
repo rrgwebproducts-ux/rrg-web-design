@@ -61,6 +61,27 @@ body{margin:0;padding:24px;background:#ddd;font-family:Arial,sans-serif;display:
 <div data-out="bar-instagram" class="bartile"><span><img src="icon-instagram.svg" alt=""></span></div>
 <div data-out="bar-youtube" class="bartile"><span><img src="icon-youtube.svg" alt=""></span></div>
 
+<!-- UK = The Roof Box Company (Brenton 2026-12-09: brand it like the header's UK region switch).
+     TRBC blue #2E41AE replaces the red (lead block, social tiles); key words in TRBC yellow, since
+     blue on charcoal is too dark to read. USPs are the ones roofbox.co.uk itself leads with. -->
+<style>
+.uk .r{background:#2E41AE}
+.uk b.k{color:#FFFF19}
+.uk i{color:#7F8EE8}
+.uk.bartile span{background:#2E41AE}
+</style>
+<div data-out="bar-lead-uk" class="piece uk"><span class="r"><b>UK's largest</b>range</span></div>
+<div data-out="bar-delivery-uk" class="piece txt uk"><b class="k">Next working day</b>delivery</div>
+<div data-out="bar-expert-uk" class="piece txt uk"><i>|</i><b class="k">Expert</b>fitting</div>
+<div data-out="bar-facebook-uk" class="bartile uk"><span><img src="icon-facebook.svg" alt=""></span></div>
+<div data-out="bar-instagram-uk" class="bartile uk"><span><img src="icon-instagram.svg" alt=""></span></div>
+<div data-out="bar-youtube-uk" class="bartile uk"><span><img src="icon-youtube.svg" alt=""></span></div>
+<div data-out="bar-x-uk" class="bartile uk"><span><img src="icon-x.svg" alt=""></span></div>
+
+<!-- UK logo: the TRBC badge (prototypes/_shared/brand-roofbox-uk-logo.svg), 82 x 100 shown. It has
+     its own yellow border, so no halo is needed over the contour lines. -->
+<div data-out="logo-email-uk" style="width:82px;height:100px;background:transparent"><img src="../../_shared/brand-roofbox-uk-logo.svg" alt="" style="display:block;width:82px;height:100px"></div>
+
 <!-- Campaign banners. Usually designed in Figma (RRG Campaign Templates › "Email Sig Promo 2 — Rack
      Friday", the thin version, 1640 x 357) and exported at 1x into banner-au.png / banner-nz.png.
      The Christmas delivery cut-off ones below follow that template's layout (transparent top 30px
@@ -140,6 +161,26 @@ document.querySelectorAll('[data-snow]').forEach(svg => {
   </svg>
 </div>
 
+<!-- UK logo panel background: the same lines, TRBC blue in place of the red ones -->
+<div data-out="topo-bg-panel-uk" style="width:620px;height:280px;background:transparent">
+  <svg width="620" height="280" viewBox="0 0 620 280">
+    <defs>
+      <linearGradient id="fade4" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#000"/><stop offset=".44" stop-color="#000"/><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#fff"/>
+      </linearGradient>
+      <mask id="m4"><rect width="620" height="280" fill="url(#fade4)"/></mask>
+    </defs>
+    <g id="topobg-panel-uk" mask="url(#m4)"></g>
+  </svg>
+</div>
+
+<!-- UK contact icons: TRBC blue -->
+<div data-out="ic-pin-uk" class="glyph"><svg viewBox="0 0 24 24"><path fill="#2E41AE" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div>
+<div data-out="ic-mobile-uk" class="glyph"><svg viewBox="0 0 24 24"><path fill="#2E41AE" d="M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg></div>
+<div data-out="ic-phone-uk" class="glyph"><svg viewBox="0 0 24 24"><path fill="#2E41AE" d="M6.62 10.79c1.44 2.83 3.76 5.140 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.61 21 3 13.39 3 4c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div>
+<div data-out="ic-email-uk" class="glyph"><svg viewBox="0 0 24 24"><path fill="#2E41AE" d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></div>
+<div data-out="ic-web-uk" class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="#2E41AE" stroke-width="2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg></div>
+
 <!-- Spacer above the USP bar: transparent 725 x 16, shown width:100% so its height scales with the
      signature (16px on desktop, ~7px on a phone) -->
 <!-- Square transparent spacer (scaled by width; its height follows) for the logo panel height trick -->
@@ -216,6 +257,8 @@ document.querySelectorAll('[data-snow]').forEach(svg => {
   }
   // Same lines into the panel background (no long fade)
   document.getElementById('topobg-panel').innerHTML = g2.innerHTML;
+  // UK (The Roof Box Company): TRBC blue in place of the red lines
+  document.getElementById('topobg-panel-uk').innerHTML = g2.innerHTML.split('rgba(187,2,32,.5)').join('rgba(46,65,174,.55)');
 })();
 
 </script>
