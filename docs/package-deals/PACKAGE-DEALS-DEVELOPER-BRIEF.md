@@ -18,7 +18,7 @@
 
 1. **Breadcrumb row:** `Home › Package Deals`.
 2. **Package Deal notice** (Section 3): the cart's own Package Deal card. Hidden when the cart has neither a rack set nor a qualifying accessory.
-3. **Hero** (`.page-hero`): H1 "Roof Rack + Accessory Package Deals", one paragraph, the state's button(s) (Section 3) and a "How it works" text link to the How It Works section. Photo on the right (Ford Everest with a rack and awning); on phones it drops under the copy.
+3. **Hero** (`.page-hero`): H1 "Roof Rack + Accessory Package Deals", one paragraph, the state's button(s) (Section 3) and a "How it works" text link to the How It Works section. Photo on the right (Front Runner lifestyle shot: Prado at sunset with a loaded rack); on phones it drops under the copy.
 4. **Package Deal banner:** the PLP banner, unchanged: photo, "Roof rack + accessory / Package Deals / Save {rate} on any qualifying accessory bought with a roof rack set", rack + accessory =, gold saving. Clicking it (or Enter / Space) opens the Package Deal drawer, as on the listings.
 5. **How It Works** (`.steps`, numbers in Package Deal blue): 1) add a rack set or a qualifying accessory, either first; 2) add the other; 3) the saving comes off the accessory in the cart, the rack set stays at its normal price.
 6. **Shop Qualifying Accessories:** the tile grid (Section 4). 4 columns desktop, 2 under 900px, 1 under 400px. No product counts, no prices. Category name + "Shop package deals" only, styled exactly like the VLP tiles. No Fit Finder in any tile.
