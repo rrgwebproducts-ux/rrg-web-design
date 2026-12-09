@@ -6,8 +6,8 @@
 <link rel="icon" href="../_shared/favicon.ico">
 <title>Package Deals: Roof Rack + Accessory | Roof Racks Galore</title>
 <meta name="description" content="Buy a complete roof rack set and a qualifying accessory in the same order and save on the accessory. Rack first or accessory first, the saving comes off in your cart.">
-<!-- /package-deals: the hub's URL. The live Package Deals
-     category (5 CRUZ boxes) becomes the Roof Boxes tile's filtered view. -->
+<!-- /package-deals: the hub's URL. The live Package Deals category (5 CRUZ boxes) becomes the
+     Roof Boxes tile's filtered view. -->
 <link rel="canonical" href="https://www.roofracksgalore.com.au/package-deals">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Roof Racks Galore">
@@ -24,121 +24,52 @@
 <link rel="stylesheet" href="../_shared/campaign.css">
 <style>
   /* ===== Package Deals hub (2026-12-09) =====
-     A landing page in the VCLP's style, not a product category: explains the Package Deal and
-     sends shoppers to the qualifying categories, each filtered to qualifying products
-     (?package_deal=1). Every figure comes from cart.js (RRG_PACKAGE_DEAL, rrgPackageDeal(),
-     rrgPackageRate(), rrgPackageSaving()), never typed into the copy. Reused as-is: the shared
-     header/footer, breadcrumb row, .cat-tile (VLP tiles), the PLP package banner's
-     rack + accessory = saving graphic (.plp-pkg-banner-*, plp.css), the drawer's .pkg-product
-     price card, .faq-section accordion, .vclp-trust-banner. Brief: docs/package-deals/. */
+     A landing page, not a product category: explains the Package Deal and sends shoppers to the
+     qualifying categories, each filtered to qualifying products (?package_deal=1). Every figure
+     comes from cart.js (RRG_PACKAGE_DEAL, rrgPackageDeal(), rrgPackageRate(), rrgPackageSaving()).
+     Built only from existing components: the contained .page-hero (Installation / Fit My Vehicle),
+     the Package Deal notice card (rrgNoticeCardHTML, as in the cart), the PLP Package Deal banner
+     (.plp-pkg-banner, plp.css), .steps (Installation's How It Works), .cat-tile (VLP), the
+     drawer's .pkg-product price card, .faq-section, .vclp-trust-banner. Section headings are the
+     shared .related-heading. Brief: docs/package-deals/. Only the few rules below are page-local. */
 
-
-
-  /* 1. State bar: hidden in the empty-cart state. Solid Package Deal blue, white text (5.7:1). */
-  .pd-state{margin:12px 0 0;padding:12px 16px;border-radius:var(--radius);background:var(--rrg-deal);color:#fff;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:15px;line-height:1.45;}
+  /* Cart state notice: the cart's Package Deal card, above the hero. */
+  .pd-state{margin:16px 0 0;}
   .pd-state[hidden]{display:none;}
-  .pd-state svg{width:22px;height:22px;flex:0 0 auto;}
-  .pd-state-text{flex:1 1 200px;min-width:0;}
-  .pd-state-text strong{font-weight:900;}
-  .pd-state .btn{padding:10px 18px;font-size:14px;}
 
-  /* 2. Hero: the PLP package banner, scaled up. Blue copy | white rack + accessory = | gold saving. */
-  .pd-hero{display:flex;align-items:stretch;margin:16px 0 0;border-radius:var(--radius);overflow:hidden;background:var(--rrg-deal);color:#fff;min-height:260px;}
-  .pd-hero-copy{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:32px 32px 32px 36px;min-width:0;}
-  .pd-hero-eyebrow{font-size:14px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;}
-  .pd-hero h1{margin:0;color:#fff;font-size:44px;line-height:1.02;text-transform:uppercase;}
-  .pd-hero-sub{margin:0;max-width:560px;font-size:17px;line-height:1.5;}
-  .pd-hero-ctas{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-top:6px;}
-  .pd-hero-ctas .btn{padding:13px 22px;font-size:15px;}
-  .pd-hero-ctas .btn-outline{border-color:#fff;}
-  .pd-hero .link-btn{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px;font-size:15px;}
-  .pd-hero .link-btn:hover{opacity:.85;}
-  .pd-hero .btn:focus-visible,.pd-hero .link-btn:focus-visible{outline:3px solid #fff;outline-offset:3px;}
-  .pd-hero .plp-pkg-banner-sum{padding:20px 24px 20px 44px;gap:14px;}
-  .pd-hero .plp-pkg-banner-item img{width:120px;height:54px;}
-  .pd-hero .plp-pkg-banner-item{font-size:13px;}
-  .pd-hero .plp-pkg-banner-op{width:32px;height:32px;font-size:22px;}
-  .pd-hero .plp-pkg-banner-save{margin-top:0;margin-bottom:0;padding:20px 36px 20px 44px;font-size:58px;}
-  .pd-hero .plp-pkg-banner-save small{font-size:14px;}
+  /* The PLP banner sits under the hero here, so it gets space above instead of below. */
+  .pd-page .plp-pkg-banner{margin:28px 0 0;}
+  .pd-hero-media img{object-position:30% center;}
 
-  /* Shared section heading spacing on this page. */
-  .pd-section{margin:var(--space-section) 0;}
-  .pd-section > h2{margin:0 0 8px;}
-  .pd-section-intro{margin:0 0 20px;max-width:720px;font-size:16px;line-height:1.6;color:var(--rrg-grey-700);}
+  /* How It Works: the shared .steps, numbered in Package Deal blue. */
+  .steps--deal li::before{background:var(--rrg-deal);}
 
-  /* 3. How it works */
-  .pd-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;counter-reset:pd-step;}
-  .pd-steps li{position:relative;padding:22px 22px 22px 76px;border:1px solid var(--rrg-line);border-radius:var(--radius);background:#fff;counter-increment:pd-step;}
-  .pd-steps li::before{content:counter(pd-step);position:absolute;left:20px;top:20px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--rrg-deal);color:#fff;font-family:'Barlow Condensed',Arial,sans-serif;font-size:24px;font-weight:700;}
-  .pd-steps h3{margin:0 0 6px;font-size:22px;line-height:1.1;}
-  .pd-steps p{margin:0;font-size:15px;line-height:1.55;color:var(--rrg-grey-700);}
-
-  /* 4. Qualifying categories: the VLP's .cat-tile, 4 / 2 / 2 / 1 columns. */
+  /* Qualifying categories: the VLP's .cat-tile, 4 / 2 / 1 columns. */
   .pd-tile-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;}
   .pd-tile-grid .cat-tile-media{aspect-ratio:4/3;}
-  .pd-tile-grid .cat-tile-cta{color:var(--rrg-deal);}
-  .pd-tile-grid a.cat-tile:hover .cat-tile-cta{color:var(--rrg-deal);text-decoration:underline;}
-  .pd-tile-grid a.cat-tile:focus-visible{outline:3px solid var(--rrg-deal);outline-offset:3px;}
 
-  /* 5. Entry panels */
-  .pd-entry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
-  .pd-entry-panel{display:flex;flex-direction:column;gap:10px;padding:26px 28px;border:1px solid var(--rrg-line);border-top:3px solid var(--rrg-deal);border-radius:var(--radius);background:#fff;}
-  .pd-entry-panel h2{margin:0;font-size:30px;}
-  .pd-entry-panel p{margin:0;font-size:15px;line-height:1.6;color:var(--rrg-grey-700);}
-  .pd-entry-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:8px;}
-  .pd-entry-actions .btn{padding:12px 20px;font-size:14px;}
+  /* Example saving: the drawer's price card, a little larger. */
+  .pd-example-card{max-width:620px;}
+  .pd-example-card.pkg-product{grid-template-columns:130px minmax(0,1fr);gap:18px;padding:18px;}
+  .pd-example-card.pkg-product img{width:130px;height:130px;}
+  .pd-example-card .pkg-product-name{font-size:16px;}
+  .pd-example-card .pkg-prices{font-size:15px;max-width:340px;}
 
-  /* 6. Example saving: the drawer's .pkg-product price card, given more room. */
-  .pd-example{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;padding:24px;border:1px solid var(--rrg-line);border-radius:var(--radius);background:var(--rrg-bg);}
-  .pd-example .pkg-product{grid-template-columns:140px minmax(0,1fr);gap:18px;padding:18px;background:#fff;}
-  .pd-example .pkg-product img{width:140px;height:140px;}
-  .pd-example .pkg-product-name{font-size:16px;}
-  .pd-example .pkg-prices{font-size:15px;max-width:320px;}
-  .pd-example .pkg-price-deal{color:var(--rrg-deal);font-size:18px;}
-  .pd-example-copy h2{margin:0 0 8px;}
-  .pd-example-copy p{margin:0 0 10px;font-size:15px;line-height:1.6;color:var(--rrg-grey-700);}
-  .pd-example-note{font-size:13px !important;}
-
-  /* 7. FAQ: the shared accordion. */
-  .pd-faq .faq-item summary:focus-visible{outline:3px solid var(--rrg-deal);outline-offset:2px;border-radius:2px;}
-  .pd-faq .faq-answer p{margin:0 0 8px;}
   .pd-terms{margin:16px 0 0;font-size:14px;}
 
-  /* 8. Trust band: the VCLP's. */
-
-  /* Phase 1: the hub is part of the Package Deal, which is Phase 2. */
-  .pd-phase-note{margin:24px 0;padding:20px 22px;border:1px dashed var(--rrg-grey-500);border-radius:var(--radius);background:var(--rrg-bg);}
-  .pd-phase-note p{margin:0 0 12px;}
-
-  @media (max-width:1100px){
-    .pd-hero .plp-pkg-banner-sum{display:none;}
-  }
   @media (max-width:900px){
     .pd-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
-    .pd-steps{grid-template-columns:1fr;gap:12px;}
-    .pd-example{grid-template-columns:1fr;}
-    .pd-hero h1{font-size:38px;}
   }
-  @media (max-width:640px){
-    .pd-hero{flex-direction:column;min-height:0;}
-    .pd-hero-copy{padding:22px 18px;}
-    .pd-hero h1{font-size:32px;}
-    .pd-hero-sub{font-size:15px;}
-    .pd-hero .plp-pkg-banner-save{flex-direction:row;align-items:baseline;justify-content:center;gap:8px;margin:0;padding:14px 18px;clip-path:none;font-size:36px;flex-wrap:wrap;}
-    .pd-hero-ctas .btn{flex:1 1 100%;}
-    .pd-entry{grid-template-columns:1fr;}
-    .pd-entry-panel{padding:20px;}
-    .pd-entry-panel h2{font-size:26px;}
-    .pd-example{padding:14px;}
-    .pd-example .pkg-product{grid-template-columns:96px minmax(0,1fr);}
-    .pd-example .pkg-product img{width:96px;height:96px;}
+  @media (max-width:520px){
+    .pd-example-card.pkg-product{grid-template-columns:96px minmax(0,1fr);gap:12px;padding:12px;}
+    .pd-example-card.pkg-product img{width:96px;height:96px;}
   }
   @media (max-width:400px){
     .pd-tile-grid{grid-template-columns:1fr;}
   }
   @media (prefers-reduced-motion:reduce){
-    .pd-page .cat-tile,.pd-page .cat-tile-media img{transition:none;}
-    .pd-page a.cat-tile:hover,.pd-page .cat-tile:hover .cat-tile-media img{transform:none;}
+    .pd-page .cat-tile,.pd-page .cat-tile-media img,.pd-page .plp-pkg-banner{transition:none;}
+    .pd-page a.cat-tile:hover,.pd-page .cat-tile:hover .cat-tile-media img,.pd-page .plp-pkg-banner:hover{transform:none;}
   }
 </style>
 </head>
@@ -164,82 +95,48 @@
 <main class="pd-page">
 <div class="wrap">
 
-  <div class="pd-phase-note" id="pdPhaseNote" hidden>
-    <p><strong>Prototype note:</strong> the Package Deals hub is part of the Package Deal, which is Phase 2. In Phase 1 nothing in the cart counts as a rack set or a qualifying accessory, so this page has nothing to show.</p>
-    <button type="button" class="btn btn-outline-deal btn-sm" id="pdPhaseSwitch">Switch to Phase 2</button>
-  </div>
-  <div class="pd-phase-note" id="pdRegionNote" hidden>
-    <p><strong>Prototype note:</strong> there is no UK version of this page yet. It shows the AU copy. Switch the region to AU or NZ in Site Admin to review it properly.</p>
-  </div>
-
-  <div id="pdContent">
-
-  <!-- 1. State bar (filled by pdRender()). role=status so a cart change is announced. -->
+  <!-- Cart state notice (pdRender()): the cart's Package Deal card. Hidden when the cart has
+       neither a rack set nor a qualifying accessory. role=status so a cart change is announced. -->
   <div class="pd-state" id="pdState" role="status" hidden></div>
 
-  <!-- 2. Hero -->
-  <section class="pd-hero" aria-labelledby="pdHeroTitle">
-    <div class="pd-hero-copy">
-      <span class="pd-hero-eyebrow" data-pd-text="heroEyebrow"></span>
-      <h1 id="pdHeroTitle" data-pd-text="heroTitle"></h1>
-      <p class="pd-hero-sub" data-pd-text="heroSub"></p>
-      <div class="pd-hero-ctas" id="pdHeroCtas"></div>
+  <!-- Hero: the contained page hero (Installation, Fit My Vehicle). -->
+  <section class="page-hero">
+    <div class="page-hero-intro">
+      <h1 data-pd-text="heroTitle"></h1>
+      <p data-pd-text="heroSub"></p>
+      <div class="page-hero-ctas" id="pdHeroCtas"></div>
     </div>
-    <div class="plp-pkg-banner-sum" aria-hidden="true">
-      <span class="plp-pkg-banner-item"><img src="../_shared/icons/roof-racks.png" alt=""><span>Roof rack set</span></span>
-      <span class="plp-pkg-banner-op">+</span>
-      <span class="plp-pkg-banner-item"><img src="../_shared/icons/roof-boxes-cargo.png" alt=""><span>Accessory</span></span>
-      <span class="plp-pkg-banner-op">=</span>
+    <div class="page-hero-media pd-hero-media">
+      <img src="../_shared/brands/cruz-hero.jpg" alt="Ford Everest on the beach with a roof rack and an awning" width="1920" height="563" fetchpriority="high">
     </div>
-    <p class="plp-pkg-banner-save" id="pdHeroSave"></p>
   </section>
 
-  <!-- 3. How it works -->
-  <section class="pd-section" id="pdHow" aria-labelledby="pdHowTitle">
-    <h2 id="pdHowTitle">How it works</h2>
-    <p class="pd-section-intro" data-pd-text="howIntro"></p>
-    <ol class="pd-steps" id="pdSteps"></ol>
+  <!-- The PLP Package Deal banner (plp.js plpRenderPackageBanner markup): rack + accessory = saving.
+       Opens the Package Deal drawer, as it does on the listings. -->
+  <div id="pdBanner"></div>
+
+  <section class="cat-tile-section" id="pdHow" tabindex="-1">
+    <h2 class="related-heading" data-pd-text="howTitle"></h2>
+    <p class="section-intro" data-pd-text="howIntro"></p>
+    <ol class="steps steps--deal" id="pdSteps"></ol>
   </section>
 
-  <!-- 4. Qualifying categories: tiles from PD_CATEGORIES (one entry per category). -->
-  <section class="pd-section" id="pdCategories" aria-labelledby="pdCategoriesTitle" tabindex="-1">
-    <h2 id="pdCategoriesTitle">Shop qualifying accessories</h2>
-    <p class="pd-section-intro" data-pd-text="tilesIntro"></p>
+  <section class="cat-tile-section" id="pdCategories" tabindex="-1">
+    <h2 class="related-heading" data-pd-text="tilesTitle"></h2>
+    <p class="section-intro" data-pd-text="tilesIntro"></p>
     <div class="pd-tile-grid" id="pdTiles"></div>
   </section>
 
-  <!-- 5. Entry panels -->
-  <section class="pd-section pd-entry" aria-label="Where to start">
-    <div class="pd-entry-panel">
-      <h2>Already have an accessory in mind?</h2>
-      <p data-pd-text="entryAccessory"></p>
-      <div class="pd-entry-actions"><a class="btn btn-outline-deal" href="#pdCategories" data-pd-scroll>See qualifying accessories</a></div>
-    </div>
-    <div class="pd-entry-panel">
-      <h2>Need a roof rack set?</h2>
-      <p data-pd-text="entryRack"></p>
-      <div class="pd-entry-actions">
-        <a class="btn btn-cta" href="../plp-roof-racks/index.html">Shop roof rack sets</a>
-        <a class="btn btn-outline" href="../fit-my-vehicle/index.html">Fit My Vehicle</a>
-      </div>
-    </div>
-  </section>
+  <section class="cat-tile-section" id="pdExample"></section>
 
-  <!-- 6. Example saving: one real product, every figure from cart.js. -->
-  <section class="pd-section pd-example" id="pdExample" aria-labelledby="pdExampleTitle"></section>
-
-  <!-- 7. FAQs -->
-  <section class="faq-section pd-faq" aria-labelledby="pdFaqTitle">
-    <h2 class="faq-heading" id="pdFaqTitle">Package Deal questions</h2>
+  <section class="faq-section">
+    <h2 class="faq-heading">Frequently Asked Questions</h2>
     <div class="faq-list" id="pdFaq"></div>
     <p class="pd-terms"><a href="#" data-todo-link="Package Deal T&amp;Cs page URL">Package Deal terms and conditions</a></p>
   </section>
-
-  </div><!-- /#pdContent -->
 </div>
 
-<!-- 8. Trust band: the VCLP's. -->
-<section class="vclp-trust-banner" id="pdTrust">
+<section class="vclp-trust-banner">
   <img class="install-photo" src="../_shared/installer.png" alt="" width="740" height="420" loading="lazy">
   <div class="wrap">
     <div class="vclp-trust-inner">
@@ -274,6 +171,14 @@
 // brandRates), rrgPackageDeal() (the cart state), rrgPackageRate() / rrgPackageSaving() (per
 // product). Nothing here hard-codes a % or a $ figure.
 
+// The Package Deal is Phase 2, so this page is too: opened in Phase 1 it switches to Phase 2 with
+// the same ?phase=2 link param every Marc review link uses (session-state.js).
+if (!rrgPackageOn()) {
+  const u = new URL(location.href);
+  u.searchParams.set('phase', '2');
+  location.replace(u.href);
+}
+
 // ---- Qualifying categories: ONE entry per tile. Adding a category = adding one entry. ----
 //   label        tile title
 //   pkgCategory  cart.js package category (RRG_PACKAGE_DEAL.qualifying key)
@@ -294,17 +199,16 @@ const PD_CATEGORIES = [
 const PD_FILTER_PARAM = 'package_deal=1';
 
 // The example saving product: the real CRUZ Easy 430 from the Roof Boxes PLP (ROOF_BOX_PRODUCTS
-// rb1), the same object cart.js already uses for its Package Deal demo cart.
+// rb1), the same object cart.js already uses for its Package Deal demo cart. Also the product the
+// banner opens the drawer for.
 const PD_EXAMPLE = RRG_DEMO_CART_ITEMS.roofBox;
 
-
 // ---- Copy: every string in one place, per region. {rate} = the rate label from cart.js,
-// {save} = a $ saving worked out from the cart, {name} = a product name. NZ reuses the layout:
-// only store wording (and currency, which follows the region) changes. No UK version yet.
+// {save} = a $ saving from the cart, {name} = a product name. NZ reuses the layout: only store
+// wording (and currency, which follows the region) changes. No UK version.
 const PD_COPY = {
   AU: {
-    heroEyebrow: 'Package Deals',
-    heroTitle: 'Roof rack + accessory: buy both and save',
+    heroTitle: 'Roof Rack + Accessory Package Deals',
     heroSub: 'Buy a complete roof rack set and a qualifying accessory in the same order and save {rate} on the accessory. Start with either one, the saving comes off in your cart.',
     ctaRackFirst: 'Start with a roof rack set',
     ctaAccessoryFirst: 'Start with an accessory',
@@ -312,22 +216,23 @@ const PD_COPY = {
     ctaFindRack: 'Find a roof rack set',
     ctaViewCart: 'View cart',
     howItWorks: 'How it works',
+    bannerEyebrow: 'Roof rack + accessory',
+    bannerSub: 'Save {rate} on any qualifying accessory bought with a roof rack set',
+    howTitle: 'How It Works',
     howIntro: 'It works in either order. Some people add the rack first and shop accessories after, others pick the roof box first and add the rack later.',
     steps: [
-      ['Add one', 'Add a complete roof rack set or a qualifying accessory to your cart. Either one can go first.'],
-      ['Add the other', 'Add the other one to the same order. Any brand of rack set works with any qualifying accessory.'],
-      ['Save in your cart', 'The {rate} saving comes off the accessory automatically. Your roof rack set stays at its normal price.']
+      ['Add One', 'Add a complete roof rack set or a qualifying accessory to your cart. Either one can go first.'],
+      ['Add the Other', 'Add the other one to the same order. Any brand of rack set works with any qualifying accessory.'],
+      ['Save in Your Cart', 'The {rate} saving comes off the accessory automatically. Your roof rack set stays at its normal price.']
     ],
+    tilesTitle: 'Shop Qualifying Accessories',
     tilesIntro: 'Each category opens filtered to the products that qualify.',
-    entryAccessory: 'Pick it from the categories above and add it to your cart. We\'ll show you what you save once a roof rack set is in the same order.',
-    entryRack: 'Find the complete roof rack set that fits your vehicle, then add a qualifying accessory to save on it.',
-    stateRack: 'You\'ve got a roof rack set in your cart. Add any accessory below to save {rate}.',
-    stateAccessory: 'You\'ve got the <strong>{name}</strong> in your cart. Add a complete roof rack set to save <strong>{save}</strong> on {it}.',
-    stateBoth: '<strong>{dealName} unlocked.</strong> You\'re saving <strong>{save}</strong> on your {label}.',
-    exampleTitle: 'What you could save',
-    exampleBody: 'One real roof box at today\'s price. The {pct} comes off the price you pay, so it stacks on a sale price.',
-    exampleNote: 'Prices and the saving are worked out the same way as your cart.',
-    trustLine: 'Expert advice and fitting at 35+ stores nationwide.',
+    stateRack: 'You\'ve got a roof rack set in your cart. Add any qualifying accessory below and save {rate} on it.',
+    stateAccessory: 'Add a complete roof rack set to this order and save <b>{save}</b> on the <b>{name}</b> in your cart.',
+    stateBoth: 'You\'re saving <b>{save}</b> on your {label} because there\'s a roof rack set in this order.',
+    exampleTitle: 'What You Could Save',
+    exampleIntro: 'One of our roof boxes at today\'s price. The {pct} comes off the price you pay, so it stacks on a sale price.',
+    trustLine: 'Expert advice and fitting at 36 stores nationwide.',
     faq: [
       { q: 'Do I need to buy the rack first?', a: 'No. Add the roof rack set and the accessory in either order. The saving applies as soon as both are in the same order.' },
       { q: 'What counts as a complete roof rack set?', a: 'A set of roof bars or a platform with everything needed to fit it to your vehicle. Tracks, brackets, leg packs, fitting kits and spares on their own don\'t count.' },
@@ -345,7 +250,7 @@ const pdCopy = () => PD_COPY[typeof currentRegion === 'string' && PD_COPY[curren
 const pdFill = (s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 
 // The rate for general copy, from RRG_PACKAGE_DEAL via cart.js helpers. One rate everywhere = "10%";
-// brand rates on top = "up to 15%" (the PLP banner's wording). No ranges with dashes.
+// brand rates on top = "up to 15%" (the PLP banner's wording).
 function pdRateLabel() {
   const lo = rrgPctLabel(RRG_PACKAGE_DEAL.defaultRate), hi = rrgPackageRateMax();
   return lo === hi ? lo : `up to ${hi}`;
@@ -363,43 +268,53 @@ function pdState(deal = rrgPackageDeal()) {
 
 const pdHref = cat => cat.href === '#' ? '#' : RRG_PROTO + cat.href + (cat.href.includes('?') ? '&' : '?') + PD_FILTER_PARAM;
 
-const PD_ICON_TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>';
-
+// The notice: the cart's Package Deal card (rrgNoticeCardHTML). 'deal' until both are in the cart,
+// then 'deal-applied' (tick) with "Package Deal applied", the cart's wording.
 function pdRenderState(state, deal, c) {
-  const bar = document.getElementById('pdState');
-  if (state === 'empty') { bar.hidden = true; bar.innerHTML = ''; return; }
-  let text = '', action = '';
-  if (state === 'rack') {
-    text = pdFill(c.stateRack, { rate: pdRateLabel() });
-  } else if (state === 'accessory') {
-    const first = deal.accessories[0];
-    const name = rrgEsc(rrgShortName(first.name)) + (deal.accessories.length > 1 ? ` and ${deal.accessories.length - 1} more` : '');
-    text = pdFill(c.stateAccessory, { name, save: rrgMoney(deal.potential), it: deal.accessories.length > 1 ? 'them' : 'it' });
-  } else {
-    text = pdFill(c.stateBoth, { dealName: RRG_PACKAGE_DEAL.name, save: rrgMoney(deal.discount), label: rrgPackageLinesLabel(deal.matched) });
-    action = `<a class="btn btn-cta" href="../cart/index.html">${c.ctaViewCart}</a>`;
-  }
-  bar.innerHTML = `${state === 'both' ? PD_ICON_TICK : RRG_PACKAGE_ICON}<span class="pd-state-text">${text}</span>${action}`;
-  bar.hidden = false;
+  const box = document.getElementById('pdState');
+  if (state === 'empty') { box.hidden = true; box.innerHTML = ''; return; }
+  let body;
+  if (state === 'rack') body = pdFill(c.stateRack, { rate: pdRateLabel() });
+  else if (state === 'accessory') {
+    const name = rrgEsc(rrgShortName(deal.accessories[0].name)) + (deal.accessories.length > 1 ? ` and ${deal.accessories.length - 1} more` : '');
+    body = pdFill(c.stateAccessory, { name, save: rrgMoney(deal.potential) });
+  } else body = pdFill(c.stateBoth, { save: rrgMoney(deal.discount), label: rrgPackageLinesLabel(deal.matched) });
+  const applied = state === 'both';
+  box.innerHTML = rrgNoticeCardHTML(applied ? 'deal-applied' : 'deal', applied ? `${RRG_PACKAGE_DEAL.name} applied` : RRG_PACKAGE_DEAL.name, body, '', 'pd-notice');
+  box.hidden = false;
 }
 
+// Hero buttons follow the cart state (one main action each); "How it works" goes to the section.
 function pdRenderHero(state, c) {
-  document.querySelectorAll('[data-pd-text]').forEach(el => {
-    const k = el.dataset.pdText;
-    if (typeof c[k] === 'string') el.innerHTML = pdFill(c[k], { rate: pdRateLabel() });
-  });
-  const how = `<button type="button" class="link-btn" data-package-open data-package-item="${rrgEsc(JSON.stringify(PD_EXAMPLE))}">${c.howItWorks}</button>`;
   const ctas = {
     empty: `<a class="btn btn-cta" href="../fit-my-vehicle/index.html">${c.ctaRackFirst}</a><a class="btn btn-outline" href="#pdCategories" data-pd-scroll>${c.ctaAccessoryFirst}</a>`,
     rack: `<a class="btn btn-cta" href="#pdCategories" data-pd-scroll>${c.ctaShopAccessories}</a>`,
     accessory: `<a class="btn btn-cta" href="../fit-my-vehicle/index.html">${c.ctaFindRack}</a>`,
     both: `<a class="btn btn-cta" href="../cart/index.html">${c.ctaViewCart}</a>`
   };
-  document.getElementById('pdHeroCtas').innerHTML = ctas[state] + how;
-  // The saving graphic: "Save" / rate, from the config.
-  const save = document.getElementById('pdHeroSave');
-  save.innerHTML = `<small>Save${pdHasRange() ? ' up to' : ''}</small>${rrgPackageRateMax()}`;
-  save.setAttribute('aria-label', `Save ${pdRateLabel()} on the accessory.`);
+  document.getElementById('pdHeroCtas').innerHTML = ctas[state] + `<a class="page-hero-textlink" href="#pdHow" data-pd-scroll>${c.howItWorks}</a>`;
+}
+
+// The PLP Package Deal banner, same markup as plp.js plpRenderPackageBanner(): photo | copy |
+// rack + accessory = | saving. Clicking it opens the Package Deal drawer.
+function pdRenderBanner(c) {
+  const rate = pdRateLabel();
+  document.getElementById('pdBanner').innerHTML = `
+    <aside class="plp-pkg-banner" role="button" tabindex="0" data-package-open data-package-item="${rrgEsc(JSON.stringify(PD_EXAMPLE))}" aria-label="${RRG_PACKAGE_DEAL.name}: ${rrgEsc(pdFill(c.bannerSub, { rate }))}">
+      <span class="plp-pkg-banner-photo" style="background-image:url('../_shared/category-tiles/roof-boxes.webp')"></span>
+      <div class="plp-pkg-banner-copy">
+        <span class="plp-pkg-banner-eyebrow">${c.bannerEyebrow}</span>
+        <strong class="plp-pkg-banner-title">${RRG_PACKAGE_DEAL.name}s</strong>
+        <span class="plp-pkg-banner-sub">${pdFill(c.bannerSub, { rate })}</span>
+      </div>
+      <div class="plp-pkg-banner-sum" aria-hidden="true">
+        <span class="plp-pkg-banner-item"><img src="../_shared/icons/roof-racks.png" alt=""><span>${RRG_PACKAGE_CATEGORY_LABEL.rack}</span></span>
+        <span class="plp-pkg-banner-op">+</span>
+        <span class="plp-pkg-banner-item is-text"><span>accessory</span></span>
+        <span class="plp-pkg-banner-op">=</span>
+      </div>
+      <span class="plp-pkg-banner-save"><small>Save${pdHasRange() ? ' up to' : ''}</small>${rrgPackageRateMax()}</span>
+    </aside>`;
 }
 
 function pdRenderSteps(c) {
@@ -414,18 +329,15 @@ function pdRenderTiles() {
     </a>`).join('');
 }
 
+// The drawer's price card (.pkg-product), same rows and colours as the drawer.
 function pdRenderExample(c) {
   const p = PD_EXAMPLE;
-  const rate = rrgPackageRate(p);
   const save = rrgPackageSaving(p);
-  const pct = rrgPctLabel(rate);
+  const pct = rrgPctLabel(rrgPackageRate(p));
   document.getElementById('pdExample').innerHTML = `
-    <div class="pd-example-copy">
-      <h2 id="pdExampleTitle">${c.exampleTitle}</h2>
-      <p>${pdFill(c.exampleBody, { pct })}</p>
-      <p class="pd-example-note">${c.exampleNote}</p>
-    </div>
-    <div class="pkg-product">
+    <h2 class="related-heading">${c.exampleTitle}</h2>
+    <p class="section-intro">${pdFill(c.exampleIntro, { pct })}</p>
+    <div class="pkg-product pd-example-card">
       <img src="${p.image}" alt="${rrgEsc(p.name)}" loading="lazy">
       <div>
         <span class="cart-line-brand">${rrgEsc(p.brand)}</span>
@@ -433,7 +345,7 @@ function pdRenderExample(c) {
         <dl class="pkg-prices">
           ${p.wasPrice && p.wasPrice > p.price ? `<dt>RRP</dt><dd class="pkg-price-rrp"><s>${rrgMoney(p.wasPrice)}</s></dd>` : ''}
           <dt>Our price</dt><dd>${rrgMoney(p.price)}</dd>
-          <dt>With a roof rack set</dt><dd class="pkg-price-deal">${rrgMoney(p.price - save)}</dd>
+          <dt>With a roof rack</dt><dd class="pkg-price-deal">${rrgMoney(p.price - save)}</dd>
         </dl>
         <span class="pkg-save">You save ${rrgMoney(save)} (${pct} off our price)</span>
       </div>
@@ -451,35 +363,40 @@ function pdRenderFaq(c) {
 }
 
 function pdRender() {
-  const on = rrgPackageOn();
-  document.getElementById('pdPhaseNote').hidden = on;
-  document.getElementById('pdContent').hidden = !on;
-  document.getElementById('pdTrust').hidden = !on;
-  document.getElementById('pdRegionNote').hidden = !on || currentRegion !== 'UK';
-  if (!on) return;
+  if (!rrgPackageOn()) return;
   const c = pdCopy();
   const deal = rrgPackageDeal();
   const state = pdState(deal);
   document.documentElement.dataset.pdState = state;
+  document.querySelectorAll('[data-pd-text]').forEach(el => {
+    const k = el.dataset.pdText;
+    if (typeof c[k] === 'string') el.innerHTML = pdFill(c[k], { rate: pdRateLabel() });
+  });
   pdRenderState(state, deal, c);
   pdRenderHero(state, c);
+  pdRenderBanner(c);
   pdRenderSteps(c);
   pdRenderTiles();
   pdRenderExample(c);
   pdRenderFaq(c);
 }
 
-// Scroll to the tiles (respects reduced motion), then move focus there for keyboard users.
+// In-page links (respects reduced motion), then focus the section for keyboard users.
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-pd-scroll]');
   if (!a) return;
+  const target = document.querySelector(a.getAttribute('href'));
+  if (!target) return;
   e.preventDefault();
-  const target = document.getElementById('pdCategories');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   target.focus({ preventScroll: true });
 });
-document.getElementById('pdPhaseSwitch').addEventListener('click', () => window.rrgSetPhase(2));
+// The banner is role="button": Enter / Space open the drawer, as on the PLP.
+document.addEventListener('keydown', e => {
+  const b = e.target.closest && e.target.closest('#pdBanner .plp-pkg-banner');
+  if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); b.click(); }
+});
 
 ['rrg-cart-change', 'rrg-region-change'].forEach(evt => document.addEventListener(evt, pdRender));
 pdRender();

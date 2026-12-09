@@ -1,6 +1,6 @@
 # Package Deals Hub: Developer Brief
 
-*Written 2026-12-09. Prototype: `prototypes/package-deals/index.html` (open it with `?phase=2`: the Package Deal is Phase 2). No screenshots until final handover.*
+*Written 2026-12-09, aligned with the rest of the site the same day. Prototype: `prototypes/package-deals/index.html` (Phase 2, like the rest of the Package Deal: opened in Phase 1 it switches itself with `?phase=2`). No screenshots until final handover.*
 
 ## 1. Project context
 
@@ -8,26 +8,26 @@
 
 **What the deal is:** if the cart has a complete roof rack set and at least one qualifying accessory, the accessory gets the Package Deal discount. The rack set stays at its normal price. It works in either order: rack first, then accessory, or accessory first, then rack. The cart works it out; there are no package SKUs.
 
-**What this page is:** a landing page in the style of the Vehicle Category Landing Page, **not a product category**. It explains the deal and shows one tile per qualifying category. Each tile links to the existing category page filtered to qualifying products, so the normal category never hides anything.
+**What this page is:** a content landing page like Installation and Fit My Vehicle, **not a product category**. It explains the deal and shows one tile per qualifying category. Each tile links to the existing category page filtered to qualifying products, so the normal category never hides anything.
 
-**Reused, not rebuilt:** shared header, footer and breadcrumb row; the VLP category tile (`.cat-tile`); the PLP package banner's rack + accessory = saving graphic (`.plp-pkg-banner-*`, `plp.css`); the Package Deal drawer and its "How it works" (`rrgOpenPackageDrawer()`, `cart.js`); the drawer's price card (`.pkg-product`); the FAQ accordion (`.faq-section`); the VCLP trust band (`.vclp-trust-banner`). Package Deal blue `#0A66C2` (`--rrg-deal`), gold CTA, Barlow Condensed + Lato, 1280px container, the usual 1100 / 900 / 640px breakpoints.
+**Built only from existing components, nothing new:** shared header, footer and breadcrumb row; the contained page hero (`.page-hero`, Installation / Fit My Vehicle); the cart's Package Deal notice card (`rrgNoticeCardHTML()`, `cart.js`); the PLP Package Deal banner (`.plp-pkg-banner`, `plp.css`) and the drawer it opens (`rrgOpenPackageDrawer()`); the numbered steps (`.steps`, Installation's How It Works); the VLP category tile (`.cat-tile`); the drawer's price card (`.pkg-product`); the FAQ accordion (`.faq-section`); the VCLP trust band (`.vclp-trust-banner`). Every section heading is the shared `.related-heading` (40px Barlow Condensed italic), intros are `.section-intro`, the H1 is the site-wide 32px. The only Package Deal blue (`--rrg-deal`) is where those components already use it, plus the step numbers.
 
 ---
 
 ## 2. Page layout, top to bottom
 
 1. **Breadcrumb row:** `Home › Package Deals`.
-2. **State bar** (Section 3). Hidden when the cart is empty.
-3. **Hero** in Package Deal blue: eyebrow, H1, one line of copy, CTAs, a "How it works" link that opens the existing Package Deal drawer, and the rack + accessory = saving graphic. The graphic hides below 1100px; on phones the gold saving block drops under the copy.
-4. **How it works:** 3 steps. 1) add a rack set or a qualifying accessory, either first; 2) add the other; 3) the saving comes off the accessory in the cart, the rack set stays at its normal price.
-5. **Qualifying categories:** the tile grid (Section 4). 4 columns desktop, 2 under 900px, 1 under 400px. No product counts, no prices, no "X qualifying products". Category name + "Shop package deals" only.
-6. **Two entry panels:** "Already have an accessory in mind?" (scrolls to the tiles) and "Need a roof rack set?" (Shop roof rack sets + Fit My Vehicle). No Fit Finder inside any tile.
-7. **Example saving:** one real product (CRUZ Easy 430, from the Roof Boxes PLP) with RRP, our price and the with-a-rack price. The saving is worked out by `rrgPackageSaving()`, not typed in.
-8. **FAQs:** 6 questions (Section 7 has the answers as policy). Ends with a "Package Deal terms and conditions" link to the T&Cs CMS page.
-9. **Trust band:** as on the VCLP: "35+ stores" wording and the same Reviews.io badge (4.3 / 5 from 1,914 reviews), fed from the live Reviews.io widget in production.
+2. **Package Deal notice** (Section 3): the cart's own Package Deal card. Hidden when the cart has neither a rack set nor a qualifying accessory.
+3. **Hero** (`.page-hero`): H1 "Roof Rack + Accessory Package Deals", one paragraph, the state's button(s) (Section 3) and a "How it works" text link to the How It Works section. Photo on the right (Ford Everest with a rack and awning); on phones it drops under the copy.
+4. **Package Deal banner:** the PLP banner, unchanged: photo, "Roof rack + accessory / Package Deals / Save {rate} on any qualifying accessory bought with a roof rack set", rack + accessory =, gold saving. Clicking it (or Enter / Space) opens the Package Deal drawer, as on the listings.
+5. **How It Works** (`.steps`, numbers in Package Deal blue): 1) add a rack set or a qualifying accessory, either first; 2) add the other; 3) the saving comes off the accessory in the cart, the rack set stays at its normal price.
+6. **Shop Qualifying Accessories:** the tile grid (Section 4). 4 columns desktop, 2 under 900px, 1 under 400px. No product counts, no prices. Category name + "Shop package deals" only, styled exactly like the VLP tiles. No Fit Finder in any tile.
+7. **What You Could Save:** one real product (CRUZ Easy 430, from the Roof Boxes PLP) in the drawer's price card: RRP, our price, with a roof rack (red, as in the drawer), "You save". The saving is `rrgPackageSaving()`, not typed in.
+8. **Frequently Asked Questions:** 6 questions (Section 7 has the answers as policy), then a "Package Deal terms and conditions" link to the T&Cs CMS page.
+9. **Trust band:** the VCLP's, with "36 stores nationwide" (the footer's count) and the Reviews.io badge (4.3 / 5 from 1,914 reviews), fed from the live Reviews.io widget in production.
 10. Brands strip, footer.
 
-**Prototype only:** review the four cart states with the Site Admin panel's cart dropdown (Empty / Pioneer platform only / Roof box only / Rack + roof box), as on every other page. The Phase 1 and UK notes don't ship.
+**Prototype only:** review the four cart states with the Site Admin panel's cart dropdown (Empty / Pioneer platform only / Roof box only / Rack + roof box), as on every other page.
 
 ---
 
@@ -35,15 +35,15 @@
 
 The page reads the real cart through `rrgPackageDeal()` (`cart.js`), the same function the cart uses, so the page and the cart can never disagree.
 
-| State | Detected when | State bar | Main hero CTA |
+| State | Detected when | Package Deal notice | Hero button |
 |---|---|---|---|
 | **Empty** | no rack set and no qualifying accessory (other products may be in the cart) | hidden | "Start with a roof rack set" (Fit My Vehicle) + "Start with an accessory" (scrolls to tiles) |
-| **Rack only** | `deal.hasRack` and no `deal.accessories` | "You've got a roof rack set in your cart. Add any accessory below to save {rate}." | "Shop qualifying accessories" (scrolls to tiles) |
-| **Accessory only** | `deal.accessories.length` and no rack | "You've got the {accessory} in your cart. Add a complete roof rack set to save {$ saving} on it." `{$ saving}` = `deal.potential` | "Find a roof rack set" (Fit My Vehicle) |
-| **Both** | rack and accessory | "Package Deal unlocked. You're saving {$} on your {label}." `{$}` = `deal.discount` + "View cart" button | "View cart" |
+| **Rack only** | `deal.hasRack` and no `deal.accessories` | **Package Deal**: "You've got a roof rack set in your cart. Add any qualifying accessory below and save {rate} on it." | "Shop qualifying accessories" (scrolls to tiles) |
+| **Accessory only** | `deal.accessories.length` and no rack | **Package Deal**: "Add a complete roof rack set to this order and save {$} on the {accessory} in your cart." `{$}` = `deal.potential` | "Find a roof rack set" (Fit My Vehicle) |
+| **Both** | rack and accessory | **Package Deal applied** (tick icon): "You're saving {$} on your {label} because there's a roof rack set in this order." `{$}` = `deal.discount`, the cart's wording | "View cart" |
 
 - What counts as a rack or a qualifying accessory is `rrgPackageRole()`: `rack`, `rmp` (qualifying accessory) or nothing. In Magento this is the **package category** product attribute already described in `cart.js` (`RRG_PACKAGE_DEAL` comment).
-- The page re-renders on `rrg-cart-change` (cart edited in another tab or the mini-cart) and on region change. The bar is `role="status"` so a change is announced.
+- The page re-renders on `rrg-cart-change` (cart edited in another tab or the mini-cart) and on region change. The notice wrapper is `role="status"` so a change is announced. One action per state, in the hero only, so there is never a second "View cart".
 - On a cached CMS page, render the state client-side from the customer's quote (customer-data section), not server-side.
 
 ---
@@ -78,11 +78,11 @@ No % or $ is typed into the page. Everything comes from `RRG_PACKAGE_DEAL` and i
 
 ## 6. Magento build notes
 
-- **Page type:** a CMS page (or a small landing template) at `/package-deals`. Hero, steps, panels, FAQ and trust band are static content; the state bar, hero CTAs and example card need a small script reading the cart (Section 3).
+- **Page type:** a CMS page (or a small landing template) at `/package-deals`. Hero, banner, steps, tiles, FAQ and trust band are static content; the notice, hero button and example card need a small script reading the cart (Section 3).
 - **Attributes:** the two Package Deal product attributes already described in `cart.js`: **package category** (rack / roof-box / roof-bike / awning / rooftop-tent / water-snow / none) on every product, and the **rate** on accessories (brand rates as defaults). The `?package_deal=1` filter filters on package category.
 - **Tiles:** one admin-editable list (label, image, category URL, on/off). Adding a category is one row.
 - **Copy:** every string is in `PD_COPY` in the page script, per region (`AU`, `NZ`), so NZ reuses the same layout with NZ currency (follows the store view), NZ imagery and NZ store wording. **No UK version yet.**
-- **Accessibility:** one H1, H2 per section, H3 per step. Tiles are plain links, the FAQ is native `<details>`, visible focus rings on everything, white-on-blue text is 5.7:1, reduced motion turns off tile hover movement and smooth scrolling. Images below the fold lazy-load.
+- **Accessibility:** one H1, H2 per section, H3 per step. Tiles are plain links, the FAQ is native `<details>`, the banner is `role="button"` with Enter / Space, visible focus rings on everything, reduced motion turns off tile hover movement and smooth scrolling. Images below the fold lazy-load.
 - **SEO:** `<title>` "Package Deals: Roof Rack + Accessory", canonical `/package-deals`, BreadcrumbList JSON-LD, and FAQPage JSON-LD built from the same FAQ text as the accordion.
 
 ---
