@@ -27,7 +27,7 @@
 9. **Trust band:** as on the VCLP: "35+ stores" wording and the same Reviews.io badge (4.3 / 5 from 1,914 reviews), fed from the live Reviews.io widget in production.
 10. Brands strip, footer.
 
-**Prototype only:** the dashed "Demo cart" bar at the top (loads a demo cart for each state, plus a "Show future categories" switch) and the Phase 1 / UK notes. None of these ship.
+**Prototype only:** review the four cart states with the Site Admin panel's cart dropdown (Empty / Pioneer platform only / Roof box only / Rack + roof box), as on every other page. The Phase 1 and UK notes don't ship.
 
 ---
 
@@ -53,14 +53,13 @@ The page reads the real cart through `rrgPackageDeal()` (`cart.js`), the same fu
 All tiles come from one array, `PD_CATEGORIES`, in the page script:
 
 ```js
-{ key: 'roof-boxes', label: 'Roof Boxes', pkgCategory: 'roof-box', img: 'roof-boxes', href: 'plp-roof-boxes/index.html', on: true }
+{ key: 'roof-boxes', label: 'Roof Boxes', pkgCategory: 'roof-box', img: 'category-tiles/roof-boxes.webp', href: 'plp-roof-boxes/index.html' }
 ```
 
-- `on: true` = live on the hub. Live now: **Roof Boxes** only.
-- Switched off, shown only with the demo "Show future categories" switch and marked **Example**: Bike Racks, Cargo Bags, Awnings, Roof Top Tents, Water Sports, Snow Sports.
-- **Adding a category = adding one entry** (or, in Magento, one row in whatever list drives the tiles) and switching on its package category in the qualifying list. Nothing else changes.
+- Seven tiles, all live: **Roof Boxes, Bike Racks, Cargo Bags, Awnings, Roof Top Tents, Water Sports, Snow Sports.**
+- **Adding a category = adding one entry** (or, in Magento, one row in whatever list drives the tiles) and switching on its package category in the qualifying list. Removing one = deleting its row. Nothing else changes.
 - Every tile links to the existing category page with **`?package_deal=1`** appended (`&package_deal=1` when the URL already has a query). On the category page this param should filter the listing to products whose package category qualifies, the same as any other layered-navigation filter, and should be a normal removable filter chip. Without the param the category shows everything as today. The prototype PLPs don't apply the filter yet (every roof box in the demo qualifies anyway).
-- Notes: the Bike Racks tile photo is a tow-bar rack; swap for a roof-mounted shot before it goes live. Cargo Bags has no PLP in the prototype, and `cart.js` doesn't count bags as qualifying yet.
+- Bike Racks uses the roof-mounted RockyMounts photo (the PLP package banner's), not the Shop by Category tile, which shows a tow-bar rack. Cargo Bags needs a `cargo-bag` package category in Magento and its category URL (no PLP in the prototype, so its tile links to `#`).
 
 **The live Package Deals category** (currently 5 CRUZ boxes) becomes the Roof Boxes filtered view (`/roof-boxes?package_deal=1`), and the hub takes the **`/package-deals`** URL, with a 301 from the old category URL.
 
@@ -92,7 +91,7 @@ No % or $ is typed into the page. Everything comes from `RRG_PACKAGE_DEAL` and i
 
 1. **Order:** either order. The saving applies as soon as a complete roof rack set and a qualifying accessory are in the same order.
 2. **Complete roof rack set:** a set of roof bars or a platform with everything needed to fit it to the vehicle (package category `rack`). Tracks, brackets, leg packs, fitting kits and spares on their own are never a rack set.
-3. **Qualifying accessories:** roof boxes at launch, more categories added one tile at a time. Brackets, extensions and spares never qualify.
+3. **Qualifying accessories:** roof boxes, bike racks, cargo bags, awnings, roof top tents, water and snow sports carriers. Brackets, extensions and spares never qualify.
 4. **Other promotions:** stacks on sale prices (the % comes off the accessory's current price). Not combinable with discount codes: when a coupon is applied, the Package Deal discount is dropped from the quote, or the coupon is refused, whichever Magento's rule priority makes simpler.
 5. **In store:** same deal at the counter. Store staff apply the same % to the accessory when a rack set is on the same sale.
 6. **Rack removed or returned:** removed from the cart = the accessory goes back to its normal price and the cart shows the potential saving (already built in `cart.js`). Rack set returned after the order = the Package Deal saving is deducted from the refund.

@@ -32,14 +32,6 @@
      rack + accessory = saving graphic (.plp-pkg-banner-*, plp.css), the drawer's .pkg-product
      price card, .faq-section accordion, .vclp-trust-banner. Brief: docs/package-deals/. */
 
-  /* Demo toggle: prototype only, never shipped. */
-  .pd-demo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0 0;padding:10px 14px;border:1px dashed var(--rrg-grey-500);border-radius:var(--radius);background:var(--rrg-bg);font-size:13px;}
-  .pd-demo-label{font-weight:900;text-transform:uppercase;letter-spacing:.04em;font-size:12px;color:var(--rrg-grey-700);}
-  .pd-demo-states{display:flex;flex-wrap:wrap;gap:6px;}
-  .pd-demo-states button{font:inherit;font-weight:700;padding:6px 12px;border:1.5px solid var(--rrg-line-strong);border-radius:999px;background:#fff;color:var(--rrg-text);cursor:pointer;}
-  .pd-demo-states button[aria-pressed="true"]{background:var(--rrg-deal);border-color:var(--rrg-deal);color:#fff;}
-  .pd-demo-future{display:inline-flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;}
-  .pd-demo button:focus-visible,.pd-demo input:focus-visible{outline:3px solid var(--rrg-deal);outline-offset:2px;}
 
 
   /* 1. State bar: hidden in the empty-cart state. Solid Package Deal blue, white text (5.7:1). */
@@ -87,8 +79,6 @@
   .pd-tile-grid .cat-tile-cta{color:var(--rrg-deal);}
   .pd-tile-grid a.cat-tile:hover .cat-tile-cta{color:var(--rrg-deal);text-decoration:underline;}
   .pd-tile-grid a.cat-tile:focus-visible{outline:3px solid var(--rrg-deal);outline-offset:3px;}
-  .pd-tile-example{position:absolute;z-index:2;right:10px;bottom:10px;padding:3px 9px;border-radius:999px;background:#fff;color:var(--rrg-text);font-size:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;}
-  .pd-tile-grid .cat-tile.is-example{border-style:dashed;}
 
   /* 5. Entry panels */
   .pd-entry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
@@ -173,19 +163,6 @@
 
 <main class="pd-page">
 <div class="wrap">
-
-  <!-- Demo toggle: PROTOTYPE ONLY. Loads a demo cart (cart.js RRG_DEMO_CARTS) so each state can
-       be reviewed; the page itself always reads the real cart. Not part of the shipped page. -->
-  <div class="pd-demo" id="pdDemo" aria-label="Prototype demo controls">
-    <span class="pd-demo-label">Demo cart</span>
-    <div class="pd-demo-states" role="group" aria-label="Cart state">
-      <button type="button" data-pd-demo="empty" aria-pressed="false">Empty</button>
-      <button type="button" data-pd-demo="rack" aria-pressed="false">Rack set only</button>
-      <button type="button" data-pd-demo="accessory" aria-pressed="false">Accessory only</button>
-      <button type="button" data-pd-demo="both" aria-pressed="false">Both</button>
-    </div>
-    <label class="pd-demo-future"><input type="checkbox" id="pdDemoFuture"> Show future categories</label>
-  </div>
 
   <div class="pd-phase-note" id="pdPhaseNote" hidden>
     <p><strong>Prototype note:</strong> the Package Deals hub is part of the Package Deal, which is Phase 2. In Phase 1 nothing in the cart counts as a rack set or a qualifying accessory, so this page has nothing to show.</p>
@@ -300,21 +277,19 @@
 // ---- Qualifying categories: ONE entry per tile. Adding a category = adding one entry. ----
 //   label        tile title
 //   pkgCategory  cart.js package category (RRG_PACKAGE_DEAL.qualifying key)
-//   img          photo in _shared/category-tiles/
+//   img          photo, path inside _shared/ (the category tiles; Bike Racks uses the roof-mounted
+//                RockyMounts shot, as the PLP package banner does, since its tile shows a tow-bar rack)
 //   href         the existing category page; ?package_deal=1 is appended (filters it to
 //                qualifying products, so the normal category never hides anything)
-//   on           live on the hub. false = shown only with "Show future categories", marked Example
-// Bike Racks' tile photo is a tow-bar rack (same note as cart.js RRG_PACKAGE_CATEGORY_PLP): swap
-// for a roof-mounted shot before it goes live. Cargo Bags has no PLP in the prototype ('#') and
-// cart.js doesn't count bags as qualifying yet (RRG_PACKAGE_NOT).
+// Cargo Bags has no PLP in the prototype ('#').
 const PD_CATEGORIES = [
-  { key: 'roof-boxes',     label: 'Roof Boxes',     pkgCategory: 'roof-box',     img: 'roof-boxes',     href: 'plp-roof-boxes/index.html',                 on: true },
-  { key: 'bike-racks',     label: 'Bike Racks',     pkgCategory: 'roof-bike',    img: 'bike-racks',     href: 'plp/index.html?attachment=roof-mounting',   on: false },
-  { key: 'cargo-bags',     label: 'Cargo Bags',     pkgCategory: null,           img: 'luggage-bags',   href: '#',                                         on: false },
-  { key: 'awnings',        label: 'Awnings',        pkgCategory: 'awning',       img: 'awnings',        href: 'plp-awnings/index.html',                    on: false },
-  { key: 'roof-top-tents', label: 'Roof Top Tents', pkgCategory: 'rooftop-tent', img: 'roof-top-tents', href: 'plp-roof-top-tents/index.html',             on: false },
-  { key: 'water-sports',   label: 'Water Sports',   pkgCategory: 'water-snow',   img: 'water-sports',   href: 'plp-water-carriers/index.html',             on: false },
-  { key: 'snow-sports',    label: 'Snow Sports',    pkgCategory: 'water-snow',   img: 'snow-sports',    href: 'plp-snow-carriers/index.html',              on: false }
+  { key: 'roof-boxes',     label: 'Roof Boxes',     pkgCategory: 'roof-box',     img: 'category-tiles/roof-boxes.webp',     href: 'plp-roof-boxes/index.html' },
+  { key: 'bike-racks',     label: 'Bike Racks',     pkgCategory: 'roof-bike',    img: 'brands/rockymounts-hero.jpg',        href: 'plp/index.html?attachment=roof-mounting' },
+  { key: 'cargo-bags',     label: 'Cargo Bags',     pkgCategory: 'cargo-bag',    img: 'category-tiles/luggage-bags.webp',   href: '#' },
+  { key: 'awnings',        label: 'Awnings',        pkgCategory: 'awning',       img: 'category-tiles/awnings.webp',        href: 'plp-awnings/index.html' },
+  { key: 'roof-top-tents', label: 'Roof Top Tents', pkgCategory: 'rooftop-tent', img: 'category-tiles/roof-top-tents.webp', href: 'plp-roof-top-tents/index.html' },
+  { key: 'water-sports',   label: 'Water Sports',   pkgCategory: 'water-snow',   img: 'category-tiles/water-sports.webp',   href: 'plp-water-carriers/index.html' },
+  { key: 'snow-sports',    label: 'Snow Sports',    pkgCategory: 'water-snow',   img: 'category-tiles/snow-sports.webp',    href: 'plp-snow-carriers/index.html' }
 ];
 const PD_FILTER_PARAM = 'package_deal=1';
 
@@ -322,8 +297,6 @@ const PD_FILTER_PARAM = 'package_deal=1';
 // rb1), the same object cart.js already uses for its Package Deal demo cart.
 const PD_EXAMPLE = RRG_DEMO_CART_ITEMS.roofBox;
 
-// Demo cart for each state (cart.js RRG_DEMO_CARTS).
-const PD_DEMO_CARTS = { empty: 'empty', rack: 'platformOnly', accessory: 'roofBox', both: 'packageDeal' };
 
 // ---- Copy: every string in one place, per region. {rate} = the rate label from cart.js,
 // {save} = a $ saving worked out from the cart, {name} = a product name. NZ reuses the layout:
@@ -358,7 +331,7 @@ const PD_COPY = {
     faq: [
       { q: 'Do I need to buy the rack first?', a: 'No. Add the roof rack set and the accessory in either order. The saving applies as soon as both are in the same order.' },
       { q: 'What counts as a complete roof rack set?', a: 'A set of roof bars or a platform with everything needed to fit it to your vehicle. Tracks, brackets, leg packs, fitting kits and spares on their own don\'t count.' },
-      { q: 'Which accessories qualify?', a: 'Roof boxes for now. We\'ll add more categories over time, and each category on this page shows only the products that qualify. Brackets, extensions and spares never qualify.' },
+      { q: 'Which accessories qualify?', a: 'Roof boxes, bike racks, cargo bags, awnings, roof top tents, and water and snow sports carriers. Each category on this page shows only the products that qualify. Brackets, extensions and spares never qualify.' },
       { q: 'Does it work with other promotions?', a: 'Yes, it works on sale prices. The saving comes off the accessory\'s current price, so you get the sale price and the Package Deal together. It can\'t be combined with discount codes.' },
       { q: 'Can I use it in store?', a: 'Yes. Buy a complete roof rack set and a qualifying accessory together in any of our stores and the team applies the same saving at the counter.' },
       { q: 'What if I remove the rack from my cart?', a: 'The saving only applies while a roof rack set is in the same order. Remove the rack and the accessory goes back to its normal price, and your cart shows what you\'d save by adding one back. If you return the rack set after your order, the Package Deal saving is taken off your refund.' }
@@ -388,7 +361,6 @@ function pdState(deal = rrgPackageDeal()) {
   return 'empty';
 }
 
-const pdFutureOn = () => { try { return localStorage.getItem('rrgDemo:package-deals:future') === '1'; } catch (e) { return false; } };
 const pdHref = cat => cat.href === '#' ? '#' : RRG_PROTO + cat.href + (cat.href.includes('?') ? '&' : '?') + PD_FILTER_PARAM;
 
 const PD_ICON_TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>';
@@ -435,11 +407,9 @@ function pdRenderSteps(c) {
 }
 
 function pdRenderTiles() {
-  const future = pdFutureOn();
-  const cats = PD_CATEGORIES.filter(cat => cat.on || future);
-  document.getElementById('pdTiles').innerHTML = cats.map(cat => `
-    <a class="cat-tile cat-tile--compact${cat.on ? '' : ' is-example'}" href="${pdHref(cat)}" data-cat="${cat.key}">
-      <span class="cat-tile-media"><img src="../_shared/category-tiles/${cat.img}.webp" alt="" loading="lazy" width="400" height="300"><span class="cat-tile-title">${cat.label}</span>${cat.on ? '' : '<span class="pd-tile-example">Example</span>'}</span>
+  document.getElementById('pdTiles').innerHTML = PD_CATEGORIES.map(cat => `
+    <a class="cat-tile cat-tile--compact" href="${pdHref(cat)}" data-cat="${cat.key}">
+      <span class="cat-tile-media"><img src="../_shared/${cat.img}" alt="" loading="lazy" width="400" height="300"><span class="cat-tile-title">${cat.label}</span></span>
       <span class="cat-tile-cta">Shop package deals<span aria-hidden="true"> ›</span></span>
     </a>`).join('');
 }
@@ -480,11 +450,6 @@ function pdRenderFaq(c) {
     </details>`).join('');
 }
 
-function pdRenderDemo(state) {
-  document.querySelectorAll('[data-pd-demo]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pdDemo === state)));
-  document.getElementById('pdDemoFuture').checked = pdFutureOn();
-}
-
 function pdRender() {
   const on = rrgPackageOn();
   document.getElementById('pdPhaseNote').hidden = on;
@@ -502,7 +467,6 @@ function pdRender() {
   pdRenderTiles();
   pdRenderExample(c);
   pdRenderFaq(c);
-  pdRenderDemo(state);
 }
 
 // Scroll to the tiles (respects reduced motion), then move focus there for keyboard users.
@@ -514,15 +478,6 @@ document.addEventListener('click', e => {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   target.focus({ preventScroll: true });
-});
-// Demo toggle (prototype only).
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-pd-demo]');
-  if (b) rrgCartLoadPreset(PD_DEMO_CARTS[b.dataset.pdDemo]);
-});
-document.getElementById('pdDemoFuture').addEventListener('change', e => {
-  try { localStorage.setItem('rrgDemo:package-deals:future', e.target.checked ? '1' : '0'); } catch (err) {}
-  pdRenderTiles();
 });
 document.getElementById('pdPhaseSwitch').addEventListener('click', () => window.rrgSetPhase(2));
 
