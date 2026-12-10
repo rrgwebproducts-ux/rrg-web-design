@@ -346,7 +346,7 @@ function pdRenderHero(state, deal, c) {
 
   const rackLine = deal.racks[0], accLine = deal.accessories[0];
   const inSlot = (label, line, extra) => `
-    <a class="pd-slot is-in" href="../cart/index.html">
+    <a class="pd-slot is-in" href="../cart/index.html" data-pd-minicart>
       <span class="pd-slot-media"><img src="${rrgEsc(pdImg(line))}" alt="" loading="lazy"></span>
       <span class="pd-slot-tick">${PD_TICK}${c.slotIn}</span>
       <span class="pd-slot-body">
@@ -418,7 +418,7 @@ function pdRenderPacks(c) {
           <ul class="pd-pack-items">${rows}</ul>
           <p class="pd-pack-total"><span>${rack ? c.packTotal : c.packWithRack}</span><strong>${rrgMoney(total)}</strong></p>
           <span class="pkg-save">${pdFill(c.packSave, { save: rrgMoney(save), label: label(acc) })} (${rrgPctLabel(rrgPackageRate(acc))})</span>
-          ${have ? `<a class="btn btn-outline btn-block" href="../cart/index.html">${c.packInCart}</a>`
+          ${have ? `<a class="btn btn-outline btn-block" href="../cart/index.html" data-pd-minicart>${c.packInCart}</a>`
                  : `<button type="button" class="btn btn-cta btn-block" data-pd-add="${i}">${rack ? c.packAdd : c.packAddAcc}</button>`}
         </div>
       </article>`;
@@ -467,6 +467,14 @@ document.addEventListener('click', e => {
   const inCart = new Set(rrgCartGet().lines.map(l => l.sku));
   if (rack && !inCart.has(rack.sku)) rrgCartAdd(rack, { open: false });
   if (!inCart.has(acc.sku)) rrgCartAdd(acc);
+});
+
+// In-cart hero slots and package buttons open the mini-cart drawer rather than leaving the page (href stays as the no-JS fallback).
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-pd-minicart]');
+  if (!a || typeof rrgOpenMiniCart !== 'function') return;
+  e.preventDefault();
+  rrgOpenMiniCart();
 });
 
 // In-page links (respects reduced motion), then focus the section for keyboard users.
