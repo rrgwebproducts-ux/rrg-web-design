@@ -16,8 +16,7 @@ body{margin:0;font-family:'Lato',Arial,Helvetica,sans-serif;color:var(--text);ba
 .top img{height:29px;display:block}
 .wrap{max-width:1360px;margin:0 auto;padding:32px 24px 64px}
 h1,h2{font-family:'Barlow Condensed',Arial,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.01em;margin:0}
-h1{font-size:38px;line-height:1.05}
-h1 + p{margin:6px 0 28px;color:var(--grey)}
+h1{font-size:38px;line-height:1.05;margin-bottom:24px}
 h2{font-size:20px;margin-bottom:14px}
 .grid{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
 .grid>*{min-width:0}
@@ -65,7 +64,7 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
 .steps h2{font-size:17px;margin-bottom:8px}
 .steps ol{margin:0;padding-left:18px;font-size:14px}
 .steps li+li{margin-top:4px}
-.note{font-size:13px;color:var(--grey);margin-top:20px}
+select:disabled{background:var(--bg);color:var(--grey);cursor:not-allowed}
 @media (max-width:900px){.grid,.steps{grid-template-columns:1fr}}
 </style>
 </head>
@@ -73,17 +72,16 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
 <header class="top"><a href="../home/index.html"><img src="../_shared/headerlogo-white.png" alt="Roof Racks Galore"></a></header>
 <main class="wrap">
   <h1>Email signature</h1>
-  <p>One signature for every staff member, in Australia, New Zealand and the UK.</p>
 
   <div class="grid">
     <form class="panel" id="f" autocomplete="off" onsubmit="return false">
       <h2>Your details</h2>
+      <!-- Email first (Brenton 2026-12-10): its domain sets the country (no country picker), and the
+           signature only appears in the preview once it's a company address -->
+      <div class="field" data-req="email"><label for="email">Work email</label><input id="email" type="email" placeholder="name@roofracksgalore.com.au"><div class="err" id="email-err">Enter your Roof Racks Galore or Roof Box Company email address</div></div>
       <div class="field" data-req="name"><label for="name">Full name</label><input id="name" placeholder="e.g. Jordan Smith"><div class="err">Enter your full name</div></div>
       <div class="field" data-req="title"><label for="title">Job title</label><input id="title" placeholder="e.g. Store Manager"><div class="err">Enter your job title</div></div>
       <div class="field"><label for="mobile">Mobile or direct line</label><input id="mobile" placeholder="0400 000 000"><div class="hint">Optional</div></div>
-      <div class="field" data-req="email"><label for="email">Email</label><input id="email" type="email" placeholder="name@roofracksgalore.com.au"><div class="err" id="email-err">Enter your Roof Racks Galore email address</div></div>
-      <div class="field"><span class="label">Country</span>
-        <div class="seg" id="region"><button type="button" data-v="AU" aria-pressed="true">Australia</button><button type="button" data-v="NZ" aria-pressed="false">New Zealand</button><button type="button" data-v="UK" aria-pressed="false">UK</button></div></div>
       <div class="field" data-req="store"><label for="store">Location</label><select id="store"></select><div class="err">Choose your store or team</div></div>
     </form>
 
@@ -112,7 +110,6 @@ input:focus,select:focus{outline:2px solid var(--black);outline-offset:1px;borde
         <div class="panel"><h2>Outlook (web / new)</h2><ol><li>Settings › Account › Signatures</li><li>New signature, paste, Save</li><li>Choose it for new messages and replies/forwards</li></ol></div>
         <div class="panel"><h2>Gmail</h2><ol><li>Settings › See all settings › General</li><li>Signature › Create new, paste</li><li>Pick it for new emails and replies</li><li>Save Changes at the bottom</li></ol></div>
       </div>
-      <p class="note">Tables, inline styles and Arial only, so it holds together in Outlook, Gmail, Apple Mail and on phones.</p>
     </section>
   </div>
 </main>
@@ -185,7 +182,7 @@ const BANNER = {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const tel = s => 'tel:' + s.replace(/[^0-9+]/g, '');
-const state = { region: 'AU', mode: 'light', device: 'desktop' };
+const state = { region: null, mode: 'light', device: 'desktop' };
 // Artwork rendered to PNG from art/source.html (logo, panel background, icons, USP bar pieces,
 // social tiles, spacers). Images, because email can't draw shapes or load the brand font.
 // LIVE (2026-12-07): uploaded by Brenton to the live site and checked byte-for-byte against art/.
@@ -203,6 +200,8 @@ function fillStores() {
   const sel = $('store'); sel.innerHTML = '';
   const add = (parent, v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; parent.appendChild(o); };
   add(sel, '', 'Select your location');
+  sel.disabled = !state.region;
+  if (!state.region) return;
   if (state.region === 'NZ') { add(sel, 'nz', 'Auckland showroom'); add(sel, 'none', 'Office / online (no address)'); return; }
   if (state.region === 'UK') { UK_STORES.forEach((s, i) => add(sel, 'uk:' + i, s.n)); add(sel, 'none', 'Office / online (no address)'); return; }
   // Head office teams (Brenton, 2026-12-07): shown in place of a store name, no address, 1300 number
@@ -382,9 +381,25 @@ function topoCard(d, r, storeName, mainPhone) {
   return html;
 }
 
+// Country comes from the email domain (Brenton 2026-12-10): .com.au = AU, .co.nz = NZ, roofbox.co.uk = UK.
+// No company email yet = no region = no signature in the preview, and Location stays disabled.
+function regionFromEmail(v) {
+  const m = String(v).trim().match(/^[^\s@]+@(roofracksgalore\.com\.au|roofracksgalore\.co\.nz|roofbox\.co\.uk)$/i);
+  return !m ? null : { 'roofracksgalore.com.au': 'AU', 'roofracksgalore.co.nz': 'NZ', 'roofbox.co.uk': 'UK' }[m[1].toLowerCase()];
+}
+function syncRegion() {
+  const r = regionFromEmail($('email').value);
+  if (r === state.region) return;
+  state.region = r;
+  fillStores();
+}
+
 function render() {
-  const sig = $('sig'); sig.innerHTML = signature(data());
-  updateCopy(false); // e.g. switching country resets Location, so re-check what's still missing
+  syncRegion();
+  const sig = $('sig');
+  if (!state.region) { sig.innerHTML = ''; sig.style.transform = ''; sig.parentNode.style.height = ''; updateCopy(false); return; }
+  sig.innerHTML = signature(data());
+  updateCopy(false); // a new email domain resets Location, so re-check what's still missing
   // Tablet/phone: the signature reflows to the screen width. Only if something is still wider
   // than the screen, scale it down to fit, as phone mail apps do.
   const wrap = sig.parentNode; sig.style.transform = ''; sig.style.width = ''; wrap.style.height = '';
@@ -405,14 +420,6 @@ function seg(id, key, after) {
     render();
   });
 }
-seg('region', 'region', () => {
-  fillStores();
-  const e = $('email');
-  const B = BRAND[state.region];
-  e.value = e.value.replace(/@(roofracksgalore\.(com\.au|co\.nz)|roofbox\.co\.uk)$/i, '@' + B.domain);
-  e.placeholder = 'name@' + B.domain;
-  $('email-err').textContent = 'Enter your ' + B.company + ' email address';
-});
 seg('device', 'device', () => { const fr = $('email-frame'); fr.classList.toggle('phone', state.device === 'phone'); fr.classList.toggle('tablet', state.device === 'tablet'); });
 seg('mode', 'mode', () => $('email-frame').classList.toggle('dark', state.mode === 'dark'));
 $('f').addEventListener('input', render);
