@@ -23,99 +23,136 @@
 <link rel="stylesheet" href="../_shared/footer.css">
 <link rel="stylesheet" href="../_shared/campaign.css">
 <style>
-  /* ===== Package Deals hub (2026-12-09, reworked 2026-12-10) =====
+  /* ===== Package Deals hub (2026-12-09, reworked 2026-12-10, design fixes 2026-12-11) =====
      A landing page, not a product category. The deal itself is the hero: rack + accessory = saving,
      each half a card that is an entry point and shows the cart state. Every figure comes from
      cart.js (RRG_PACKAGE_DEAL, rrgPackageDeal(), rrgPackageRate(), rrgPackageSaving()).
-     Everything below the hero is shared components: .steps (Installation's How It Works),
-     .cat-tile (VLP, with the feature tile), .faq-section, .vclp-trust-banner. Section headings are
+     Everything below the hero is shared components: .cat-tile (VLP, with the feature tile),
+     .steps (Installation's How It Works, as a compact strip here), .faq-section, .vclp-trust-banner. Section headings are
      the shared .related-heading. The blue hero (.pd-hero) and the package cards (.pd-pack) are the
      only page-local components. Brief: docs/package-deals/. */
 
-  /* ---- Deal hero: Package Deal blue, the PLP banner's language (yellow saving
-     badge, white rack/accessory slots, round +/= operators) at hero size. ---- */
-  .pd-hero{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:40px;align-items:center;margin:12px 0 0;padding:40px;border-radius:var(--radius);background:var(--rrg-deal);color:#fff;}
-  .pd-hero h1{margin:0 0 14px;color:#fff;}
-  .pd-hero-sub{margin:0 0 16px;font-size:16px;line-height:1.6;color:rgba(255,255,255,.92);}
+  /* ---- Deal hero: Package Deal blue. Left: eyebrow, benefit headline, cart-state sub line and
+     one gold button (plus an outline-white one only when the cart is empty, so either order has
+     a way in). Right: one graphic, [rack] + [accessory] = [saving], in the PLP package banner's
+     language (white slots with the category icons, round +/= operators, yellow saving block).
+     The slots are not links: the buttons are the actions. ---- */
+  .pd-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:center;margin:12px 0 0;padding:48px;border-radius:var(--radius);background:var(--rrg-deal);color:#fff;}
+  .pd-hero-eyebrow{display:block;margin:0 0 10px;font-family:'Barlow Condensed',Arial,sans-serif;font-size:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85);}
+  .pd-hero h1{margin:0 0 16px;color:#fff;font-size:48px;line-height:1.02;}
+  .pd-hero-sub{max-width:520px;margin:0 0 24px;font-size:17px;line-height:1.55;color:rgba(255,255,255,.92);}
   .pd-hero-sub b{color:#fff;}
-  .pd-hero .page-hero-textlink{color:#fff;}
+  .pd-hero-ctas{display:flex;flex-wrap:wrap;gap:12px;}
+  .pd-hero-ctas .btn{padding:14px 22px;}
+  .pd-hero h1 span{display:block;}
+  .pd-btn-on-deal{background:transparent;border:1.5px solid #fff;color:#fff;}
+  .pd-btn-on-deal:hover{background:#fff;color:var(--rrg-deal);}
+  .pd-hero .btn:focus-visible{outline:3px solid #fff;outline-offset:2px;}
 
-  .pd-sum{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(120px,.7fr);align-items:stretch;gap:12px;}
+  .pd-sum{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:14px;}
   .pd-op{align-self:center;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--rrg-deal);font-size:22px;font-weight:800;line-height:1;}
-  .pd-slot{position:relative;display:flex;flex-direction:column;min-width:0;border-radius:var(--radius);overflow:hidden;background:#fff;color:var(--rrg-text);text-decoration:none;transition:box-shadow var(--t-fast),transform var(--t-fast);}
-  a.pd-slot:hover{box-shadow:0 6px 18px rgba(0,0,0,.25);transform:translateY(-2px);}
-  a.pd-slot:focus-visible{outline:3px solid var(--rrg-cta);outline-offset:2px;}
-  .pd-slot-media{display:block;aspect-ratio:16/10;overflow:hidden;background:var(--rrg-charcoal);}
-  .pd-slot-media img{width:100%;height:100%;object-fit:cover;}
-  .pd-slot.is-in .pd-slot-media{background:#fff;}
-  .pd-slot.is-in .pd-slot-media img{object-fit:contain;padding:10px;}
-  .pd-slot-body{display:flex;flex-direction:column;gap:3px;flex:1;padding:12px 14px 14px;}
-  .pd-slot-label{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--rrg-grey-600);}
-  .pd-slot-title{font-size:15px;line-height:1.35;font-weight:700;}
-  .pd-slot-link{margin-top:auto;padding-top:6px;font-size:14px;font-weight:700;color:var(--rrg-deal);}
-  .pd-slot-tick{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:5px;padding:4px 9px 4px 6px;border-radius:999px;background:var(--rrg-fits);color:#fff;font-size:12px;font-weight:700;}
-  .pd-slot-tick svg{width:14px;height:14px;}
-  .pd-slot-save{font-size:13px;font-weight:700;color:var(--rrg-saving);}
-  .pd-save{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:14px 10px;border-radius:var(--radius);background:var(--rrg-cta);color:var(--rrg-black);font-family:'Barlow Condensed',Arial,sans-serif;font-size:48px;font-weight:700;line-height:1;}
+  .pd-slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0;padding:22px 12px 16px;border-radius:var(--radius);background:#fff;color:var(--rrg-text);text-align:center;}
+  .pd-slot-media{display:grid;place-items:center;width:100%;aspect-ratio:4/3;}
+  .pd-slot-media img{max-width:100%;max-height:100%;object-fit:contain;}
+  .pd-slot-media{position:relative;}
+  .pd-slot-icon{width:78%;}
+  .pd-slot-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
+  .pd-slot.is-in .pd-slot-icon{display:none;}
+  .pd-slot-label{font-size:12px;font-weight:700;line-height:1.25;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;}
+  .pd-slot-tick{position:absolute;top:-11px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:4px;padding:3px 10px 3px 7px;border:2px solid var(--rrg-deal);border-radius:999px;background:#fff;color:var(--rrg-deal);font-size:12px;font-weight:700;white-space:nowrap;}
+  .pd-slot-tick svg{width:13px;height:13px;}
+  .pd-save{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:14px 8px;border-radius:var(--radius);background:var(--rrg-cta);color:var(--rrg-black);font-family:'Barlow Condensed',Arial,sans-serif;font-size:46px;font-weight:700;line-height:1;}
   .pd-save small{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;}
-  .pd-save.is-applied{font-size:34px;}
+  .pd-save.is-applied{font-size:36px;}
 
-  /* How It Works: the shared .steps, numbered in Package Deal blue. */
-  .steps--deal li::before{background:var(--rrg-deal);}
+  /* How It Works: a compact strip (the shared .steps, page-local strip modifier), numbered in
+     Package Deal blue. Supporting content, so it sits under the tiles. */
+  .pd-how{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:32px;padding:22px 28px;border-radius:var(--radius);background:var(--rrg-deal-bg);}
+  .pd-how-title{margin:0;font-size:28px;font-style:italic;line-height:1;}
+  .steps--strip{margin:0;gap:24px;}
+  .steps--strip li{padding:0 0 0 48px;border:0;background:none;}
+  .steps--strip li::before{left:0;top:0;width:34px;height:34px;background:var(--rrg-deal);}
+  .steps--strip h3{margin:0 0 2px;font-size:18px;line-height:1.2;}
+  .steps--strip p{font-size:14px;line-height:1.4;}
 
   /* Qualifying categories: the VLP's .cat-tile with Roof Boxes as the feature tile (2 x 2), so the
-     seven categories fill a 5-column grid with no gap. */
+     seven categories fill a 5-column grid with no gap. CTA text in Package Deal blue. */
   .pd-tile-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;}
   .pd-tile-grid .cat-tile-media{aspect-ratio:4/3;flex:1 1 auto;}
   .pd-tile-grid .cat-tile--feature{grid-column:span 2;grid-row:span 2;}
   .pd-tile-grid .cat-tile--feature .cat-tile-media{aspect-ratio:auto;flex:1 1 auto;min-height:240px;}
+  .pd-tile-grid .cat-tile-cta,.pd-tile-grid a.cat-tile:hover .cat-tile-cta{color:var(--rrg-deal);}
 
-  /* Popular packages: rack + accessory as one buyable card. */
-  .pd-pack-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+  /* Popular packages: rack + accessory as one buyable card. Cut-outs in equal 4:3 boxes; each line
+     priced the same way; a blue Package Deal line under the accessory; the package price as the
+     total (text colour) with the saving straight under it; equal-height cards, totals and buttons
+     aligned along the bottom. */
+  .pd-pack-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch;}
   .pd-pack{display:flex;flex-direction:column;border:1px solid var(--rrg-line);border-radius:var(--radius);background:#fff;overflow:hidden;}
   .pd-pack-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:16px 16px 0;}
-  .pd-pack-pair img{width:100%;aspect-ratio:1/1;object-fit:contain;}
-  .pd-pack-any{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;aspect-ratio:1/1;border:2px dashed var(--rrg-line-strong);border-radius:var(--radius);padding:8px;text-align:center;font-size:13px;font-weight:700;color:var(--rrg-grey-600);}
-.pd-pack-any img{width:70%;aspect-ratio:auto;}
+  .pd-pack-img,.pd-pack-any{display:grid;place-items:center;aspect-ratio:4/3;padding:10px;border-radius:var(--radius);background:#fff;overflow:hidden;}
+  .pd-pack-img{border:1px solid var(--rrg-line-soft);}
+  .pd-pack-img img{width:100%;height:100%;object-fit:contain;}
+  .pd-pack-any{align-content:center;gap:6px;border:2px dashed var(--rrg-line-strong);text-align:center;font-size:13px;font-weight:700;color:var(--rrg-grey-600);}
+  .pd-pack-any img{width:62%;}
   .pd-pack .pd-op{width:28px;height:28px;font-size:18px;background:var(--rrg-deal);color:#fff;}
   .pd-pack-body{display:flex;flex-direction:column;flex:1;padding:14px 16px 16px;}
-  .pd-pack-items{margin:0 0 12px;padding:0;list-style:none;font-size:14px;line-height:1.4;}
-  .pd-pack-items li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--rrg-line-soft);}
+  .pd-pack-items{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.4;}
+  .pd-pack-items li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid var(--rrg-line-soft);}
   .pd-pack-items li span:first-child{min-width:0;}
   .pd-pack-items li span:last-child{white-space:nowrap;font-weight:700;}
   .pd-pack-items s{font-weight:400;color:var(--rrg-grey-500);margin-right:4px;}
-  .pd-pack-total{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 2px;font-weight:700;}
-  .pd-pack-total strong{font-size:22px;color:var(--rrg-red);}
-  .pd-pack .pkg-save{display:block;margin:0 0 14px;}
-  .pd-pack .btn{margin-top:auto;}
+  .pd-pack-items li:has(+ .pd-pack-deal){border-bottom:0;}
+  .pd-pack-items .pd-pack-deal{padding-top:0;font-size:13px;font-weight:700;color:var(--rrg-deal);}
+  .pd-pack-foot{margin-top:auto;padding-top:14px;}
+  .pd-pack-total{display:flex;justify-content:space-between;align-items:baseline;margin:0;font-weight:700;}
+  .pd-pack-total strong{font-size:26px;line-height:1.1;color:var(--rrg-text);}
+  .pd-pack-save{display:block;margin:2px 0 14px;text-align:right;font-size:14px;font-weight:700;color:var(--rrg-deal);}
 
   .pd-terms{margin:16px 0 0;font-size:14px;}
 
   @media (max-width:1100px){
-    .pd-hero{grid-template-columns:1fr;gap:28px;padding:32px;}
+    .pd-hero{grid-template-columns:1fr;gap:32px;padding:36px;}
+    .pd-sum{max-width:640px;}
     .pd-tile-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
     .pd-tile-grid .cat-tile--feature{grid-column:span 2;grid-row:span 1;}
     .pd-tile-grid .cat-tile--feature .cat-tile-media{min-height:0;}
+    .pd-how{grid-template-columns:1fr;gap:16px;}
   }
   @media (max-width:900px){
     .pd-pack-grid{grid-template-columns:1fr;max-width:520px;}
     .pd-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
     .pd-tile-grid .cat-tile--feature .cat-tile-media{aspect-ratio:2/1;}
+    .steps--strip{grid-template-columns:1fr;gap:16px;}
   }
+  /* Phones: copy and button first (above the fold), then the graphic as one compact row. Icons
+     only in the slots (no product photos), the in-cart pill becomes a tick. */
   @media (max-width:640px){
-    .pd-hero{padding:22px 16px;}
-    .pd-sum{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);row-gap:10px;}
-    .pd-sum .pd-op--eq{display:none;}
-    .pd-save{grid-column:1 / -1;flex-direction:row;gap:8px;padding:12px;font-size:32px;}
-    .pd-save small{margin:0;}
-    .pd-save.is-applied{font-size:28px;}
-    .pd-op{width:28px;height:28px;font-size:18px;}
-    .pd-slot-body{padding:10px;}
-    .pd-slot-title{font-size:14px;}
+    .pd-hero{gap:22px;padding:26px 18px;}
+    .pd-hero-eyebrow{font-size:14px;margin-bottom:8px;}
+    .pd-hero h1{font-size:32px;line-height:1.05;margin-bottom:12px;}
+    .pd-hero-sub{font-size:15px;margin-bottom:18px;}
+    .pd-hero-ctas .btn{flex:1 1 100%;min-width:0;padding:14px 10px;font-size:15px;white-space:nowrap;}
+    .pd-sum{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1.1fr);gap:6px;}
+    .pd-op{width:24px;height:24px;font-size:16px;}
+    .pd-slot{gap:4px;padding:10px 4px 8px;}
+    .pd-slot-media{aspect-ratio:2/1;}
+    .pd-slot.is-in .pd-slot-icon{display:block;}
+    .pd-slot-photo{display:none;}
+    .pd-slot-label{font-size:10px;letter-spacing:.02em;white-space:normal;}
+    .pd-slot-tick{top:-8px;left:auto;right:-6px;transform:none;padding:3px;border-width:0;background:var(--rrg-deal);color:#fff;}
+    .pd-slot-tick-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+    .pd-save{padding:8px 4px;font-size:28px;}
+    .pd-save small{font-size:10px;margin-bottom:2px;}
+    .pd-save.is-applied{font-size:24px;}
+    .pd-how{padding:20px 18px;}
+    .pd-how-title{font-size:26px;}
+    .steps--strip li{padding-left:44px;}
+    .steps--strip li::before{width:30px;height:30px;}
   }
   @media (prefers-reduced-motion:reduce){
-    .pd-page .cat-tile,.pd-page .cat-tile-media img,.pd-slot{transition:none;}
-    .pd-page a.cat-tile:hover,.pd-page .cat-tile:hover .cat-tile-media img,a.pd-slot:hover{transform:none;}
+    .pd-page .cat-tile,.pd-page .cat-tile-media img{transition:none;}
+    .pd-page a.cat-tile:hover,.pd-page .cat-tile:hover .cat-tile-media img{transform:none;}
   }
 </style>
 </head>
@@ -141,28 +178,31 @@
 <main class="pd-page">
 <div class="wrap">
 
-  <!-- Deal hero (pdRenderHero()): the copy on the left, the deal on the right as
-       [your roof rack] + [your accessory] = [saving]. Each slot is an entry point until that half
-       is in the cart, then shows a tick and the product. The sub line is role=status so a cart
-       change is announced. -->
+  <!-- Deal hero (pdRenderHero()): eyebrow, benefit headline, the cart-state sub line and button(s)
+       on the left; the deal as one graphic on the right: [your roof rack] + [your accessory] =
+       [saving]. Each slot ticks once that half is in the cart. The sub line is role=status so a
+       cart change is announced. -->
   <section class="pd-hero" aria-labelledby="pdTitle">
     <div class="pd-hero-intro">
+      <span class="pd-hero-eyebrow" data-pd-text="heroEyebrow"></span>
       <h1 id="pdTitle" data-pd-text="heroTitle"></h1>
       <p class="pd-hero-sub" id="pdHeroSub" role="status"></p>
-      <a class="page-hero-textlink" href="#pdHow" data-pd-scroll data-pd-text="howItWorks"></a>
+      <div class="pd-hero-ctas" id="pdHeroCtas"></div>
     </div>
     <div class="pd-sum" id="pdSum"></div>
   </section>
 
-  <section class="cat-tile-section" id="pdHow" tabindex="-1">
-    <h2 class="related-heading" data-pd-text="howTitle"></h2>
-    <ol class="steps steps--deal" id="pdSteps"></ol>
-  </section>
-
+  <!-- The main shopping area: straight under the hero. -->
   <section class="cat-tile-section" id="pdCategories" tabindex="-1">
     <h2 class="related-heading" data-pd-text="tilesTitle"></h2>
     <p class="section-intro" data-pd-text="tilesIntro"></p>
     <div class="pd-tile-grid" id="pdTiles"></div>
+  </section>
+
+  <!-- How It Works: one compact strip, supporting the tiles. -->
+  <section class="cat-tile-section pd-how" id="pdHow" aria-labelledby="pdHowTitle">
+    <h2 class="pd-how-title" id="pdHowTitle" data-pd-text="howTitle"></h2>
+    <ol class="steps steps--strip" id="pdSteps"></ol>
   </section>
 
   <!-- Popular packages (pdRenderPacks()): real rack + accessory pairs for the shopper's vehicle,
@@ -245,7 +285,7 @@ const PD_FILTER_PARAM = 'package_deal=1';
 // DEMO: production picks these per vehicle (best-selling rack sets for the vehicle x best-selling
 // qualifying accessories). Vehicles without demo racks (the vans) get the accessory-only cards.
 const PD_DOME_AWNING = { sku: 'RH32141', brand: 'Rhino-Rack', name: 'Rhino Rack Dome 1300 Awning - 32141', price: 299.00, wasPrice: 427.00,
-  image: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/R/h/Rhino-Rack-32141-Awnings-6._1.jpg', url: 'plp-awnings/index.html', pkgCategory: 'awning' };
+  image: 'https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/240x240/pub/media/catalog/product/3/2/32141_1LHC5X_1.webp', url: 'plp-awnings/index.html', pkgCategory: 'awning' };
 const PD_I = RRG_DEMO_CART_ITEMS;
 const PD_PACKAGES = {
   hilux:  [[PD_I.smartRack, PD_I.roofBox], [PD_I.smartRack, PD_I.proRide], [PD_I.platformKit, PD_DOME_AWNING]],
@@ -258,22 +298,20 @@ const PD_POPULAR_ACCESSORIES = [PD_I.roofBox, PD_I.proRide, PD_DOME_AWNING];
 // NZ reuses the layout: only store wording (and currency, which follows the region) changes.
 const PD_COPY = {
   AU: {
-    heroTitle: 'Roof Rack + Accessory Package Deals',
+    heroEyebrow: 'Package Deals',
+    heroTitle: 'Buy a Roof Rack and Accessory Together, <span>Save {rate}</span>',
     heroSub: {
       empty: 'Buy a complete roof rack set and a qualifying accessory in the same order and save <b>{rate}</b> on the accessory. Start with either one.',
       rack: 'Your roof rack set is in the cart. Add a qualifying accessory and save <b>{rate}</b> on it.',
       accessory: 'Add a complete roof rack set to this order and save <b>{save}</b> on the {name} in your cart.',
       both: 'Package Deal applied. You\'re saving <b>{save}</b> on your {label}.'
     },
-    howItWorks: 'How it works',
+    // Hero buttons by cart state: empty = accessories (gold) + rack (outline white); rack only =
+    // accessories; accessory only = rack; both = view cart (opens the mini-cart).
+    heroCta: { accessories: 'Shop qualifying accessories', rack: 'Find a roof rack set', cart: 'View cart' },
     slotRackLabel: 'Your roof rack',
-    slotRackTitle: { vehicle: 'Roof rack sets that fit your {vehicle}', none: 'A complete roof rack set for your vehicle' },
-    slotRackLink: { vehicle: 'Shop {model} racks', none: 'Find your rack' },
     slotAccLabel: 'Your accessory',
-    slotAccTitle: 'Roof boxes, bike racks, awnings, tents and more',
-    slotAccLink: 'Shop accessories',
     slotIn: 'In your cart',
-    slotViewCart: 'View cart',
     saveLabel: 'Save', saveUpTo: 'Save up to', savingLabel: 'You\'re saving',
     howTitle: 'How It Works',
     steps: [
@@ -288,6 +326,7 @@ const PD_COPY = {
     packAnyRack: 'Any roof rack set',
     packTotal: 'Package price',
     packWithRack: 'With a roof rack',
+    packDealLine: 'With Package Deal, save {save}',
     packSave: 'You save {save} on the {label}',
     packAdd: 'Add package to cart',
     packAddAcc: 'Add to cart',
@@ -327,7 +366,13 @@ function pdState(deal = rrgPackageDeal()) {
 }
 
 const pdHref = cat => cat.href === '#' ? '#' : RRG_PROTO + cat.href + (cat.href.includes('?') ? '&' : '?') + PD_FILTER_PARAM;
-const pdImg = p => p.groupImage || p.image;
+// White-background cut-outs for products whose first catalogue image is a lifestyle shot.
+const PD_CUTOUTS = {
+  'C940-349U': 'https://www.roofracksgalore.com.au/pub/media/catalog/product/c/r/cruz-easy-gloss-black-430-litre-roof-box-940-349u-1b1957dc9c9b.jpg',
+  'RH32141': PD_DOME_AWNING.image
+};
+const pdImg = p => PD_CUTOUTS[p.sku] || p.groupImage || p.image;
+const PD_ARROW = '<span aria-hidden="true">&nbsp;›</span>'; // no-break space keeps the chevron on the last word
 const pdVehicleVars = () => { const v = rrgVehicle(); return v ? { vehicle: v.label, model: rrgVehicleModel(v), key: rrgVehicleGet() } : null; };
 const PD_TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
@@ -344,42 +389,34 @@ function pdRenderHero(state, deal, c) {
   else sub = pdFill(sub, { rate });
   document.getElementById('pdHeroSub').innerHTML = sub;
 
-  const rackLine = deal.racks[0], accLine = deal.accessories[0];
-  const inSlot = (label, line, extra) => `
-    <a class="pd-slot is-in" href="../cart/index.html" data-pd-minicart>
-      <span class="pd-slot-media"><img src="${rrgEsc(pdImg(line))}" alt="" loading="lazy"></span>
-      <span class="pd-slot-tick">${PD_TICK}${c.slotIn}</span>
-      <span class="pd-slot-body">
-        <span class="pd-slot-label">${label}</span>
-        <span class="pd-slot-title">${rrgEsc(rrgShortName(line.groupName || line.name))}</span>
-        ${extra || ''}
-        <span class="pd-slot-link">${c.slotViewCart}<span aria-hidden="true"> ›</span></span>
+  // Buttons: one gold primary per state, plus the outline-white rack button only when the cart is
+  // empty (so the page offers both ways in without the graphic acting as navigation).
+  const rackHref = veh ? rrgVehicleVlpHref(veh.key) : '../fit-my-vehicle/index.html';
+  const btnAcc = cls => `<a class="btn ${cls}" href="#pdCategories" data-pd-scroll>${c.heroCta.accessories}</a>`;
+  const btnRack = cls => `<a class="btn ${cls}" href="${rackHref}">${c.heroCta.rack}</a>`;
+  document.getElementById('pdHeroCtas').innerHTML = {
+    empty: btnAcc('btn-cta') + btnRack('pd-btn-on-deal'),
+    rack: btnAcc('btn-cta'),
+    accessory: btnRack('btn-cta'),
+    both: `<a class="btn btn-cta" href="../cart/index.html" data-pd-minicart>${c.heroCta.cart}</a>`
+  }[state];
+
+  // Graphic: icon slots; once a half is in the cart its slot shows the product cut-out and a tick
+  // (phones keep the icon, see the 640px rule).
+  const slot = (label, icon, line) => `
+    <div class="pd-slot${line ? ' is-in' : ''}">
+      ${line ? `<span class="pd-slot-tick">${PD_TICK}<span class="pd-slot-tick-text">${c.slotIn}</span></span>` : ''}
+      <span class="pd-slot-media">
+        <img class="pd-slot-icon" src="../_shared/icons/${icon}" alt="" width="176" height="78">
+        ${line ? `<img class="pd-slot-photo" src="${rrgEsc(pdImg(line))}" alt="${rrgEsc(rrgShortName(line.groupName || line.name))}" loading="lazy">` : ''}
       </span>
-    </a>`;
-  const rackSlot = rackLine ? inSlot(c.slotRackLabel, rackLine) : `
-    <a class="pd-slot" href="${veh ? rrgVehicleVlpHref(veh.key) : '../fit-my-vehicle/index.html'}">
-      <span class="pd-slot-media"><img src="../_shared/category-tiles/roof-racks.webp" alt="" loading="lazy"></span>
-      <span class="pd-slot-body">
-        <span class="pd-slot-label">${c.slotRackLabel}</span>
-        <span class="pd-slot-title">${pdFill(veh ? c.slotRackTitle.vehicle : c.slotRackTitle.none, veh || {})}</span>
-        <span class="pd-slot-link">${pdFill(veh ? c.slotRackLink.vehicle : c.slotRackLink.none, veh || {})}<span aria-hidden="true"> ›</span></span>
-      </span>
-    </a>`;
-  const accSave = accLine ? `<span class="pd-slot-save">${rrgMoney(rrgPackageSaving(accLine))} off with a rack</span>` : '';
-  const accSlot = accLine ? inSlot(c.slotAccLabel, accLine, state === 'accessory' ? accSave : '') : `
-    <a class="pd-slot" href="#pdCategories" data-pd-scroll>
-      <span class="pd-slot-media"><img src="../_shared/category-tiles/roof-boxes.webp" alt="" loading="lazy"></span>
-      <span class="pd-slot-body">
-        <span class="pd-slot-label">${c.slotAccLabel}</span>
-        <span class="pd-slot-title">${c.slotAccTitle}</span>
-        <span class="pd-slot-link">${c.slotAccLink}<span aria-hidden="true"> ›</span></span>
-      </span>
-    </a>`;
+      <span class="pd-slot-label">${label}</span>
+    </div>`;
   const save = state === 'both'
     ? `<div class="pd-save is-applied"><small>${c.savingLabel}</small>${rrgMoney(deal.discount)}</div>`
     : `<div class="pd-save"><small>${pdHasRange() ? c.saveUpTo : c.saveLabel}</small>${rrgPackageRateMax()}</div>`;
   document.getElementById('pdSum').innerHTML =
-    `${rackSlot}<span class="pd-op" aria-hidden="true">+</span>${accSlot}<span class="pd-op pd-op--eq" aria-hidden="true">=</span>${save}`;
+    `${slot(c.slotRackLabel, 'roof-racks.png', deal.racks[0])}<span class="pd-op" aria-hidden="true">+</span>${slot(c.slotAccLabel, 'roof-boxes-cargo.png', deal.accessories[0])}<span class="pd-op" aria-hidden="true">=</span>${save}`;
 }
 
 function pdRenderSteps(c) {
@@ -390,7 +427,7 @@ function pdRenderTiles() {
   document.getElementById('pdTiles').innerHTML = PD_CATEGORIES.map(cat => `
     <a class="cat-tile ${cat.feature ? 'cat-tile--feature' : 'cat-tile--compact'}" href="${pdHref(cat)}" data-cat="${cat.key}">
       <span class="cat-tile-media"><img src="../_shared/${cat.img}" alt="" loading="lazy" width="400" height="300"><span class="cat-tile-title">${cat.label}</span></span>
-      <span class="cat-tile-cta">Shop package deals<span aria-hidden="true"> ›</span></span>
+      <span class="cat-tile-cta">Shop package deals${PD_ARROW}</span>
     </a>`).join('');
 }
 
@@ -404,22 +441,26 @@ function pdRenderPacks(c) {
   const cards = (packs || PD_POPULAR_ACCESSORIES.map(a => [null, a])).map(([rack, acc], i) => {
     const save = rrgPackageSaving(acc);
     const have = (!rack || inCart.has(rack.sku)) && inCart.has(acc.sku);
-    const rackImg = rack ? `<img src="${rrgEsc(pdImg(rack))}" alt="${rrgEsc(rack.name)}" loading="lazy">` : `<span class="pd-pack-any"><img src="../_shared/icons/roof-racks.png" alt="">${c.packAnyRack}</span>`;
-    const rows = rack
-      ? `<li><span>${rrgEsc(rrgShortName(rack.name))}</span><span>${price(rack)}</span></li>
-         <li><span>${rrgEsc(rrgShortName(acc.name))}</span><span>${price(acc)}</span></li>`
-      : `<li><span>${rrgEsc(rrgShortName(acc.name))}</span><span>${price(acc)}</span></li>`;
+    const box = p => `<span class="pd-pack-img"><img src="${rrgEsc(pdImg(p))}" alt="${rrgEsc(p.name)}" loading="lazy"></span>`;
+    const rackImg = rack ? box(rack) : `<span class="pd-pack-any"><img src="../_shared/icons/roof-racks.png" alt="">${c.packAnyRack}</span>`;
     const total = (rack ? rack.price : 0) + acc.price - save;
+    // The blue Package Deal line goes under the accessory in a rack + accessory card; in an
+    // accessory-only card the total already is that price, so it isn't repeated.
+    const rows = (rack ? `<li><span>${rrgEsc(rrgShortName(rack.name))}</span><span>${price(rack)}</span></li>` : '')
+      + `<li><span>${rrgEsc(rrgShortName(acc.name))}</span><span>${price(acc)}</span></li>`
+      + (rack ? `<li class="pd-pack-deal"><span>${pdFill(c.packDealLine, { save: rrgMoney(save) })}</span><span>${rrgMoney(acc.price - save)}</span></li>` : '');
     return `
       <article class="pd-pack">
-        <div class="pd-pack-pair">${rackImg}<span class="pd-op" aria-hidden="true">+</span><img src="${rrgEsc(pdImg(acc))}" alt="${rrgEsc(acc.name)}" loading="lazy"></div>
+        <div class="pd-pack-pair">${rackImg}<span class="pd-op" aria-hidden="true">+</span>${box(acc)}</div>
         <div class="pd-pack-body">
           <span class="cart-line-brand">${rrgEsc(rack && rack.brand !== acc.brand ? `${rack.brand} + ${acc.brand}` : acc.brand)}</span>
           <ul class="pd-pack-items">${rows}</ul>
-          <p class="pd-pack-total"><span>${rack ? c.packTotal : c.packWithRack}</span><strong>${rrgMoney(total)}</strong></p>
-          <span class="pkg-save">${pdFill(c.packSave, { save: rrgMoney(save), label: label(acc) })} (${rrgPctLabel(rrgPackageRate(acc))})</span>
-          ${have ? `<a class="btn btn-outline btn-block" href="../cart/index.html" data-pd-minicart>${c.packInCart}</a>`
-                 : `<button type="button" class="btn btn-cta btn-block" data-pd-add="${i}">${rack ? c.packAdd : c.packAddAcc}</button>`}
+          <div class="pd-pack-foot">
+            <p class="pd-pack-total"><span>${rack ? c.packTotal : c.packWithRack}</span><strong>${rrgMoney(total)}</strong></p>
+            <span class="pd-pack-save">${pdFill(c.packSave, { save: rrgMoney(save), label: label(acc) })} (${rrgPctLabel(rrgPackageRate(acc))})</span>
+            ${have ? `<a class="btn btn-outline btn-block" href="../cart/index.html" data-pd-minicart>${c.packInCart}</a>`
+                   : `<button type="button" class="btn btn-cta btn-block" data-pd-add="${i}">${rack ? c.packAdd : c.packAddAcc}</button>`}
+          </div>
         </div>
       </article>`;
   });
