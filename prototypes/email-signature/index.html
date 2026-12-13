@@ -276,12 +276,12 @@ function signature(d) {
 // One signature for new emails and replies (Brenton, 2026-12-07). 600 wide since 2026-12-09: wider ones
 // stacked into the phone layout in new Outlook (Brenton's reading pane has ~605px for the message). Every store
 // address fits on one line, plus the USP bar and disclaimer.
-// LAYOUT (2026-12-14): 'fixed' = plain 600px table that holds together in every mail app (Outlook for
-// Mac stripped what the responsive one relies on); phones shrink it to fit. 'responsive' = the
-// previous layout that stacks on phones. ROLLBACK: change the default below to 'responsive', or
-// open the page with ?layout=responsive to compare. (git tag sig-responsive-v1 = last responsive-only version)
-const LAYOUT = new URLSearchParams(location.search).get('layout') || 'fixed';
-const FIXED = LAYOUT !== 'responsive';
+// LAYOUT: 'responsive' (default again since 2026-12-14) = details + logo side by side on desktop, stacked
+// on phones; with the inline-block fallback it held together in Jake's Outlook for Mac test ("Direction 2").
+// 'fixed' = plain 600px table, phones shrink it; in the same test its card and bar came out ~3% wider
+// than the banner, so it's kept only as a fallback: open the page with ?layout=fixed.
+const LAYOUT = new URLSearchParams(location.search).get('layout') || 'responsive';
+const FIXED = LAYOUT === 'fixed';
 
 function topoCard(d, r, storeName, mainPhone) {
   const W = 600;
