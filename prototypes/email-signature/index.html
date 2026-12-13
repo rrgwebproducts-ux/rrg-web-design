@@ -276,6 +276,13 @@ function signature(d) {
 // One signature for new emails and replies (Brenton, 2026-12-07). 600 wide since 2026-12-09: wider ones
 // stacked into the phone layout in new Outlook (Brenton's reading pane has ~605px for the message). Every store
 // address fits on one line, plus the USP bar and disclaimer.
+// LAYOUT (2026-12-14): 'fixed' = plain 600px table that holds together in every mail app (Outlook for
+// Mac stripped what the responsive one relies on); phones shrink it to fit. 'responsive' = the
+// previous layout that stacks on phones. ROLLBACK: change the default below to 'responsive', or
+// open the page with ?layout=responsive to compare. (git tag sig-responsive-v1 = last responsive-only version)
+const LAYOUT = new URLSearchParams(location.search).get('layout') || 'fixed';
+const FIXED = LAYOUT !== 'responsive';
+
 function topoCard(d, r, storeName, mainPhone) {
   const W = 600;
   const B = BRAND[state.region], A = B.sfx ? ART_UK : ART;
@@ -320,7 +327,7 @@ function topoCard(d, r, storeName, mainPhone) {
     + '<tr><td valign="middle" style="text-align:left;padding:' + size.pad + 'px ' + size.gap + 'px ' + size.padBottom + 'px ' + size.gap + 'px;">'
     // Name/title in table cells with the font repeated on a span: Outlook's signature editor drops
     // div styles (Brenton's new-Outlook test showed the name small, in Outlook's own font)
-    +   TABLE + ' width="100%">'
+    +   TABLE + ' width="100%" style="width:100%;">'
     +   '<tr><td style="' + F + 'font-size:' + size.name + 'px;line-height:' + size.nameLh + 'px;font-weight:bold;color:#111111;padding:0;">'
     +     '<span style="' + F + 'font-size:' + size.name + 'px;line-height:' + size.nameLh + 'px;font-weight:bold;color:#111111;">' + esc(d.name || 'Your Name') + '</span></td></tr>'
     +   '<tr><td style="' + F + 'font-size:' + size.role + 'px;line-height:' + size.roleLh + 'px;color:#333333;padding:2px 0 10px;border-bottom:1px solid #9A9A9A;">'
@@ -345,11 +352,33 @@ function topoCard(d, r, storeName, mainPhone) {
     + '<tr><td width="' + PW + '" height="' + panelH + '" align="center" valign="middle" bgcolor="#ffffff" style="width:' + PW + 'px;height:' + panelH + 'px;padding:0;background:#ffffff;font-size:0;line-height:0;vertical-align:middle;">'
     +   '<a href="' + esc(T(r.url, 'logo')) + '" style="' + A_IMG + '"><img src="' + panelImg + '" width="' + PW + '" height="' + PH + '" alt="' + B.company + '" style="display:block;border:0;width:' + PW + 'px;height:' + PH + 'px;margin:0 auto;' + F + 'font-size:16px;font-weight:bold;color:#211E20;"></a>'
     + '</td></tr></table>';
-  let html = TABLE + ' width="' + W + '" bgcolor="#ffffff" style="border-collapse:collapse;width:100%;max-width:' + W + 'px;background:#ffffff;">'
-    + '<tr><td bgcolor="#ffffff" align="center" style="padding:0;background:#ffffff;text-align:center;font-size:0;line-height:0;">'
-    // Details first, then the logo block: on desktop the logo floats right; on a phone it stacks under the details (Brenton)
-    + details + brand
-    + '</td></tr>';
+  let html;
+  if (FIXED) {
+    // FIXED layout (default since 2026-12-14): two plain cells side by side in a 600px table. Only
+    // basic table markup + width/height/padding styles, which every mail app keeps (Outlook for Mac
+    // dropped align, display and max-width). Phones shrink the whole 600px block to fit.
+    const DW = W - PW;
+    html = TABLE + ' width="' + W + '" bgcolor="#ffffff" style="border-collapse:collapse;width:' + W + 'px;min-width:' + W + 'px;background:#ffffff;">'
+      + '<tr><td width="' + DW + '" valign="middle" style="width:' + DW + 'px;text-align:left;vertical-align:middle;padding:' + size.pad + 'px ' + size.gap + 'px ' + size.padBottom + 'px ' + size.gap + 'px;background:#ffffff;">'
+      +   TABLE + ' width="100%" style="width:100%;">'
+      +   '<tr><td style="' + F + 'font-size:' + size.name + 'px;line-height:' + size.nameLh + 'px;font-weight:bold;color:#111111;padding:0;">'
+      +     '<span style="' + F + 'font-size:' + size.name + 'px;line-height:' + size.nameLh + 'px;font-weight:bold;color:#111111;">' + esc(d.name || 'Your Name') + '</span></td></tr>'
+      +   '<tr><td style="' + F + 'font-size:' + size.role + 'px;line-height:' + size.roleLh + 'px;color:#333333;padding:2px 0 10px;border-bottom:1px solid #9A9A9A;">'
+      +     '<span style="' + F + 'font-size:' + size.role + 'px;line-height:' + size.roleLh + 'px;color:#333333;">' + role + '</span></td></tr>'
+      +   '</table>'
+      +   TABLE + ' style="margin-top:10px;">' + contacts + '</table>'
+      + '</td>'
+      + '<td width="' + PW + '" height="' + panelH + '" align="center" valign="middle" bgcolor="#ffffff" style="width:' + PW + 'px;height:' + panelH + 'px;padding:0;background:#ffffff;font-size:0;line-height:0;text-align:center;vertical-align:middle;">'
+      +   '<a href="' + esc(T(r.url, 'logo')) + '" style="' + A_IMG + '"><img src="' + panelImg + '" width="' + PW + '" height="' + PH + '" alt="' + B.company + '" style="display:block;border:0;width:' + PW + 'px;height:' + PH + 'px;margin:0 auto;' + F + 'font-size:16px;font-weight:bold;color:#211E20;"></a>'
+      + '</td></tr>';
+  } else {
+    html = TABLE + ' width="' + W + '" bgcolor="#ffffff" style="border-collapse:collapse;width:100%;max-width:' + W + 'px;background:#ffffff;">'
+      + '<tr><td bgcolor="#ffffff" align="center" style="padding:0;background:#ffffff;text-align:center;font-size:0;line-height:0;">'
+      // Details first, then the logo block: on desktop the logo floats right; on a phone it stacks under the details (Brenton)
+      + details + brand
+      + '</td></tr>';
+  }
+  const cols = FIXED ? ' colspan="2"' : '';
 
   // USP bar in pieces (Brenton 2026-12-07: one scaled image was too small on phones). Each piece is a
   // full-size image (Barlow Condensed baked in, art/source.html) in its own floated table on the
@@ -368,6 +397,22 @@ function topoCard(d, r, storeName, mainPhone) {
   // ~7px on a phone (where the logo panel sits right above the bar). The details have no bottom
   // padding, which keeps the stacked gap between details and logo small on phones.
   // No gap above the bar or above the banner (Brenton 2026-12-09: sharpen it up)
+  if (FIXED) {
+    // FIXED bar: one row of plain cells (USPs, a filler cell, the socials, 10px end gap) = exactly 600px
+    const cell = (file, w, alt, href) => '<td width="' + w + '" height="36" style="width:' + w + 'px;height:36px;padding:0;font-size:0;line-height:0;">'
+      + '<a href="' + esc(href) + '" style="' + A_IMG + '"><img src="' + A + file + '" width="' + w + '" height="36" alt="' + esc(alt) + '" style="display:block;border:0;width:' + w + 'px;height:36px;' + small + 'color:#ffffff;"></a></td>';
+    const used = B.bar[0][1] + B.bar[1][1] + B.bar[2][1] + r.social.length * 32 + 10;
+    const fill = Math.max(1, W - used);
+    html += '<tr><td' + cols + ' bgcolor="#211E20" height="36" style="padding:0;background:#211E20;font-size:0;line-height:0;mso-line-height-rule:exactly;">'
+      + TABLE + ' width="' + W + '" style="border-collapse:collapse;width:' + W + 'px;"><tr>'
+      + cell(B.bar[0][0], B.bar[0][1], p1, T(l1, 'usp-1'))
+      + cell(B.bar[1][0], B.bar[1][1], p2, T(l2, 'usp-2'))
+      + cell(B.bar[2][0], B.bar[2][1], p3, T(l3, 'usp-3'))
+      + '<td width="' + fill + '" style="width:' + fill + 'px;font-size:0;line-height:0;">&nbsp;</td>'
+      + r.social.map(([t, u]) => cell('bar-' + t.toLowerCase() + B.sfx + '.png', 32, t, u)).join('')
+      + '<td width="10" style="width:10px;font-size:0;line-height:0;">&nbsp;</td>'
+      + '</tr></table></td></tr>';
+  } else {
   html += '<tr><td bgcolor="#211E20" height="36" style="padding:0;background:#211E20;font-size:0;line-height:0;mso-line-height-rule:exactly;">'
     // Socials LAST (2026-12-14): where align is dropped (Outlook for Mac) everything runs in code
     // order, so the USPs must come first; where align works, the socials still float right
@@ -376,14 +421,15 @@ function topoCard(d, r, storeName, mainPhone) {
     + piece(B.bar[2][0], B.bar[2][1], p3, T(l3, 'usp-3'))
     + socials
     + '</td></tr>';
+  }
   if (BANNER[state.region]) {  // campaign banner: always included (Brenton 2026-12-07); UK has none until it gets its own image + link
     // Fixed address per region: replace that one file to change every signature's banner
     const b = BANNER[state.region];
-    html += '<tr><td style="padding:0;font-size:0;line-height:0;"><a href="' + esc(T(b.link, 'banner', 'sig-banner')) + '" style="' + A_IMG + '">'
-      + '<img src="' + b.img + '" width="' + W + '" alt="' + esc(b.alt) + '" style="display:block;border:0;width:100%;max-width:' + W + 'px;height:auto;vertical-align:top;' + F + 'font-size:14px;color:#232323;"></a></td></tr>';
+    html += '<tr><td' + cols + ' style="padding:0;font-size:0;line-height:0;"><a href="' + esc(T(b.link, 'banner', 'sig-banner')) + '" style="' + A_IMG + '">'
+      + '<img src="' + b.img + '" width="' + W + '" alt="' + esc(b.alt) + '" style="display:block;border:0;' + (FIXED ? 'width:' + W + 'px;' : 'width:100%;max-width:' + W + 'px;') + 'height:auto;vertical-align:top;' + F + 'font-size:14px;color:#232323;"></a></td></tr>';
   }
   html += '</table>'
-    + '<div style="' + F + 'font-size:10px;line-height:14px;color:#999999;padding:10px 0 0;max-width:' + W + 'px;">This email and any attachments are confidential and intended only for the named recipient. If you received it in error, please tell the sender and delete it.</div>';
+    + '<div style="' + F + 'font-size:10px;line-height:14px;color:#999999;padding:10px 0 0;' + (FIXED ? 'width:' + W + 'px;' : 'max-width:' + W + 'px;') + '">This email and any attachments are confidential and intended only for the named recipient. If you received it in error, please tell the sender and delete it.</div>';
   return html;
 }
 
