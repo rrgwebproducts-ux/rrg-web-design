@@ -276,11 +276,10 @@ function signature(d) {
 // One signature for new emails and replies (Brenton, 2026-12-07). 600 wide since 2026-12-09: wider ones
 // stacked into the phone layout in new Outlook (Brenton's reading pane has ~605px for the message). Every store
 // address fits on one line, plus the USP bar and disclaimer.
-// LAYOUT: 'responsive' (default again since 2026-12-14) = details + logo side by side on desktop, stacked
-// on phones; with the inline-block fallback it held together in Jake's Outlook for Mac test ("Direction 2").
-// 'fixed' = plain 600px table, phones shrink it; in the same test its card and bar came out ~3% wider
-// than the banner, so it's kept only as a fallback: open the page with ?layout=fixed.
-const LAYOUT = new URLSearchParams(location.search).get('layout') || 'responsive';
+// LAYOUT: 'fixed' (default, Brenton's call 2026-12-14) = one 600px table everywhere, phones shrink it,
+// banner / bar / card all line up on the right. 'responsive' = stacks on phones (worked in Jake's Mac test
+// but Brenton didn't like the phone bar): open the page with ?layout=responsive.
+const LAYOUT = new URLSearchParams(location.search).get('layout') || 'fixed';
 const FIXED = LAYOUT === 'fixed';
 
 function topoCard(d, r, storeName, mainPhone) {
@@ -357,9 +356,15 @@ function topoCard(d, r, storeName, mainPhone) {
     // FIXED layout (default since 2026-12-14): two plain cells side by side in a 600px table. Only
     // basic table markup + width/height/padding styles, which every mail app keeps (Outlook for Mac
     // dropped align, display and max-width). Phones shrink the whole 600px block to fit.
-    const DW = W - PW;
-    html = TABLE + ' width="' + W + '" bgcolor="#ffffff" style="border-collapse:collapse;width:' + W + 'px;min-width:' + W + 'px;background:#ffffff;">'
-      + '<tr><td width="' + DW + '" valign="middle" style="width:' + DW + 'px;text-align:left;vertical-align:middle;padding:' + size.pad + 'px ' + size.gap + 'px ' + size.padBottom + 'px ' + size.gap + 'px;background:#ffffff;">'
+    // 2026-12-14 (Jake's Mac, "Direction 3"): the card + bar came out ~17px wider than the banner. No
+    // padding on any cell that has a width now: the details column is spacer 20 + content 280 + spacer 20,
+    // then the 280 logo cell = 600, and table-layout:fixed makes every row follow those four columns.
+    const G = size.gap, CW = W - PW - 2 * G;   // 20 / 280 / 20 / 280
+    const spacer = '<td width="' + G + '" style="width:' + G + 'px;padding:0;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td>';
+    html = TABLE + ' width="' + W + '" bgcolor="#ffffff" style="border-collapse:collapse;table-layout:fixed;width:' + W + 'px;min-width:' + W + 'px;background:#ffffff;">'
+      + '<tr>' + spacer
+      + '<td width="' + CW + '" valign="middle" style="width:' + CW + 'px;padding:0;text-align:left;vertical-align:middle;background:#ffffff;">'
+      + TABLE + ' width="100%" style="width:100%;"><tr><td style="padding:' + size.pad + 'px 0 ' + size.padBottom + 'px 0;text-align:left;">'
       +   TABLE + ' width="100%" style="width:100%;">'
       +   '<tr><td style="' + F + 'font-size:' + size.name + 'px;line-height:' + size.nameLh + 'px;font-weight:bold;color:#111111;padding:0;">'
       +     '<span style="' + F + 'font-size:' + size.name + 'px;line-height:' + size.nameLh + 'px;font-weight:bold;color:#111111;">' + esc(d.name || 'Your Name') + '</span></td></tr>'
@@ -367,7 +372,8 @@ function topoCard(d, r, storeName, mainPhone) {
       +     '<span style="' + F + 'font-size:' + size.role + 'px;line-height:' + size.roleLh + 'px;color:#333333;">' + role + '</span></td></tr>'
       +   '</table>'
       +   TABLE + ' style="margin-top:10px;">' + contacts + '</table>'
-      + '</td>'
+      + '</td></tr></table>'
+      + '</td>' + spacer
       + '<td width="' + PW + '" height="' + panelH + '" align="center" valign="middle" bgcolor="#ffffff" style="width:' + PW + 'px;height:' + panelH + 'px;padding:0;background:#ffffff;font-size:0;line-height:0;text-align:center;vertical-align:middle;">'
       +   '<a href="' + esc(T(r.url, 'logo')) + '" style="' + A_IMG + '"><img src="' + panelImg + '" width="' + PW + '" height="' + PH + '" alt="' + B.company + '" style="display:block;border:0;width:' + PW + 'px;height:' + PH + 'px;margin:0 auto;' + F + 'font-size:16px;font-weight:bold;color:#211E20;"></a>'
       + '</td></tr>';
@@ -378,7 +384,7 @@ function topoCard(d, r, storeName, mainPhone) {
       + details + brand
       + '</td></tr>';
   }
-  const cols = FIXED ? ' colspan="2"' : '';
+  const cols = FIXED ? ' colspan="4"' : '';
 
   // USP bar in pieces (Brenton 2026-12-07: one scaled image was too small on phones). Each piece is a
   // full-size image (Barlow Condensed baked in, art/source.html) in its own floated table on the
@@ -443,6 +449,13 @@ function topoCard(d, r, storeName, mainPhone) {
   }
   html += '</table>'
     + '<div style="' + F + 'font-size:10px;line-height:14px;color:#999999;padding:10px 0 0;' + (FIXED ? 'width:' + W + 'px;' : 'max-width:' + W + 'px;') + '">This email and any attachments are confidential and intended only for the named recipient. If you received it in error, please tell the sender and delete it.</div>';
+  if (FIXED) {
+    // Outlook for Mac also seems to drop cellpadding/cellspacing (default spacing made the old fixed
+    // card wider than the banner), so say it in each table's and cell's own style too.
+    html = html.replace(/<table([^>]*?)style="/g, '<table$1style="border-spacing:0;')
+               .replace(/<td((?:(?!style=)[^>])*)>/g, '<td$1 style="padding:0;">')
+               .replace(/<td([^>]*?)style="(?![^"]*padding)/g, '<td$1style="padding:0;');
+  }
   return html;
 }
 
