@@ -110,7 +110,7 @@ const rrgBnplOk = (p, total) => !RRG_BNPL_LIMITS[p] || total <= RRG_BNPL_LIMITS[
 const RRG_DEMO_CART_ITEMS = {
   platformKit: { sku: 'GP01M1TZZ', brand: 'Rhino-Rack', name: 'Rhino Rack Pioneer 6 Platform Kit — Toyota Hilux N80 (2015–2026), Bare Roof', price: 1893.09, wasPrice: 2137.00,
     image: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/e/7/e775e3debebdc8ba3b70b79f87a0a59466cb68e1b3800433f011a483b3fc2679_1_26.jpg', url: 'vehicle-specific/index.html', fitsVehicle: 'hilux', pkgCategory: 'rack' },
-  // Package Deal demo (2026-10-06): the real CRUZ Easy 430 from the Roof Boxes PLP — CRUZ, so 15%.
+  // Package Deal demo (2026-10-06): the real CRUZ Easy 430 from the Roof Boxes PLP (was CRUZ 15%; flat 10% since 2026-12-14).
   roofBox: { sku: 'C940-349U', brand: 'CRUZ', name: 'Cruz Easy Gloss Black 430 litre Roof Box - 940-349U', price: 499.00, wasPrice: 699.00, pdp: 'https://www.roofracksgalore.com.au/cruz-roof-box-easy-430n-anthracite-glossy-940-349u',
     image: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/c/r/cruz-easy-gloss-black-430-litre-roof-box-940-349u-view-6.jpg', url: 'plp-roof-boxes/index.html', pkgCategory: 'roof-box' },
   // A Thule bar rack (real live listing, 2026-10-06) — the Thule Motion 3 L shows as compatible
@@ -245,7 +245,9 @@ const rrgIsFittable = line => /rack|bar\b|bars\b|platform|backbone|roof box|awni
 const RRG_PACKAGE_DEAL = {
   name: 'Package Deal',     // customer-facing name (may change, Brenton 2026-10-06)
   defaultRate: 0.10,
-  brandRates: { CRUZ: 0.15 },
+  // Flat 10% for now (Brenton 2026-12-14: Graham has 10% set in Rackit; the final rate isn't
+  // decided). Brand rates go here, e.g. { CRUZ: 0.15 }, and every surface picks them up.
+  brandRates: {},
   // Which RMP categories qualify. Roof boxes first (2026-10-06); the rest switched on the same day
   // with their PLPs (Brenton). water-snow = kayak, SUP & surfboard, ski and snowboard carriers.
   // Never: brackets, extensions, accessories, spares, tie-downs, soft racks, load assist.

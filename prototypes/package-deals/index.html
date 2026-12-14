@@ -23,47 +23,40 @@
 <link rel="stylesheet" href="../_shared/footer.css">
 <link rel="stylesheet" href="../_shared/campaign.css">
 <style>
-  /* ===== Package Deals hub (2026-12-09, reworked 2026-12-10, design fixes 2026-12-11) =====
-     A landing page, not a product category. The deal itself is the hero: rack + accessory = saving,
-     each half a card that is an entry point and shows the cart state. Every figure comes from
-     cart.js (RRG_PACKAGE_DEAL, rrgPackageDeal(), rrgPackageRate(), rrgPackageSaving()).
-     Everything below the hero is shared components: .cat-tile (VLP, with the feature tile),
-     .steps (Installation's How It Works, as a compact strip here), .faq-section, .vclp-trust-banner. Section headings are
-     the shared .related-heading. The blue hero (.pd-hero) and the package cards (.pd-pack) are the
-     only page-local components. Brief: docs/package-deals/. */
+  /* ===== Package Deals hub (2026-12-09; reworked 2026-12-10; design fixes 2026-12-11; Marc
+     review 2026-12-14) =====
+     A landing page, not a product category. Static blue hero (the offer in two parts: buy a rack
+     set, get {rate} off the accessory), the qualifying category tiles, How It Works, then a
+     "picks" section that follows the cart: whatever is in it shows ONCE, then three single
+     products that complete or extend the deal. Every figure comes from cart.js (RRG_PACKAGE_DEAL,
+     rrgPackageDeal(), rrgPackageRate(), rrgPackageSaving()) and the picks reuse its demo data
+     (rrgPackageAccessoriesFor(), RRG_PACKAGE_RACKS, RRG_PACKAGE_ACCESSORIES).
+     Shared components below the hero: .cat-tile (VLP, with the feature tile), .steps (as a compact
+     strip), .product-card (the PDP related-product card), .faq-section, .vclp-trust-banner. Section
+     headings are the shared .related-heading. The hero (.pd-hero) and the in-cart strip
+     (.pd-incart) are the only page-local components. Brief: docs/package-deals/. */
 
-  /* ---- Deal hero: Package Deal blue. Left: eyebrow, benefit headline, cart-state sub line and
-     one gold button (plus an outline-white one only when the cart is empty, so either order has
-     a way in). Right: one graphic, [rack] + [accessory] = [saving], in the PLP package banner's
-     language (white slots with the category icons, round +/= operators, yellow saving block).
-     The slots are not links: the buttons are the actions. ---- */
-  .pd-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:center;margin:12px 0 0;padding:48px;border-radius:var(--radius);background:var(--rrg-deal);color:#fff;}
-  .pd-hero-eyebrow{display:block;margin:0 0 10px;font-family:'Barlow Condensed',Arial,sans-serif;font-size:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85);}
-  .pd-hero h1{margin:0 0 16px;color:#fff;font-size:48px;line-height:1.02;}
-  .pd-hero-sub{max-width:520px;margin:0 0 24px;font-size:17px;line-height:1.55;color:rgba(255,255,255,.92);}
+  /* ---- Hero: Package Deal blue, static. Left: eyebrow, the offer as the H1, a cart-state sub line
+     and one gold button (plus an outline-white one only when the cart is empty, so either order
+     has a way in). Right: one accessory cut-out on white with the yellow {rate} OFF block over it.
+     No cart items here: the picks section shows them, once. ---- */
+  .pd-hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px;align-items:center;margin:12px 0 0;padding:36px 40px;border-radius:var(--radius);background:var(--rrg-deal);color:#fff;}
+  .pd-hero-eyebrow{display:block;margin:0 0 8px;font-family:'Barlow Condensed',Arial,sans-serif;font-size:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85);}
+  .pd-hero h1{margin:0 0 12px;color:#fff;font-size:46px;line-height:1.02;}
+  .pd-hero h1 span{display:block;}
+  .pd-hero-sub{max-width:560px;margin:0 0 20px;font-size:17px;line-height:1.5;color:rgba(255,255,255,.92);}
   .pd-hero-sub b{color:#fff;}
   .pd-hero-ctas{display:flex;flex-wrap:wrap;gap:12px;}
   .pd-hero-ctas .btn{padding:14px 22px;}
-  .pd-hero h1 span{display:block;}
   .pd-btn-on-deal{background:transparent;border:1.5px solid #fff;color:#fff;}
   .pd-btn-on-deal:hover{background:#fff;color:var(--rrg-deal);}
   .pd-hero .btn:focus-visible{outline:3px solid #fff;outline-offset:2px;}
-
-  .pd-sum{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:14px;}
-  .pd-op{align-self:center;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--rrg-deal);font-size:22px;font-weight:800;line-height:1;}
-  .pd-slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0;padding:22px 12px 16px;border-radius:var(--radius);background:#fff;color:var(--rrg-text);text-align:center;}
-  .pd-slot-media{display:grid;place-items:center;width:100%;aspect-ratio:4/3;}
-  .pd-slot-media img{max-width:100%;max-height:100%;object-fit:contain;}
-  .pd-slot-media{position:relative;}
-  .pd-slot-icon{width:78%;}
-  .pd-slot-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
-  .pd-slot.is-in .pd-slot-icon{display:none;}
-  .pd-slot-label{font-size:12px;font-weight:700;line-height:1.25;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;}
-  .pd-slot-tick{position:absolute;top:-11px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:4px;padding:3px 10px 3px 7px;border:2px solid var(--rrg-deal);border-radius:999px;background:#fff;color:var(--rrg-deal);font-size:12px;font-weight:700;white-space:nowrap;}
-  .pd-slot-tick svg{width:13px;height:13px;}
-  .pd-save{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:14px 8px;border-radius:var(--radius);background:var(--rrg-cta);color:var(--rrg-black);font-family:'Barlow Condensed',Arial,sans-serif;font-size:46px;font-weight:700;line-height:1;}
-  .pd-save small{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;}
-  .pd-save.is-applied{font-size:36px;}
+  .pd-hero-visual{position:relative;height:230px;border-radius:var(--radius);background:#fff;}
+  .pd-hero-visual img{position:absolute;top:18px;right:18px;bottom:18px;left:120px;width:calc(100% - 138px);height:calc(100% - 36px);object-fit:cover;} /* the cut-out is a square with wide white margins: cover crops the white, not the box */
+  .pd-save{position:absolute;left:-22px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;justify-content:center;align-items:center;width:128px;padding:14px 8px;border-radius:var(--radius);background:var(--rrg-cta);color:var(--rrg-black);box-shadow:0 6px 18px rgba(0,0,0,.18);font-family:'Barlow Condensed',Arial,sans-serif;font-size:54px;font-weight:700;line-height:.95;text-align:center;}
+  .pd-save small{font-size:14px;font-weight:700;letter-spacing:.04em;line-height:1.15;text-transform:uppercase;}
+  .pd-save small:first-child{margin-bottom:4px;}
+  .pd-save small:last-child{margin-top:4px;}
 
   /* How It Works: a compact strip (the shared .steps, page-local strip modifier), numbered in
      Package Deal blue. Supporting content, so it sits under the tiles. */
@@ -83,76 +76,67 @@
   .pd-tile-grid .cat-tile--feature .cat-tile-media{aspect-ratio:auto;flex:1 1 auto;min-height:240px;}
   .pd-tile-grid .cat-tile-cta,.pd-tile-grid a.cat-tile:hover .cat-tile-cta{color:var(--rrg-deal);}
 
-  /* Popular packages: rack + accessory as one buyable card. Cut-outs in equal 4:3 boxes; each line
-     priced the same way; a blue Package Deal line under the accessory; the package price as the
-     total (text colour) with the saving straight under it; equal-height cards, totals and buttons
-     aligned along the bottom. */
-  .pd-pack-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch;}
-  .pd-pack{display:flex;flex-direction:column;border:1px solid var(--rrg-line);border-radius:var(--radius);background:#fff;overflow:hidden;}
-  .pd-pack-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:16px 16px 0;}
-  .pd-pack-img,.pd-pack-any{display:grid;place-items:center;aspect-ratio:4/3;padding:10px;border-radius:var(--radius);background:#fff;overflow:hidden;}
-  .pd-pack-img{border:1px solid var(--rrg-line-soft);}
-  .pd-pack-img img{width:100%;height:100%;object-fit:contain;}
-  .pd-pack-any{align-content:center;gap:6px;border:2px dashed var(--rrg-line-strong);text-align:center;font-size:13px;font-weight:700;color:var(--rrg-grey-600);}
-  .pd-pack-any img{width:62%;}
-  .pd-pack .pd-op{width:28px;height:28px;font-size:18px;background:var(--rrg-deal);color:#fff;}
-  .pd-pack-body{display:flex;flex-direction:column;flex:1;padding:14px 16px 16px;}
-  .pd-pack-items{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.4;}
-  .pd-pack-items li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid var(--rrg-line-soft);}
-  .pd-pack-items li span:first-child{min-width:0;}
-  .pd-pack-items li span:last-child{white-space:nowrap;font-weight:700;}
-  .pd-pack-items s{font-weight:400;color:var(--rrg-grey-500);margin-right:4px;}
-  .pd-pack-items li:has(+ .pd-pack-deal){border-bottom:0;}
-  .pd-pack-items .pd-pack-deal{padding-top:0;font-size:13px;font-weight:700;color:var(--rrg-deal);}
-  .pd-pack-foot{margin-top:auto;padding-top:14px;}
-  .pd-pack-total{display:flex;justify-content:space-between;align-items:baseline;margin:0;font-weight:700;}
-  .pd-pack-total strong{font-size:26px;line-height:1.1;color:var(--rrg-text);}
-  .pd-pack-save{display:block;margin:2px 0 14px;text-align:right;font-size:14px;font-weight:700;color:var(--rrg-deal);}
+  /* Picks: the cart once (.pd-incart), then three shared .product-cards. Cut-outs, contained;
+     the deal line in blue under the price; hover in deal blue. */
+  .pd-incart{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin:0 0 20px;padding:12px 16px;border:1px solid var(--rrg-line);border-left:3px solid var(--rrg-deal);border-radius:var(--radius);background:#fff;}
+  .pd-incart-label{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--rrg-deal);}
+  .pd-incart-label svg{width:16px;height:16px;}
+  .pd-incart-item{display:flex;align-items:center;gap:10px;min-width:0;font-size:14px;font-weight:700;}
+  .pd-incart-item img{flex:0 0 auto;width:56px;height:42px;object-fit:contain;}
+  .pd-incart-link{margin-left:auto;font-size:14px;font-weight:700;color:var(--rrg-deal);white-space:nowrap;}
+  .pd-pick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+  .pd-pick-grid .product-card img{object-fit:contain;padding:16px;}
+  .pd-pick-grid .product-card:hover{border-color:var(--rrg-deal);}
+  .pd-pick-brand{display:block;margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--rrg-grey-600);}
+  .pd-pick-grid .product-card .price{margin-bottom:4px;}
+  .pd-pick-deal{display:block;margin:0 0 14px;font-size:14px;font-weight:700;color:var(--rrg-deal);}
+  .pd-pick-empty{margin:0;}
+  .pd-pick-empty .actions{margin-top:12px;}
 
   .pd-terms{margin:16px 0 0;font-size:14px;}
 
   @media (max-width:1100px){
-    .pd-hero{grid-template-columns:1fr;gap:32px;padding:36px;}
-    .pd-sum{max-width:640px;}
+    .pd-hero{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;padding:32px;}
+    .pd-hero h1{font-size:40px;}
     .pd-tile-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
     .pd-tile-grid .cat-tile--feature{grid-column:span 2;grid-row:span 1;}
     .pd-tile-grid .cat-tile--feature .cat-tile-media{min-height:0;}
     .pd-how{grid-template-columns:1fr;gap:16px;}
   }
   @media (max-width:900px){
-    .pd-pack-grid{grid-template-columns:1fr;max-width:520px;}
+    .pd-hero{grid-template-columns:1fr;}
+    .pd-hero-visual{height:180px;margin-left:22px;}
     .pd-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
     .pd-tile-grid .cat-tile--feature .cat-tile-media{aspect-ratio:2/1;}
     .steps--strip{grid-template-columns:1fr;gap:16px;}
   }
-  /* Phones: copy and button first (above the fold), then the graphic as one compact row. Icons
-     only in the slots (no product photos), the in-cart pill becomes a tick. */
+  /* Phones: copy and button first (above the fold), then a short visual. Picks become one-column
+     rows (image left), so three products never leave an orphan in a 2-up grid. */
   @media (max-width:640px){
-    .pd-hero{gap:22px;padding:26px 18px;}
-    .pd-hero-eyebrow{font-size:14px;margin-bottom:8px;}
-    .pd-hero h1{font-size:32px;line-height:1.05;margin-bottom:12px;}
-    .pd-hero-sub{font-size:15px;margin-bottom:18px;}
+    .pd-hero{gap:20px;padding:24px 18px;}
+    .pd-hero-eyebrow{font-size:14px;margin-bottom:6px;}
+    .pd-hero h1{font-size:32px;line-height:1.05;margin-bottom:10px;}
+    .pd-hero-sub{font-size:15px;margin-bottom:16px;}
     .pd-hero-ctas .btn{flex:1 1 100%;min-width:0;padding:14px 10px;font-size:15px;white-space:nowrap;}
-    .pd-sum{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1.1fr);gap:6px;}
-    .pd-op{width:24px;height:24px;font-size:16px;}
-    .pd-slot{gap:4px;padding:10px 4px 8px;}
-    .pd-slot-media{aspect-ratio:2/1;}
-    .pd-slot.is-in .pd-slot-icon{display:block;}
-    .pd-slot-photo{display:none;}
-    .pd-slot-label{font-size:10px;letter-spacing:.02em;white-space:normal;}
-    .pd-slot-tick{top:-8px;left:auto;right:-6px;transform:none;padding:3px;border-width:0;background:var(--rrg-deal);color:#fff;}
-    .pd-slot-tick-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
-    .pd-save{padding:8px 4px;font-size:28px;}
-    .pd-save small{font-size:10px;margin-bottom:2px;}
-    .pd-save.is-applied{font-size:24px;}
+    .pd-hero-visual{height:120px;margin-left:16px;}
+    .pd-hero-visual img{top:10px;right:10px;bottom:10px;left:84px;width:calc(100% - 94px);height:calc(100% - 20px);}
+    .pd-save{left:-16px;width:92px;padding:10px 6px;font-size:38px;}
+    .pd-save small{font-size:11px;}
     .pd-how{padding:20px 18px;}
     .pd-how-title{font-size:26px;}
     .steps--strip li{padding-left:44px;}
     .steps--strip li::before{width:30px;height:30px;}
+    .pd-incart{gap:10px 16px;}
+    .pd-incart-link{margin-left:0;}
+    .pd-pick-grid{grid-template-columns:1fr;gap:12px;}
+    .pd-pick-grid .product-card{display:grid;grid-template-columns:120px minmax(0,1fr);}
+    .pd-pick-grid .product-card img{height:100%;aspect-ratio:auto;padding:10px;}
+    .pd-pick-grid .product-card .body{text-align:left;}
+    .pd-pick-grid .product-card .price{justify-content:flex-start;}
   }
   @media (prefers-reduced-motion:reduce){
-    .pd-page .cat-tile,.pd-page .cat-tile-media img{transition:none;}
-    .pd-page a.cat-tile:hover,.pd-page .cat-tile:hover .cat-tile-media img{transform:none;}
+    .pd-page .cat-tile,.pd-page .cat-tile-media img,.pd-page .product-card{transition:none;}
+    .pd-page a.cat-tile:hover,.pd-page .cat-tile:hover .cat-tile-media img,.pd-page .product-card:hover{transform:none;}
   }
 </style>
 </head>
@@ -178,10 +162,9 @@
 <main class="pd-page">
 <div class="wrap">
 
-  <!-- Deal hero (pdRenderHero()): eyebrow, benefit headline, the cart-state sub line and button(s)
-       on the left; the deal as one graphic on the right: [your roof rack] + [your accessory] =
-       [saving]. Each slot ticks once that half is in the cart. The sub line is role=status so a
-       cart change is announced. -->
+  <!-- Hero (pdRenderHero()): static. Eyebrow, the offer, the cart-state sub line and button(s) on
+       the left; an accessory cut-out with the {rate} OFF block on the right. The sub line is
+       role=status so a cart change is announced. -->
   <section class="pd-hero" aria-labelledby="pdTitle">
     <div class="pd-hero-intro">
       <span class="pd-hero-eyebrow" data-pd-text="heroEyebrow"></span>
@@ -189,7 +172,7 @@
       <p class="pd-hero-sub" id="pdHeroSub" role="status"></p>
       <div class="pd-hero-ctas" id="pdHeroCtas"></div>
     </div>
-    <div class="pd-sum" id="pdSum"></div>
+    <div class="pd-hero-visual" id="pdVisual"></div>
   </section>
 
   <!-- The main shopping area: straight under the hero. -->
@@ -205,9 +188,9 @@
     <ol class="steps steps--strip" id="pdSteps"></ol>
   </section>
 
-  <!-- Popular packages (pdRenderPacks()): real rack + accessory pairs for the shopper's vehicle,
-       or qualifying accessories with "any roof rack set" when there's no vehicle (or no demo racks
-       for it). One button adds the package. -->
+  <!-- Picks (pdRenderPicks()): follows the cart. What's in it shows once (.pd-incart), then three
+       single products: accessories for the rack in the cart, rack sets for the vehicle when an
+       accessory is in it, popular qualifying accessories when it's empty. -->
   <section class="cat-tile-section" id="pdPacks"></section>
 
   <section class="faq-section">
@@ -280,18 +263,18 @@ const PD_CATEGORIES = [
 ];
 const PD_FILTER_PARAM = 'package_deal=1';
 
-// ---- Popular packages. Real live products and prices: the racks and accessories come from
-// cart.js RRG_DEMO_CART_ITEMS; the awning is the Rhino Dome 1300 from the Awnings PLP (aw1).
-// DEMO: production picks these per vehicle (best-selling rack sets for the vehicle x best-selling
-// qualifying accessories). Vehicles without demo racks (the vans) get the accessory-only cards.
-const PD_DOME_AWNING = { sku: 'RH32141', brand: 'Rhino-Rack', name: 'Rhino Rack Dome 1300 Awning - 32141', price: 299.00, wasPrice: 427.00,
-  image: 'https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/240x240/pub/media/catalog/product/3/2/32141_1LHC5X_1.webp', url: 'plp-awnings/index.html', pkgCategory: 'awning' };
-const PD_I = RRG_DEMO_CART_ITEMS;
-const PD_PACKAGES = {
-  hilux:  [[PD_I.smartRack, PD_I.roofBox], [PD_I.smartRack, PD_I.proRide], [PD_I.platformKit, PD_DOME_AWNING]],
-  ranger: [[PD_I.rangerWingBar, PD_I.roofBox], [PD_I.rangerWingBar, PD_I.proRide], [PD_I.rangerWingBar, PD_DOME_AWNING]]
-};
-const PD_POPULAR_ACCESSORIES = [PD_I.roofBox, PD_I.proRide, PD_DOME_AWNING];
+// ---- Picks data. Everything comes from cart.js demo data (real live products and prices):
+//   rack in the cart  -> rrgPackageAccessoriesFor(rack): compatible accessories, one per category
+//   accessory in cart -> RRG_PACKAGE_RACKS[vehicle]: rack sets for the session vehicle
+//   empty             -> RRG_PACKAGE_ACCESSORIES: popular qualifying accessories, one per category
+// Production: best sellers bought with the cart item (accessories) / for the vehicle (racks).
+const PD_PICKS = 3;
+// Brands not shown until their rebates are paid (Tim 2026-10-09), so never picked here.
+const PD_HIDE_BRANDS = ['wedgetail', 'stedi', 'tracklander', 'shingleback'];
+// The Dome 1300's live listing thumbnail: a white-background cut-out (its full-size original isn't on the server).
+const PD_AWNING_CUTOUT = 'https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/240x240/pub/media/catalog/product/3/2/32141_1LHC5X_1.webp';
+// The hero's accessory: the CRUZ Easy 430 cut-out (roof boxes are the first qualifying category).
+const PD_HERO_IMG = 'https://www.roofracksgalore.com.au/pub/media/catalog/product/c/r/cruz-easy-gloss-black-430-litre-roof-box-940-349u-1b1957dc9c9b.jpg';
 
 // ---- Copy: every string in one place, per region. {rate} = the rate label from cart.js,
 // {save} = a $ saving, {name} = a product name, {vehicle} / {model} = the session vehicle.
@@ -299,20 +282,18 @@ const PD_POPULAR_ACCESSORIES = [PD_I.roofBox, PD_I.proRide, PD_DOME_AWNING];
 const PD_COPY = {
   AU: {
     heroEyebrow: 'Package Deals',
-    heroTitle: 'Buy a Roof Rack and Accessory Together, <span>Save {rate}</span>',
+    heroTitle: 'Buy a Roof Rack Set, <span>Get {rate} Off Your Accessory</span>',
     heroSub: {
       empty: 'Buy a complete roof rack set and a qualifying accessory in the same order and save <b>{rate}</b> on the accessory. Start with either one.',
       rack: 'Your roof rack set is in the cart. Add a qualifying accessory and save <b>{rate}</b> on it.',
-      accessory: 'Add a complete roof rack set to this order and save <b>{save}</b> on the {name} in your cart.',
+      accessory: 'Add a complete roof rack set to this order and save <b>{save}</b> on the {label} in your cart.',
       both: 'Package Deal applied. You\'re saving <b>{save}</b> on your {label}.'
     },
     // Hero buttons by cart state: empty = accessories (gold) + rack (outline white); rack only =
     // accessories; accessory only = rack; both = view cart (opens the mini-cart).
     heroCta: { accessories: 'Shop qualifying accessories', rack: 'Find a roof rack set', cart: 'View cart' },
-    slotRackLabel: 'Your roof rack',
-    slotAccLabel: 'Your accessory',
-    slotIn: 'In your cart',
-    saveLabel: 'Save', saveUpTo: 'Save up to', savingLabel: 'You\'re saving',
+    // The hero's yellow block: [Get | Up to] {rate} [off your accessory]
+    saveGet: 'Get', saveUpTo: 'Up to', saveOff: 'off your accessory',
     howTitle: 'How It Works',
     steps: [
       ['Add One', 'Add a complete roof rack set or a qualifying accessory to your cart. Either one can go first.'],
@@ -321,16 +302,20 @@ const PD_COPY = {
     ],
     tilesTitle: 'Shop Qualifying Accessories',
     tilesIntro: 'Each category opens filtered to the products that qualify.',
-    packsTitle: { vehicle: 'Popular Packages for Your {model}', none: 'Popular Package Deals' },
-    packsIntro: { vehicle: 'Roof rack sets that fit your {vehicle}, paired with our most popular accessories. Prices include the Package Deal saving.', none: 'Our most popular qualifying accessories, at their Package Deal price with any complete roof rack set.' },
-    packAnyRack: 'Any roof rack set',
-    packTotal: 'Package price',
-    packWithRack: 'With a roof rack',
-    packDealLine: 'With Package Deal, save {save}',
-    packSave: 'You save {save} on the {label}',
-    packAdd: 'Add package to cart',
-    packAddAcc: 'Add to cart',
-    packInCart: 'In your cart',
+    // Picks, by cart state. accessoryNone = an accessory in the cart and no vehicle set (or no rack
+    // data for it): a Package Deal card linking to the rack finder instead of products.
+    picksTitle: { empty: 'Popular Qualifying Accessories', rack: 'Popular with Your Roof Rack', accessory: 'Roof Rack Sets for Your {model}', accessoryNone: 'Add a Roof Rack Set', both: 'More Qualifying Accessories' },
+    picksIntro: {
+      empty: 'Add any of these with a complete roof rack set and save {rate} on it.',
+      rack: 'Our most popular qualifying accessories, now {rate} off with your rack.',
+      accessory: 'Add one of these and save {save} on your {label}.',
+      accessoryNone: '',
+      both: 'Every qualifying accessory in this order is {rate} off while your roof rack set is in it.'
+    },
+    inCart: 'In your cart', inCartMore: '+{n} more', viewCart: 'View cart',
+    pickDeal: { withRack: '{price} with a roof rack set', yourRack: 'You save {save} with your rack', rackSave: 'Saves {save} on your {label}' },
+    pickAdd: 'Add to cart',
+    noRack: { label: 'Roof rack sets for your vehicle', labelVehicle: 'Roof rack sets for your {vehicle}', body: 'Any complete roof rack set saves {save} on your {label}.', cta: 'Find a roof rack set' },
     trustLine: 'Expert advice and fitting at 36 stores nationwide.',
     faq: [
       { q: 'Do I need to buy the rack first?', a: 'No. Add the roof rack set and the accessory in either order. The saving applies as soon as both are in the same order.' },
@@ -368,29 +353,27 @@ function pdState(deal = rrgPackageDeal()) {
 const pdHref = cat => cat.href === '#' ? '#' : RRG_PROTO + cat.href + (cat.href.includes('?') ? '&' : '?') + PD_FILTER_PARAM;
 // White-background cut-outs for products whose first catalogue image is a lifestyle shot.
 const PD_CUTOUTS = {
-  'C940-349U': 'https://www.roofracksgalore.com.au/pub/media/catalog/product/c/r/cruz-easy-gloss-black-430-litre-roof-box-940-349u-1b1957dc9c9b.jpg',
-  'RH32141': PD_DOME_AWNING.image
+  'C940-349U': PD_HERO_IMG,
+  'RH32141': PD_AWNING_CUTOUT
 };
 const pdImg = p => PD_CUTOUTS[p.sku] || p.groupImage || p.image;
 const PD_ARROW = '<span aria-hidden="true">&nbsp;›</span>'; // no-break space keeps the chevron on the last word
 const pdVehicleVars = () => { const v = rrgVehicle(); return v ? { vehicle: v.label, model: rrgVehicleModel(v), key: rrgVehicleGet() } : null; };
 const PD_TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
-// ---- Hero: the copy, then [rack] + [accessory] = [saving], each slot following the cart.
+// ---- Hero: static. The copy line and button follow the cart state; nothing from the cart is
+// shown here (the picks section shows it, once).
 function pdRenderHero(state, deal, c) {
   const veh = pdVehicleVars();
   const rate = pdRateLabel();
-  // Sub line, per state.
   let sub = c.heroSub[state];
-  if (state === 'accessory') {
-    const name = rrgEsc(rrgShortName(deal.accessories[0].name)) + (deal.accessories.length > 1 ? ` and ${deal.accessories.length - 1} more` : '');
-    sub = pdFill(sub, { name, save: rrgMoney(deal.potential) });
-  } else if (state === 'both') sub = pdFill(sub, { save: rrgMoney(deal.discount), label: rrgPackageLinesLabel(deal.matched) });
+  if (state === 'accessory') sub = pdFill(sub, { save: rrgMoney(deal.potential), label: rrgPackageLinesLabel(deal.accessories) });
+  else if (state === 'both') sub = pdFill(sub, { save: rrgMoney(deal.discount), label: rrgPackageLinesLabel(deal.matched) });
   else sub = pdFill(sub, { rate });
   document.getElementById('pdHeroSub').innerHTML = sub;
 
   // Buttons: one gold primary per state, plus the outline-white rack button only when the cart is
-  // empty (so the page offers both ways in without the graphic acting as navigation).
+  // empty, so the page offers both ways in.
   const rackHref = veh ? rrgVehicleVlpHref(veh.key) : '../fit-my-vehicle/index.html';
   const btnAcc = cls => `<a class="btn ${cls}" href="#pdCategories" data-pd-scroll>${c.heroCta.accessories}</a>`;
   const btnRack = cls => `<a class="btn ${cls}" href="${rackHref}">${c.heroCta.rack}</a>`;
@@ -401,22 +384,9 @@ function pdRenderHero(state, deal, c) {
     both: `<a class="btn btn-cta" href="../cart/index.html" data-pd-minicart>${c.heroCta.cart}</a>`
   }[state];
 
-  // Graphic: icon slots; once a half is in the cart its slot shows the product cut-out and a tick
-  // (phones keep the icon, see the 640px rule).
-  const slot = (label, icon, line) => `
-    <div class="pd-slot${line ? ' is-in' : ''}">
-      ${line ? `<span class="pd-slot-tick">${PD_TICK}<span class="pd-slot-tick-text">${c.slotIn}</span></span>` : ''}
-      <span class="pd-slot-media">
-        <img class="pd-slot-icon" src="../_shared/icons/${icon}" alt="" width="176" height="78">
-        ${line ? `<img class="pd-slot-photo" src="${rrgEsc(pdImg(line))}" alt="${rrgEsc(rrgShortName(line.groupName || line.name))}" loading="lazy">` : ''}
-      </span>
-      <span class="pd-slot-label">${label}</span>
-    </div>`;
-  const save = state === 'both'
-    ? `<div class="pd-save is-applied"><small>${c.savingLabel}</small>${rrgMoney(deal.discount)}</div>`
-    : `<div class="pd-save"><small>${pdHasRange() ? c.saveUpTo : c.saveLabel}</small>${rrgPackageRateMax()}</div>`;
-  document.getElementById('pdSum').innerHTML =
-    `${slot(c.slotRackLabel, 'roof-racks.png', deal.racks[0])}<span class="pd-op" aria-hidden="true">+</span>${slot(c.slotAccLabel, 'roof-boxes-cargo.png', deal.accessories[0])}<span class="pd-op" aria-hidden="true">=</span>${save}`;
+  document.getElementById('pdVisual').innerHTML = `
+    <img src="${PD_HERO_IMG}" alt="" width="1200" height="1200">
+    <div class="pd-save"><small>${pdHasRange() ? c.saveUpTo : c.saveGet}</small>${rrgPackageRateMax()}<small>${c.saveOff}</small></div>`;
 }
 
 function pdRenderSteps(c) {
@@ -431,45 +401,81 @@ function pdRenderTiles() {
     </a>`).join('');
 }
 
-// ---- Popular packages: rack + accessory, priced with the saving, one button for both.
-function pdRenderPacks(c) {
+// ---- Picks: the cart once, then three single products that complete or extend the deal.
+function pdPickPool(state, deal) {
+  const shown = p => !PD_HIDE_BRANDS.includes(String(p.brand || '').toLowerCase());
+  if (state === 'rack' || state === 'both') return rrgPackageAccessoriesFor(deal.racks[0]).filter(shown).slice(0, PD_PICKS);
+  if (state === 'accessory') {
+    const veh = pdVehicleVars();
+    const acc = deal.accessories[0];
+    return (veh ? RRG_PACKAGE_RACKS[veh.key] || [] : []).filter(r => shown(r) && rrgPackageCompatible(acc, r)).slice(0, PD_PICKS);
+  }
+  // Empty: popular qualifying accessories, one per category (kayak and ski carriers share one).
+  const seen = new Set();
+  return RRG_PACKAGE_ACCESSORIES.filter(a => {
+    const group = a.pkgCategory === 'water-snow' ? a.url : a.pkgCategory;
+    if (!RRG_PACKAGE_DEAL.qualifying[a.pkgCategory] || !shown(a) || seen.has(group)) return false;
+    seen.add(group);
+    return true;
+  }).slice(0, PD_PICKS);
+}
+
+function pdRenderPicks(state, deal, c) {
   const veh = pdVehicleVars();
-  const packs = veh && PD_PACKAGES[veh.key];
-  const inCart = new Set(rrgCartGet().lines.map(l => l.sku));
-  const price = p => `${p.wasPrice && p.wasPrice > p.price ? `<s>${rrgMoney(p.wasPrice)}</s>` : ''}${rrgMoney(p.price)}`;
-  const label = acc => RRG_PACKAGE_CATEGORY_LABEL[rrgPackageCategory(acc)] || 'accessory';
-  const cards = (packs || PD_POPULAR_ACCESSORIES.map(a => [null, a])).map(([rack, acc], i) => {
-    const save = rrgPackageSaving(acc);
-    const have = (!rack || inCart.has(rack.sku)) && inCart.has(acc.sku);
-    const box = p => `<span class="pd-pack-img"><img src="${rrgEsc(pdImg(p))}" alt="${rrgEsc(p.name)}" loading="lazy"></span>`;
-    const rackImg = rack ? box(rack) : `<span class="pd-pack-any"><img src="../_shared/icons/roof-racks.png" alt="">${c.packAnyRack}</span>`;
-    const total = (rack ? rack.price : 0) + acc.price - save;
-    // The blue Package Deal line goes under the accessory in a rack + accessory card; in an
-    // accessory-only card the total already is that price, so it isn't repeated.
-    const rows = (rack ? `<li><span>${rrgEsc(rrgShortName(rack.name))}</span><span>${price(rack)}</span></li>` : '')
-      + `<li><span>${rrgEsc(rrgShortName(acc.name))}</span><span>${price(acc)}</span></li>`
-      + (rack ? `<li class="pd-pack-deal"><span>${pdFill(c.packDealLine, { save: rrgMoney(save) })}</span><span>${rrgMoney(acc.price - save)}</span></li>` : '');
+  const rate = pdRateLabel();
+  const label = rrgPackageLinesLabel(deal.accessories);
+  const vars = { rate, label, save: rrgMoney(deal.potential), ...(veh || {}) };
+  const picks = pdPickPool(state, deal);
+  const key = state === 'accessory' && !picks.length ? 'accessoryNone' : state;
+
+  // The cart, once: the deal lines (racks then accessories), up to three, then "+N more".
+  const lines = [...deal.racks, ...deal.accessories];
+  const incart = lines.length ? `
+    <div class="pd-incart">
+      <span class="pd-incart-label">${PD_TICK}${c.inCart}</span>
+      ${lines.slice(0, 3).map(l => `<span class="pd-incart-item"><img src="${rrgEsc(pdImg(l))}" alt="" loading="lazy">${rrgEsc(rrgShortName(l.groupName || l.name))}</span>`).join('')}
+      ${lines.length > 3 ? `<span class="pd-incart-item">${pdFill(c.inCartMore, { n: lines.length - 3 })}</span>` : ''}
+      <a class="pd-incart-link" href="../cart/index.html" data-pd-minicart>${c.viewCart}${PD_ARROW}</a>
+    </div>` : '';
+
+  // A product card per pick: the shared .product-card; the button carries its line as
+  // data-cart-item, so cart.js adds it (and opens the mini-cart) like every other card.
+  const price = (now, was) => `<div class="price"><span class="now">${rrgMoney(now)}</span>${was && was > now ? `<span class="rrp">${rrgMoney(was)}</span>` : ''}</div>`;
+  const card = p => {
+    const isRack = state === 'accessory';
+    const save = isRack ? deal.potential : rrgPackageSaving(p);
+    // Rack in the cart: the accessory's deal price leads, its current price struck. Otherwise the
+    // product's own price (was price struck), with the deal line under it.
+    const priceHTML = (state === 'rack' || state === 'both') ? price(p.price - save, p.price) : price(p.price, p.wasPrice);
+    const dealLine = isRack ? pdFill(c.pickDeal.rackSave, { save: rrgMoney(save), label })
+      : state === 'empty' ? pdFill(c.pickDeal.withRack, { price: rrgMoney(p.price - save) })
+      : pdFill(c.pickDeal.yourRack, { save: rrgMoney(save) });
     return `
-      <article class="pd-pack">
-        <div class="pd-pack-pair">${rackImg}<span class="pd-op" aria-hidden="true">+</span>${box(acc)}</div>
-        <div class="pd-pack-body">
-          <span class="cart-line-brand">${rrgEsc(rack && rack.brand !== acc.brand ? `${rack.brand} + ${acc.brand}` : acc.brand)}</span>
-          <ul class="pd-pack-items">${rows}</ul>
-          <div class="pd-pack-foot">
-            <p class="pd-pack-total"><span>${rack ? c.packTotal : c.packWithRack}</span><strong>${rrgMoney(total)}</strong></p>
-            <span class="pd-pack-save">${pdFill(c.packSave, { save: rrgMoney(save), label: label(acc) })} (${rrgPctLabel(rrgPackageRate(acc))})</span>
-            ${have ? `<a class="btn btn-outline btn-block" href="../cart/index.html" data-pd-minicart>${c.packInCart}</a>`
-                   : `<button type="button" class="btn btn-cta btn-block" data-pd-add="${i}">${rack ? c.packAdd : c.packAddAcc}</button>`}
-          </div>
+      <article class="product-card">
+        <img src="${rrgEsc(pdImg(p))}" alt="${rrgEsc(p.name)}" loading="lazy">
+        <div class="body">
+          <span class="pd-pick-brand">${rrgEsc(p.brand || '')}</span>
+          <h3>${rrgEsc(rrgShortName(p.name))}</h3>
+          ${priceHTML}
+          <span class="pd-pick-deal">${dealLine}</span>
+          <button type="button" class="btn btn-cta btn-block" data-cart-item="${rrgEsc(JSON.stringify(p))}">${c.pickAdd}</button>
         </div>
       </article>`;
-  });
-  const section = document.getElementById('pdPacks');
-  section.innerHTML = `
-    <h2 class="related-heading">${pdFill(veh && packs ? c.packsTitle.vehicle : c.packsTitle.none, veh || {})}</h2>
-    <p class="section-intro">${pdFill(veh && packs ? c.packsIntro.vehicle : c.packsIntro.none, veh || {})}</p>
-    <div class="pd-pack-grid">${cards.join('')}</div>`;
-  section._packs = packs || PD_POPULAR_ACCESSORIES.map(a => [null, a]);
+  };
+
+  // Accessory in the cart but no vehicle (or no rack data for it): a Package Deal card that sends
+  // them to the rack finder (the session vehicle's VLP, or Fit My Vehicle).
+  const noRack = () => rrgNoticeCardHTML('deal',
+    pdFill(veh ? c.noRack.labelVehicle : c.noRack.label, vars),
+    `${pdFill(c.noRack.body, vars)}<div class="actions"><a class="btn btn-outline-deal" href="${veh ? rrgVehicleVlpHref(veh.key) : '../fit-my-vehicle/index.html'}">${c.noRack.cta}</a></div>`,
+    '', 'pd-pick-empty');
+
+  const intro = pdFill(c.picksIntro[key], vars);
+  document.getElementById('pdPacks').innerHTML = `
+    <h2 class="related-heading">${pdFill(c.picksTitle[key], vars)}</h2>
+    ${intro ? `<p class="section-intro">${intro}</p>` : ''}
+    ${incart}
+    ${picks.length ? `<div class="pd-pick-grid">${picks.map(card).join('')}</div>` : noRack()}`;
 }
 
 function pdRenderFaq(c) {
@@ -495,22 +501,11 @@ function pdRender() {
   pdRenderHero(state, deal, c);
   pdRenderSteps(c);
   pdRenderTiles();
-  pdRenderPacks(c);
+  pdRenderPicks(state, deal, c);
   pdRenderFaq(c);
 }
 
-// Add a package: the rack quietly, then the accessory through the normal add (opens the mini-cart,
-// or the adapter modal first when the pair needs one). Skips whatever is already in the cart.
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-pd-add]');
-  if (!b) return;
-  const [rack, acc] = document.getElementById('pdPacks')._packs[+b.dataset.pdAdd];
-  const inCart = new Set(rrgCartGet().lines.map(l => l.sku));
-  if (rack && !inCart.has(rack.sku)) rrgCartAdd(rack, { open: false });
-  if (!inCart.has(acc.sku)) rrgCartAdd(acc);
-});
-
-// In-cart hero slots and package buttons open the mini-cart drawer rather than leaving the page (href stays as the no-JS fallback).
+// View cart (hero button, in-cart strip) opens the mini-cart drawer rather than leaving the page (href stays as the no-JS fallback).
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-pd-minicart]');
   if (!a || typeof rrgOpenMiniCart !== 'function') return;
