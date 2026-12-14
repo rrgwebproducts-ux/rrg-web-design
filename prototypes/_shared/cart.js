@@ -1455,7 +1455,7 @@ const RRG_PACKAGE_ACCESSORIES = [
   { sku: 'RH32141', pdp: 'https://www.roofracksgalore.com.au/rhino-rack-dome-1300-awning-cpai-84-32141', brand: 'Rhino-Rack', name: 'Rhino Rack Dome 1300 Awning - 32141', price: 299.00, wasPrice: 427.00,
     image: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/R/h/Rhino-Rack-32141-Awnings-6._1.jpg', url: 'plp-awnings/index.html', pkgCategory: 'awning' },
   { sku: 'RH61052', pdp: 'https://www.roofracksgalore.com.au/rhino-rack-low-profile-roof-top-tent-61052', brand: 'Rhino-Rack', name: 'Rhino Rack Low Profile Roof Top Tent - 61052', price: 4300.00,
-    image: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/r/h/rhino-rack-low-profile-roof-top-tent-61052.jpg', url: 'plp-roof-top-tents/index.html', pkgCategory: 'rooftop-tent' },
+    image: 'https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/240x240/pub/media/catalog/product/r/h/rhino-rack-low-profile-roof-top-tent-61052.webp' /* the .jpg original returns the placeholder; this is the live listing thumbnail */, url: 'plp-roof-top-tents/index.html', pkgCategory: 'rooftop-tent' },
   { sku: 'Y8004052', pdp: 'https://www.roofracksgalore.com.au/evenkeel-8004052', brand: 'Yakima', name: 'Yakima Evenkeel Kayak Carrier - 8004052', price: 99.00, wasPrice: 199.00,
     image: 'https://www.roofracksgalore.com.au/pub/media/catalog/product/y/a/yakima-evenkeel-kayak-carrier-8004052.jpg', url: 'plp-water-carriers/index.html', pkgCategory: 'water-snow', kind: 'kayak carrier' },
   { sku: 'C940-222', pdp: 'https://www.roofracksgalore.com.au/cruz-ski-carrier-black-fishing-rod-holder-4-row-940-222', brand: 'CRUZ', name: 'Cruz Ski Carrier Black / Fishing Rod Holder 4 Row - 940-222', price: 191.20, wasPrice: 239.00,

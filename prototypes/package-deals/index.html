@@ -27,7 +27,7 @@
      review 2026-12-14) =====
      A landing page, not a product category. Static blue hero (the offer in two parts: buy a rack
      set, get {rate} off the accessory), the qualifying category tiles, How It Works, then a
-     "picks" section that follows the cart: whatever is in it shows ONCE, then three single
+     "picks" section that follows the cart: whatever is in it shows ONCE, then four single
      products that complete or extend the deal. Every figure comes from cart.js (RRG_PACKAGE_DEAL,
      rrgPackageDeal(), rrgPackageRate(), rrgPackageSaving()) and the picks reuse its demo data
      (rrgPackageAccessoriesFor(), RRG_PACKAGE_RACKS, RRG_PACKAGE_ACCESSORIES).
@@ -76,7 +76,7 @@
   .pd-tile-grid .cat-tile--feature .cat-tile-media{aspect-ratio:auto;flex:1 1 auto;min-height:240px;}
   .pd-tile-grid .cat-tile-cta,.pd-tile-grid a.cat-tile:hover .cat-tile-cta{color:var(--rrg-deal);}
 
-  /* Picks: the cart once (.pd-incart), then three shared .product-cards. Cut-outs, contained;
+  /* Picks: the cart once (.pd-incart), then four shared .product-cards. Cut-outs, contained;
      the deal line in blue under the price; hover in deal blue. */
   .pd-incart{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin:0 0 20px;padding:12px 16px;border:1px solid var(--rrg-line);border-left:3px solid var(--rrg-deal);border-radius:var(--radius);background:#fff;}
   .pd-incart-label{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--rrg-deal);}
@@ -84,7 +84,7 @@
   .pd-incart-item{display:flex;align-items:center;gap:10px;min-width:0;font-size:14px;font-weight:700;}
   .pd-incart-item img{flex:0 0 auto;width:56px;height:42px;object-fit:contain;}
   .pd-incart-link{margin-left:auto;font-size:14px;font-weight:700;color:var(--rrg-deal);white-space:nowrap;}
-  .pd-pick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+  .pd-pick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;}
   .pd-pick-grid .product-card img{object-fit:contain;padding:16px;}
   .pd-pick-grid .product-card:hover{border-color:var(--rrg-deal);}
   .pd-pick-brand{display:block;margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--rrg-grey-600);}
@@ -102,6 +102,7 @@
     .pd-tile-grid .cat-tile--feature{grid-column:span 2;grid-row:span 1;}
     .pd-tile-grid .cat-tile--feature .cat-tile-media{min-height:0;}
     .pd-how{grid-template-columns:1fr;gap:16px;}
+    .pd-pick-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
   }
   @media (max-width:900px){
     .pd-hero{grid-template-columns:1fr;}
@@ -111,7 +112,7 @@
     .steps--strip{grid-template-columns:1fr;gap:16px;}
   }
   /* Phones: copy and button first (above the fold), then a short visual. Picks become one-column
-     rows (image left), so three products never leave an orphan in a 2-up grid. */
+     rows (image left), easier to scan than a cramped 2-up grid. */
   @media (max-width:640px){
     .pd-hero{gap:20px;padding:24px 18px;}
     .pd-hero-eyebrow{font-size:14px;margin-bottom:6px;}
@@ -188,7 +189,7 @@
     <ol class="steps steps--strip" id="pdSteps"></ol>
   </section>
 
-  <!-- Picks (pdRenderPicks()): follows the cart. What's in it shows once (.pd-incart), then three
+  <!-- Picks (pdRenderPicks()): follows the cart. What's in it shows once (.pd-incart), then four
        single products: accessories for the rack in the cart, rack sets for the vehicle when an
        accessory is in it, popular qualifying accessories when it's empty. -->
   <section class="cat-tile-section" id="pdPacks"></section>
@@ -268,7 +269,7 @@ const PD_FILTER_PARAM = 'package_deal=1';
 //   accessory in cart -> RRG_PACKAGE_RACKS[vehicle]: rack sets for the session vehicle
 //   empty             -> RRG_PACKAGE_ACCESSORIES: popular qualifying accessories, one per category
 // Production: best sellers bought with the cart item (accessories) / for the vehicle (racks).
-const PD_PICKS = 3;
+const PD_PICKS = 4;
 // Brands not shown until their rebates are paid (Tim 2026-10-09), so never picked here.
 const PD_HIDE_BRANDS = ['wedgetail', 'stedi', 'tracklander', 'shingleback'];
 // The Dome 1300's live listing thumbnail: a white-background cut-out (its full-size original isn't on the server).
@@ -401,7 +402,7 @@ function pdRenderTiles() {
     </a>`).join('');
 }
 
-// ---- Picks: the cart once, then three single products that complete or extend the deal.
+// ---- Picks: the cart once, then four single products that complete or extend the deal.
 function pdPickPool(state, deal) {
   const shown = p => !PD_HIDE_BRANDS.includes(String(p.brand || '').toLowerCase());
   if (state === 'rack' || state === 'both') return rrgPackageAccessoriesFor(deal.racks[0]).filter(shown).slice(0, PD_PICKS);
