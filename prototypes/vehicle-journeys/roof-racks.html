@@ -21,8 +21,44 @@
 <link rel="stylesheet" href="../_shared/campaign.css">
 <link rel="stylesheet" href="journeys.css">
 <style>
-  .vj-make-table td.gen-type{color:var(--rrg-grey-600);}
-  .vj-make-more{margin-top:12px;}
+  /* Popular makes cards + All Makes A–Z, after Marc's live /vehicle page (Brenton, 2026-12-17). */
+  .vj-makes h2{margin:0 0 16px;}
+  .vj-makes .vj-pop,.vj-makes .vj-az-jump{padding:0;}
+  .vj-pop{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;list-style:none;margin:0 0 48px;padding:0;}
+  .vj-pop li{display:flex;flex-direction:column;background:#fff;border:1px solid var(--rrg-line);border-top:3px solid var(--rrg-black);border-radius:0 0 var(--radius) var(--radius);}
+  .vj-pop-logo{display:flex;align-items:center;justify-content:center;height:110px;padding:18px 24px;border-bottom:1px solid var(--rrg-line-soft);}
+  .vj-pop-logo img{max-width:170px;max-height:64px;width:auto;height:auto;transition:transform var(--t-fast);}
+  .vj-pop li:hover .vj-pop-logo img{transform:scale(1.04);}
+  .vj-pop-body{display:flex;flex-direction:column;flex:1;padding:16px 18px 18px;}
+  .vj-pop-body h3{font-family:'Barlow Condensed',Arial,sans-serif;font-size:22px;font-weight:700;text-transform:uppercase;margin:0 0 6px;}
+  .vj-pop-body h3 a{color:inherit;text-decoration:none;}
+  .vj-pop-models{font-size:13px;line-height:1.55;color:var(--rrg-grey-600);margin:0 0 6px;}
+  .vj-pop-models a{color:inherit;text-decoration:none;}
+  .vj-pop-models a:hover{color:var(--rrg-text);text-decoration:underline;}
+  .vj-pop-count{font-size:12px;color:var(--rrg-grey-600);margin:0 0 14px;}
+  .vj-pop-body .btn{margin-top:auto;}
+  .vj-az-jump{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 24px;padding:0;}
+  .vj-az-jump a,.vj-az-jump span{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid var(--rrg-line);border-radius:4px;font-size:13px;font-weight:700;color:var(--rrg-text);text-decoration:none;}
+  .vj-az-jump a:hover{border-color:var(--rrg-black);background:var(--rrg-black);color:#fff;}
+  .vj-az-jump span{color:var(--rrg-line-strong);border-color:var(--rrg-line-soft);}
+  .vj-az{columns:4;column-gap:32px;}
+  .vj-az-group{break-inside:avoid;margin:0 0 22px;scroll-margin-top:120px;}
+  .vj-az-group h3{font-family:'Barlow Condensed',Arial,sans-serif;font-size:20px;font-weight:700;margin:0 0 8px;padding-bottom:4px;border-bottom:2px solid var(--rrg-black);}
+  .vj-az-group ul{list-style:none;margin:0;padding:0;}
+  .vj-az-group li a{display:block;padding:4px 0;font-size:14px;color:var(--rrg-text);text-decoration:none;}
+  .vj-az-group li a:hover{text-decoration:underline;}
+  .vj-az-group li a.is-popular{font-weight:700;}
+  @media (max-width:1100px){ .vj-pop{grid-template-columns:repeat(3,1fr);} .vj-az{columns:3;} }
+  @media (max-width:760px){
+    .vj-pop{grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:36px;}
+    .vj-pop-logo{height:76px;padding:12px;}
+    .vj-pop-logo img{max-width:120px;max-height:44px;}
+    .vj-pop-body{padding:12px;}
+    .vj-pop-body h3{font-size:18px;}
+    .vj-pop-models{font-size:12px;}
+    .vj-pop-body .btn{padding:10px 8px;font-size:12px;}
+    .vj-az{columns:2;column-gap:20px;}
+  }
 </style>
 </head>
 <body>
@@ -45,13 +81,15 @@
 
   <div data-widget="vehicle-finder" data-id="vjFinder" data-inline="false" data-known="false" data-intro="Select your vehicle to see the roof racks that fit it."></div>
 
-  <!-- Makes → /vehicles/{make}/roof-racks. Real anchors in the HTML, hidden rows too. -->
-  <section class="content-block">
-    <h2>Shop Roof Racks by Make</h2>
-    <div class="vclp-gen-table-wrap">
-      <table class="vclp-gen-table vj-make-table" id="vjMakeTable"></table>
-    </div>
-    <button type="button" class="spare-more vj-make-more" id="vjMakeMore"></button>
+  <!-- Makes → /vehicles/{make}/roof-racks, models → /vehicles/{make}/{model}/roof-racks.
+       Layout after Marc's live /vehicle page: 12 popular make cards, then every make A–Z
+       (all real anchors in the HTML, no "show all"). -->
+  <section class="content-block vj-makes">
+    <h2>Popular Makes</h2>
+    <ul class="vj-pop" id="vjPopular"></ul>
+    <h2 id="all-makes">All Makes A–Z</h2>
+    <ul class="vj-az-jump" id="vjAzJump" aria-label="Jump to letter"></ul>
+    <div class="vj-az" id="vjAz"></div>
   </section>
 </div>
 
@@ -88,20 +126,44 @@
 <script>
 vjRenderCrumbs(document.getElementById('vjCrumbs'), document.getElementById('vjCrumbsLd'), [VJ_HOME, { label: 'Roof Racks by Vehicle', href: VJ_HREF.makes() }]);
 
-// Makes from Rackit: popular (a make with an Important vehicle) first, the rest A–Z behind "Show all".
-const arrow = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-const popular = VJ_ALL_MAKES.filter(m => m.important), rest = VJ_ALL_MAKES.filter(m => !m.important);
-const row = m => `<tr><td class="gen-series"><span class="gen-name">${m.name}</span></td><td class="gen-type">${m.vehicles} ${m.vehicles === 1 ? 'vehicle' : 'vehicles'}</td>
-  <td class="gen-shop"><a class="vclp-gen-shop-link" href="${VJ_HREF.make(m.slug)}">Shop ${m.name} roof racks ${arrow}</a></td></tr>`;
-const group = (label, list, hidden) => `<tbody${hidden ? ' class="vj-more-body" hidden' : ''}>
-  <tr class="gen-group"><th colspan="3" scope="colgroup"><span class="gen-body">${label}</span><span class="gen-group-count">${list.length} makes</span></th></tr>
-  ${list.map(row).join('')}</tbody>`;
-document.getElementById('vjMakeTable').innerHTML = `<caption>Makes we have roof racks for</caption>
-  <thead><tr><th scope="col">Make</th><th scope="col">Fitment data</th><th scope="col" class="gen-shop">Shop</th></tr></thead>
-  ${group('Popular makes', popular, false)}${group('More makes (A–Z)', rest, true)}`;
-const more = document.getElementById('vjMakeMore');
-more.textContent = `Show all ${VJ_ALL_MAKES.length} makes`;
-more.onclick = () => { document.querySelectorAll('.vj-more-body').forEach(b => { b.hidden = false; }); more.hidden = true; };
+// Popular makes: Marc's 12, in his order, with his model picks (live /vehicle page, 2026-12-17).
+// Model counts come from Rackit. Logos are stand-ins from Wikimedia Commons (img/makes/).
+const VJ_POPULAR = [
+  ['toyota', ['Land Cruiser', 'Hilux', 'RAV4', 'Land Cruiser Prado', 'HiAce', 'FJ Cruiser']],
+  ['volkswagen', ['Golf', 'Amarok', 'Tiguan', 'T-Roc']],
+  ['mitsubishi', ['Pajero', 'Triton', 'Outlander', 'Pajero Sport']],
+  ['subaru', ['Forester', 'Outback', 'XV', 'Crosstrek']],
+  ['ford', ['Ranger', 'Everest', 'Ranger Raptor']],
+  ['nissan', ['Navara', 'Patrol', 'X-Trail']],
+  ['hyundai', ['Santa Fe', 'Tucson', 'iLoad']],
+  ['kia', ['Sportage', 'Sorento', 'Carnival']],
+  ['mazda', ['BT-50', 'CX-5', 'CX-3']],
+  ['byd', ['Atto 2', 'Atto 3', 'Sealion 6']],
+  ['mercedes-benz', ['Vito', 'GLE']],
+  ['land-rover', ['Defender', 'Discovery']]
+];
+const makeBySlug = Object.fromEntries(VJ_ALL_MAKES.map(m => [m.slug, m]));
+document.getElementById('vjPopular').innerHTML = VJ_POPULAR.map(([slug, models]) => {
+  const m = makeBySlug[slug], href = VJ_HREF.make(slug);
+  return `<li>
+    <a class="vj-pop-logo" href="${href}" tabindex="-1" aria-hidden="true"><img src="img/makes/${slug}.svg" alt="" loading="lazy"></a>
+    <div class="vj-pop-body">
+      <h3><a href="${href}">${m.name}</a></h3>
+      <p class="vj-pop-models">${models.map(n => `<a href="${VJ_HREF.page(slug, vjSlug(n), 'roof-racks')}">${n}</a>`).join(' · ')}</p>
+      <p class="vj-pop-count">${m.models} models</p>
+      <a class="btn btn-outline btn-sm" href="${href}">Shop ${m.name}</a>
+    </div>
+  </li>`;
+}).join('');
+
+// All makes A–Z: jump bar (letters with no makes greyed out), then every make grouped by letter.
+const popularSlugs = new Set(VJ_POPULAR.map(p => p[0]));
+const byLetter = {};
+VJ_ALL_MAKES.forEach(m => { const l = m.name[0].toUpperCase(); (byLetter[l] = byLetter[l] || []).push(m); });
+document.getElementById('vjAzJump').innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l =>
+  `<li>${byLetter[l] ? `<a href="#makes-${l}">${l}</a>` : `<span aria-hidden="true">${l}</span>`}</li>`).join('');
+document.getElementById('vjAz').innerHTML = Object.keys(byLetter).sort().map(l => `<div class="vj-az-group" id="makes-${l}">
+  <h3>${l}</h3><ul>${byLetter[l].map(m => `<li><a href="${VJ_HREF.make(m.slug)}"${popularSlugs.has(m.slug) ? ' class="is-popular"' : ''}>${m.name}</a></li>`).join('')}</ul></div>`).join('');
 
 // Roof rack page: a pick → that model's roof rack results.
 const vjGoTo = (key, v) => { location.href = VJ_HREF.roofRacks(key, v.fitment); };

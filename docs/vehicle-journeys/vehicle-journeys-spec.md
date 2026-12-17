@@ -34,6 +34,20 @@ Marc's build mixed two journeys. The Fit Finder on his vehicle pages went straig
 - Routing must check category names before model names: at the make level, `roof-racks` sits where a model would. No category slug may ever equal a model slug.
 - There are no generic make or model pages without a category. The hub is the only page without one.
 
+### Roof racks by vehicle page layout (Brenton, 2026-12-17)
+
+Copies Marc's live `/vehicle` page layout.
+- **Popular Makes:** Marc's 12 makes, in his order: Toyota, Volkswagen, Mitsubishi, Subaru, Ford, Nissan, Hyundai, Kia, Mazda, BYD, Mercedes Benz, Land Rover. Cards are 4 across (3 under 1100px, 2 on phones). Each card has:
+  - the make's logo
+  - the make name
+  - Marc's top models, each linking to `/vehicles/{make}/{model}/roof-racks`
+  - the model count from Rackit
+  - a "Shop {Make}" outline button to the make page
+- **All Makes A–Z:**
+  - A jump bar of letters. Letters with no makes are greyed out and not links.
+  - Every make in the page, grouped by letter in 4 columns (2 on phones). Popular makes are in bold. There is no "Show all".
+- The logos in the prototype (`img/makes/`) are stand-ins from Wikimedia Commons. The live site needs its own copies. Marc's server only has Toyota's so far (`/pub/media/wysiwyg/logos/logo-toyota.webp`).
+
 ## 4. The vehicle hash
 
 - Format: body style, series, roof type, start year, slugged: `4dr-ute-p703-bare-roof-2022`. If the series is blank, that part is left out (`5dr-suv-raised-roof-rail-2005`).
