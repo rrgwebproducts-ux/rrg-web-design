@@ -16,7 +16,7 @@
 
 /* Results on the model page: one <details>, collapsed with no vehicle (the "Browse all" bar next to the
    Fit Finder), open and filtered with one. The grid is rendered into the HTML either way. */
-.vj-results{margin:0 0 40px;border:1px solid var(--rrg-grey-100);border-radius:8px;background:#fff;}
+.vj-results{margin:0 0 40px;border:1px solid var(--rrg-line);border-radius:8px;background:#fff;}
 .vj-results > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;font-weight:700;font-size:16px;}
 .vj-results > summary::-webkit-details-marker{display:none;}
 .vj-results > summary::after{content:'';width:10px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px;transition:transform .2s;}
@@ -30,7 +30,7 @@
 
 /* SEO/AEO content: always in the HTML; collapses into one accordion once a vehicle is selected. */
 .vj-aeo > summary{display:none;}
-.vj-aeo.is-collapsible{margin:0 0 40px;border:1px solid var(--rrg-grey-100);border-radius:8px;}
+.vj-aeo.is-collapsible{margin:0 0 40px;border:1px solid var(--rrg-line);border-radius:8px;}
 .vj-aeo.is-collapsible > summary{display:flex;list-style:none;cursor:pointer;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;font-weight:700;font-size:16px;}
 .vj-aeo.is-collapsible > summary::-webkit-details-marker{display:none;}
 .vj-aeo.is-collapsible > summary::after{content:'';width:10px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px;}

@@ -113,6 +113,11 @@ function vjWireFinder(widget, { make, model, onSubmit }) {
   // A fresh copy drops any listeners the shared scripts attached (the drawer's own cascade).
   const root = widget.cloneNode(true);
   widget.replaceWith(root);
+  // The shared widget's light/dark style (Site Admin → Design options), same as the VCLP's. The
+  // attribute only opts into the style; the shared cascade is wired by [data-fit-finder-inline], which
+  // these widgets don't have.
+  root.setAttribute('data-vehicle-finder', '');
+  root.dataset.vfStyle = typeof rrgVehicleFinderStyle === 'function' ? rrgVehicleFinderStyle() : 'light';
   const q = sel => root.querySelector(sel);
   const f = { make: q('[data-ff-make]'), model: q('[data-ff-model]'), year: q('[data-ff-field="years"]'),
     body: q('[data-ff-field="bodies"]'), roof: q('[data-ff-field="roofs"]'), submit: q('[data-ff-submit]') };
