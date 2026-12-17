@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Served at /vehicles/{make}/{model}/roof-racks (vercel.json). The base makes the shared scripts'
+     relative links resolve as they do on every other prototype page (journeys.js). -->
+<base href="/prototypes/vehicle-journeys/">
+<link rel="icon" href="../_shared/favicon.ico">
+<title>Roof Racks | Roof Racks Galore</title>
+<meta name="description" content="">
+<!-- Model page (VCLP) — the ONE indexed page for "{make} {model} roof racks" (Graham + Brenton,
+     2026-12-17). Canonical = itself. Selecting a vehicle only adds a #fitment hash, which Google
+     ignores, so every shared link to an exact vehicle passes its authority here. -->
+<link rel="canonical" href="" id="vjCanonical">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&family=Kalam:wght@700&family=Lato:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../_shared/shared.css">
+<link rel="stylesheet" href="../_shared/plp.css">
+<link rel="stylesheet" href="../_shared/mega-menu.css">
+<link rel="stylesheet" href="../_shared/admin-panel.css">
+<link rel="stylesheet" href="../_shared/footer.css">
+<link rel="stylesheet" href="../_shared/campaign.css">
+<link rel="stylesheet" href="journeys.css">
+</head>
+<body data-plp-page>
+
+<div data-widget="header"></div>
+
+<!-- Home › {Make} Roof Racks › {Make} {Model} Roof Racks. The trail stays the same once a vehicle is
+     selected: the exact vehicle shows in the fitment card, not as another crumb. -->
+<div class="plp-crumbs-row wrap">
+  <div class="rrg-crumbs" id="vjCrumbs"></div>
+  <a href="#" class="btn btn-outline-red btn-sm vj-crumbs-cta" data-open-fit-finder>Change Vehicle</a>
+</div>
+<script type="application/ld+json" id="vjCrumbsLd"></script>
+<script type="application/ld+json" id="vjCollectionLd"></script>
+<script type="application/ld+json" id="vjVehiclesLd"></script>
+
+<main>
+<div class="wrap">
+  <section class="plp-hero" id="vjHero">
+    <div>
+      <h1 id="vjH1"></h1>
+      <p id="vjIntro"></p>
+    </div>
+    <div class="plp-hero-media is-cutout">
+      <img id="vjHeroImg" src="" alt="" width="956" height="556" fetchpriority="high">
+      <span class="plp-hero-make-badge" id="vjHeroBadge"><img src="" alt="" width="534" height="370"></span>
+    </div>
+  </section>
+
+  <!-- Selected vehicle (the "Fits your vehicle" card) or an unknown hash. -->
+  <div id="vjNotice"></div>
+
+  <!-- Fit Finder, Make + Model pre-filled. Hidden once a vehicle is selected. Submitting stays on this
+       page and adds the #fitment (another model → that model's page). -->
+  <div id="vjFinderWrap">
+    <div data-widget="vehicle-finder" data-id="vjFinder" data-inline="false" data-known="false" data-intro="Select your vehicle to see the roof racks that fit it."></div>
+  </div>
+
+  <!-- Every roof rack for this model, rendered into the HTML on load (real links, crawlable) and
+       collapsed until a vehicle is selected; then open and filtered to that vehicle, without leaving
+       the page. -->
+  <details class="vj-results" id="vjResults">
+    <summary id="vjResultsSummary"></summary>
+    <div class="vj-results-body">
+      <h2 class="vj-results-heading" id="vjResultsHeading" hidden></h2>
+      <div id="vjResultsEmpty"></div>
+      <div id="vjPlp">
+        <section class="plp-shopby">
+          <div class="plp-shopby-head"><h2>Shop By</h2></div>
+          <div class="plp-shopby-track" id="plpShopByTrack"></div>
+        </section>
+        <div class="plp-toolbar">
+          <div class="plp-toolbar-left">
+            <div class="plp-view-toggle">
+              <button type="button" id="plpViewGrid" aria-label="Grid view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button>
+              <button type="button" id="plpViewList" aria-label="List view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
+            </div>
+            <button type="button" class="btn btn-outline plp-refine-btn-mobile" id="plpRefineBtn">Refine Results</button>
+            <span class="plp-toolbar-count" id="plpResultCount"></span>
+          </div>
+          <div class="plp-toolbar-right">
+            <label for="plpSort">Sort By</label>
+            <select id="plpSort"></select>
+          </div>
+        </div>
+        <div class="plp-layout">
+          <aside class="plp-sidebar">
+            <div class="plp-filter-head">
+              <h3>Filters</h3>
+              <button type="button" class="plp-filter-clear" id="plpFilterClear">Clear Filters</button>
+            </div>
+            <div id="plpPriorityFilters"></div>
+            <div id="plpStandardFilters"></div>
+          </aside>
+          <div class="plp-main">
+            <div class="plp-filter-chips" id="plpPriorityChips"></div>
+            <div id="plpResults" class="plp-results"></div>
+            <div class="plp-pagination" id="plpPaginationDesktop"></div>
+            <div class="plp-pagination-mobile">
+              <div class="plp-toolbar-count plp-result-count-mobile" id="plpResultCountMobile"></div>
+              <div id="plpPaginationMobile"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <!-- Fitment Gallery: the shared widget (Hilux only; the Ranger has no fitment photos yet). -->
+  <section class="fit-gallery-section" id="fitGallerySection" data-count="16" data-fit-gallery></section>
+
+  <!-- SEO/AEO content and the generation table: open on load (what Google sees), collapsed into one
+       accordion once a vehicle is selected. -->
+  <details class="vj-aeo" id="vjAeo" open>
+    <summary id="vjAeoSummary"></summary>
+    <section class="content-block" id="vjAeoContent"></section>
+  </details>
+</div>
+
+<section class="vclp-trust-banner">
+  <img class="install-photo" src="../_shared/installer.png" alt="" width="740" height="420" loading="lazy">
+  <div class="wrap">
+    <div class="vclp-trust-inner">
+      <h2>Friendly + Trusted Nationwide Experts in Roof Rack Supply and Installation</h2>
+      <div class="vclp-reviews-badge"><span class="stars" aria-hidden="true">★★★★<span class="star-dim">★</span></span> Reviews.io — 4.3 / 5 from 1,914 reviews</div>
+      <div class="vclp-trust-ctas">
+        <a href="../installation/index.html" class="btn btn-primary">Book An Installation</a>
+        <a href="#" class="btn btn-outline" data-store-slideout>Store Finder</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div data-widget="brands-strip"></div>
+</main>
+
+<div data-widget="footer"></div>
+
+<script src="../_shared/component-mode.js"></script>
+<script src="../_shared/nav-data.js"></script>
+<script src="../_shared/session-state.js"></script>
+<script src="../_shared/campaign.js"></script>
+<script src="../_shared/widgets.js"></script>
+<script src="../_shared/mega-menu.js"></script>
+<script src="../_shared/admin-panel.js"></script>
+<script src="../_shared/shared.js"></script>
+<script src="../_shared/cart.js"></script>
+<script src="../_shared/plp.js"></script>
+<script src="journeys-data.js"></script>
+<script src="journeys.js"></script>
+<script>
+// ==== Page model ============================================================================
+const VJ_ROUTE = vjRoute();
+const VJ_KEY = `${VJ_ROUTE.make}/${VJ_ROUTE.model}`;
+// An unbuilt model lands on its make's demo model (the Store Finder's convention).
+if (!VJ_MODELS[VJ_KEY]) location.replace(VJ_HREF.roofRacks(VJ_DEMO_MODEL[VJ_ROUTE.make] || 'toyota/hilux'));
+const VJ_M = VJ_MODELS[VJ_KEY] || VJ_MODELS['toyota/hilux'];
+const VJ_NAME = `${VJ_M.makeName} ${VJ_M.modelName}`;
+const VJ_ALL = vjProductsFor(VJ_KEY);
+
+// Per-model copy. Hilux = the VCLP's own copy; Ranger facts come from its Rackit rows (Wildtrak
+// grades have raised roof rails, the rest a bare roof; P703 / PX-PX2-PX3 / PJ-PK).
+const VJ_COPY = {
+  'toyota/hilux': {
+    intro: 'The Toyota Hilux has been Australia’s best-selling ute for years running, but almost every Hilux leaves the factory with a bare roof — no rails at all. What fits yours depends on which generation you’re driving (N70, N80, the new 9th Gen or an earlier model — see the generation table below), whether you’ve got a Single, Xtra or Double Cab, and whether your Hilux has genuine roof rails, a non-load-rated styling bar, or nothing fitted at all. Select your vehicle below and we’ll show you exactly what fits.',
+    aeo: `<h2>What Roof Racks Fit My Toyota Hilux?</h2>
+      <p>It depends on your Hilux’s generation and what — if anything — is fitted to your roof, not just the model name. An N80 with a factory-fitted sports bar and an N70 base model with a completely bare roof need different mounting systems, even though they’re both “Hilux”. Get the roof type wrong and you’re looking at a rack that either won’t fit or won’t carry its rated load safely.</p>
+      <h3>Why fitment varies on the Hilux</h3>
+      <ul>
+        <li><strong>No rails — bare roof:</strong> the vast majority of Hilux across the N70 and N80 left the factory with nothing on the roof. These take a fixed-point or track system that mounts directly to the roof.</li>
+        <li><strong>Styling bars only (non load-rated):</strong> Rogue and Rugged X grades have a sports/styling bar that looks like a rail but isn’t rated to carry a roof rack’s load. Mounting to it directly is a common and dangerous mistake.</li>
+        <li><strong>Aftermarket rails already fitted:</strong> if a previous owner or dealer fitted rails, we still need to confirm what they’re compatible with before recommending a rack.</li>
+      </ul>`,
+    tableIntro: 'The Hilux has been built in several body styles, so “Hilux” alone doesn’t tell us much. Find your body style below, then your series and years. Not sure? Your compliance plate (driver’s door jamb) lists the build date, or use the Fit Finder above.',
+    tableNote: '“N70” and “N80” are widely used shorthand for these Hilux series, not official Toyota generation names. Years are a guide; if in doubt, send us a photo of your roof and we’ll confirm fitment before you order.'
+  },
+  'ford/ranger': {
+    intro: 'The Ford Ranger is one of the most popular vehicles we fit racks to. What fits yours depends on the generation (the current P703, the PX, PX2 and PX3, or the earlier PJ and PK), the body style (4dr Ute, Super Cab or Single Cab), and the roof: Wildtrak grades come with raised roof rails, most other Rangers have a bare roof. Select your vehicle below and we’ll show you exactly what fits.',
+    aeo: `<h2>What Roof Racks Fit My Ford Ranger?</h2>
+      <p>Two things decide it: which Ranger you drive and what’s on its roof. A P703 Wildtrak with raised roof rails and a P703 XLT with a bare roof take completely different racks, even though they’re the same generation.</p>
+      <h3>Why fitment varies on the Ranger</h3>
+      <ul>
+        <li><strong>Raised roof rails:</strong> Wildtrak grades (and the Wildtrak X, Platinum and Stormtrak) have rails with a gap underneath. Rail-mount feet wrap around them, no drilling.</li>
+        <li><strong>Bare roof:</strong> most other Rangers have nothing on the roof. These take a track or fixed-point system mounted to the roof.</li>
+        <li><strong>Ute tub:</strong> tub racks mount to the tub rather than the cab roof, so they’re matched to the generation and body style.</li>
+      </ul>`,
+    tableIntro: 'Find your body style below, then your series and years. Not sure? Your compliance plate (driver’s door jamb) lists the build date, or use the Fit Finder above.',
+    tableNote: 'Years are a guide; if in doubt, send us a photo of your roof and we’ll confirm fitment before you order.'
+  }
+};
+const VJ_C = VJ_COPY[VJ_KEY] || VJ_COPY['toyota/hilux'];
+
+// Fitment Gallery: the Hilux's 16 real fitment-centre photos (same as the VCLP); none for the Ranger.
+const VJ_HILUX_PHOTOS = [
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/i/m/image_FhlLK_1.jpg", id: 166874, colour: "White" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/i/m/image_P7ZoC_1.jpg", id: 166832, colour: "White" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/i/m/image_jQonU_1.jpg", id: 166830, colour: "Grey" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/I/M/IMG_2750_YaaKX_1.jpg", id: 166829, colour: "Grey" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/I/M/IMG_4122_UYR7R_1.jpg", id: 166814, colour: "Grey" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/1/7/17791433691174490956170860620194_cDO9c_1.jpg", id: 166786, colour: "Grey" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/P/_/P_20260511_142833_afuMl_1.jpg", id: 166139, colour: "Black" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/i/m/image_aNE06_1.jpg", id: 165847, colour: "Black" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/1/7/1777955625720802347718023618055_GHZgB_1.jpg", id: 165841, colour: "Black" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/i/m/image_J6mwc_1.jpg", id: 165781, colour: "Silver" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/i/m/image_9n7yh_1.jpg", id: 165779, colour: "Silver" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/2/0/20260420_151706_B6naw_1.jpg", id: 165689, colour: "Red" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/2/0/20260427_111136_PjcDx_1.jpg", id: 165515, colour: "Red" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/I/M/IMG_0621_9m6aU_1.jpg", id: 165492, colour: "Blue" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/I/M/IMG_0365_ZEGC1_1.jpg", id: 165368, colour: "Blue" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/r/a/rackit-fitment-1-9994-1_1.jpg", id: 164886, colour: "Grey" }
+];
+const FIT_GALLERY_PHOTOS = VJ_KEY === 'toyota/hilux' ? VJ_HILUX_PHOTOS : [];
+
+// ==== Results grid (plp.js) =================================================================
+// The VPLP's Shop By tabs and filters. products is swapped for the selected vehicle's in vjApply().
+const VJ_START_FIT = vjFindVehicle(VJ_KEY, vjFitmentHash());
+window.PLP_CONFIG = {
+  categoryKey: 'roof-racks',
+  // The per-card Fitment Gallery button only where there are photos to show.
+  vrs: FIT_GALLERY_PHOTOS.length > 0,
+  fitGalleryCount: 300,
+  products: VJ_START_FIT ? vjProductsFor(VJ_KEY, VJ_START_FIT.fitment) : VJ_ALL,
+  shopBy: [
+    { key: 'platform-trays', label: 'Platform/Trays', icon: `<img src="../_shared/shopby-platform-trays.webp" alt="">` },
+    { key: 'thru-bars', label: 'Thru Bars', icon: `<img src="../_shared/shopby-thru-bars.webp" alt="">` },
+    { key: 'flush-bars', label: 'Flush Bars', icon: `<img src="../_shared/shopby-flush-bars.webp" alt="">` },
+    { key: 'tub-racks', label: 'Tub Racks', icon: `<img src="../_shared/shopby-tub-racks.webp" alt="">` },
+    { key: 'lid-rollers', label: 'Lid/Rollers', icon: `<img src="../_shared/shopby-lid-rollers.webp" alt="">` }
+  ].filter(t => VJ_ALL.some(p => p.subcategories.includes(t.key))),
+  shopByAllIcon: `<img src="../_shared/shopby-show-all.png" alt="">`,
+  facets: {
+    priority: [
+      { key: 'crossBarQty', label: 'How many cross bars do you need?', mode: 'eq', options: [{ value: 1, label: '1 Bar' }, { value: 2, label: '2 Bars' }] },
+      { key: 'platformStyle', label: 'What style of platform suits you?', mode: 'eq', options: [{ value: 'flat', label: 'Flat' }, { value: 'tray', label: 'Tray' }, { value: 'trade', label: 'Trade' }] }
+    ],
+    standard: [
+      { key: 'vehicleFitType', label: 'Vehicle Fit Type', mode: 'eq', options: [{ value: 'clamp', label: 'Clamp Mount' }, { value: 'custom', label: 'Custom Point Mount' }, { value: 'track', label: 'Track Mount' }] },
+      { key: 'barProfile', label: 'Bar Profile', mode: 'eq', options: [{ value: 'aero', label: 'Aero' }, { value: 'square', label: 'Square' }, { value: 'platform', label: 'Platform/Tray' }, { value: 'wing', label: 'Wing' }] },
+      { key: 'loadRating', label: 'Product Load Rating', mode: 'atleast', options: [{ value: 75, label: '75kg' }, { value: 100, label: '100kg' }, { value: 150, label: '150kg' }] },
+      { key: 'colour', label: 'Colour', mode: 'eq', options: [{ value: 'black', label: 'Black' }, { value: 'silver', label: 'Silver' }] },
+      { key: 'brand', label: 'Brand', mode: 'eq', options: [...new Set(VJ_ALL.map(p => p.brand))].map(b => ({ value: b, label: b })) }
+    ]
+  },
+  defaultView: 'grid'
+};
+
+// ==== Static parts ==========================================================================
+function vjRenderStatic() {
+  const pageUrl = VJ_HREF.roofRacks(VJ_KEY);
+  document.getElementById('vjCanonical').href = vjLive(pageUrl);
+  document.querySelector('meta[name="description"]').content = `Shop ${VJ_NAME} roof racks for every generation and roof type. Select your ${VJ_M.modelName} to see what fits, with nationwide installation.`;
+  vjRenderCrumbs(document.getElementById('vjCrumbs'), document.getElementById('vjCrumbsLd'), [
+    VJ_HOME,
+    { label: `${VJ_M.makeName} Roof Racks`, href: VJ_HREF.make(VJ_M.make) },
+    { label: `${VJ_NAME} Roof Racks`, href: pageUrl }
+  ]);
+  document.getElementById('vjIntro').textContent = VJ_C.intro;
+  document.getElementById('vjHeroImg').src = VJ_M.image;
+  document.getElementById('vjHeroImg').alt = VJ_NAME;
+  const badge = document.querySelector('#vjHeroBadge img');
+  badge.src = VJ_M.badge; badge.alt = VJ_M.makeName;
+  document.getElementById('vjResultsSummary').textContent = `Browse all ${VJ_ALL.length} ${VJ_NAME} roof racks`;
+  document.getElementById('vjAeoSummary').textContent = `About ${VJ_NAME} roof racks, and which ${VJ_M.modelName} you have`;
+
+  // AEO block + generation table (Rackit rows). Each row → this page with that vehicle's #fitment.
+  const arrow = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const groups = vjGroups(VJ_KEY);
+  document.getElementById('vjAeoContent').innerHTML = `${VJ_C.aeo}
+    <h3 id="genTable">Which ${VJ_M.modelName} Do I Have?</h3>
+    <p>${VJ_C.tableIntro}</p>
+    <div class="vclp-gen-table-wrap">
+      <table class="vclp-gen-table" id="vjGenTable">
+        <caption>${VJ_NAME} models by body style, series, years and roof type</caption>
+        <thead><tr><th scope="col">Series</th><th scope="col">Years</th><th scope="col">Roof Type</th><th scope="col" class="gen-shop">Shop</th></tr></thead>
+        ${groups.map(([body, list]) => `<tbody>
+          <tr class="gen-group"><th colspan="4" scope="colgroup"><span class="gen-body">${body}</span><span class="gen-group-count">${list.length} ${list.length === 1 ? 'model' : 'models'}</span></th></tr>
+          ${list.map(v => `<tr data-fitment="${v.fitment}">
+            <td class="gen-series"><span class="gen-name">${v.series || VJ_M.modelName}</span></td>
+            <td class="gen-years">${v.endYear ? `${v.startYear}–${v.endYear}` : `${v.startYear}–present`}</td>
+            <td class="gen-roof">${v.roofType}</td>
+            <td class="gen-shop"><a class="vclp-gen-shop-link" href="${VJ_HREF.roofRacks(VJ_KEY, v.fitment)}">Shop ${v.series ? v.series + ' ' : ''}${body} racks ${arrow}</a></td>
+          </tr>`).join('')}
+        </tbody>`).join('')}
+      </table>
+    </div>
+    <p class="vclp-gen-table-note">${VJ_C.tableNote}</p>`;
+
+  // Structured data: the page is a collection of every roof rack for the model (real product links),
+  // plus the vehicles in the table.
+  const abs = href => new URL(href, document.baseURI).href;
+  document.getElementById('vjCollectionLd').textContent = JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${VJ_NAME} Roof Racks`, url: vjLive(pageUrl),
+    mainEntity: { '@type': 'ItemList', numberOfItems: VJ_ALL.length,
+      itemListElement: VJ_ALL.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: abs(p.url) })) }
+  }, null, 2);
+  document.getElementById('vjVehiclesLd').textContent = JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'ItemList', name: `${VJ_NAME} models by body style`,
+    itemListElement: groups.flatMap(([, list]) => list).map((v, i) => ({ '@type': 'ListItem', position: i + 1,
+      item: { '@type': 'Vehicle', name: v.name, brand: VJ_M.makeName, model: VJ_M.modelName, bodyType: v.body, vehicleModelDate: String(v.startYear) } }))
+  }, null, 2);
+
+  const gallery = document.getElementById('fitGallerySection');
+  if (!FIT_GALLERY_PHOTOS.length) gallery.remove();
+  else { mountFitGallery(); renderFitGalleryTrack(`Roof rack fitted to a customer’s ${VJ_NAME}`); }
+}
+
+// ==== Selected vehicle (the #fitment) =======================================================
+let vjPlpReady = false;
+function vjApply({ scroll = false } = {}) {
+  const hash = vjFitmentHash();
+  const v = hash ? vjFindVehicle(VJ_KEY, hash) : null;
+  const products = v ? vjProductsFor(VJ_KEY, v.fitment) : VJ_ALL;
+  const title = v ? vjVehicleTitle(VJ_KEY, v) : '';
+
+  document.title = v ? `${title} Roof Racks (${vjYears(v)}) | Roof Racks Galore` : `${VJ_NAME} Roof Racks | Roof Racks Galore`;
+  document.getElementById('vjH1').textContent = v ? `Roof Racks for your ${title}` : `Shop ${VJ_NAME} Roof Racks`;
+
+  // Fitment card. Roof switch: the same body and start year with a different roof type (a P703 with
+  // a bare roof ↔ the P703 Wildtrak with raised rails).
+  const notice = document.getElementById('vjNotice');
+  if (v) {
+    const others = vjVehicles(VJ_KEY).filter(o => o.body === v.body && o.startYear === v.startYear && o.roofType !== v.roofType);
+    const roofSwitch = others.length ? `<span class="vj-roof-switch">Not your roof? ${others.map(o => `<a href="${VJ_HREF.roofRacks(VJ_KEY, o.fitment)}">${o.roofType}${o.series !== v.series ? ` (${o.series})` : ''}</a>`).join(' · ')}</span>` : '';
+    notice.innerHTML = vjNoticeHTML('fits', products.length ? 'Showing roof racks that fit' : 'Your vehicle', `<b>${title}</b>, ${vjVehicleSpec(v)}`,
+      `${roofSwitch}<button type="button" class="btn btn-outline-red btn-sm" data-vj-change>Change Vehicle</button>`);
+  } else if (hash) {
+    notice.innerHTML = vjNoticeHTML('unknown', `We couldn’t find that ${VJ_M.modelName}`, `Select your ${VJ_M.modelName} below to see the roof racks that fit it.`);
+  } else notice.innerHTML = '';
+
+  document.getElementById('vjFinderWrap').hidden = !!v;
+
+  const results = document.getElementById('vjResults');
+  results.open = !!v;
+  results.classList.toggle('is-selected', !!v);
+  const heading = document.getElementById('vjResultsHeading');
+  heading.hidden = !v;
+  heading.textContent = v ? `${products.length} roof ${products.length === 1 ? 'rack fits' : 'racks fit'} your ${vjVehicleShort(VJ_KEY, v)}` : '';
+  // No racks for this exact vehicle: the fitment card's tone, with a way out.
+  document.getElementById('vjPlp').hidden = !!v && !products.length;
+  document.getElementById('vjResultsEmpty').innerHTML = v && !products.length
+    ? vjNoticeHTML('unknown', `No roof racks listed for this ${VJ_M.modelName} yet`,
+        `Call us on <a href="tel:1300071264">1300 071 264</a> or send us a photo of your roof, and we’ll find what fits.`,
+        `<button type="button" class="btn btn-outline-red btn-sm" data-vj-change>Change Vehicle</button>`) : '';
+
+  const aeo = document.getElementById('vjAeo');
+  aeo.classList.toggle('is-collapsible', !!v);
+  aeo.open = !v;
+  document.querySelectorAll('#vjGenTable tr[data-fitment]').forEach(tr => tr.classList.toggle('is-selected', !!v && tr.dataset.fitment === v.fitment));
+
+  window.PLP_CONFIG.products = products;
+  if (vjPlpReady) {
+    Object.assign(plpState, { activeSubcat: 'all', activeSubsubcat: null, activeFilters: {}, page: 1, visibleCount: PLP_PAGE_SIZE });
+    plpRenderShopBy(); plpRenderFilters(); plpSyncFilterDrawerFromMain(); plpRenderResults();
+  }
+  if (scroll) document.getElementById(v ? 'vjNotice' : 'vjFinderWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// A pick on this model → this page's #fitment (no reload); another model → its own page.
+function vjGoTo(key, v) {
+  if (key === VJ_KEY) location.hash = v.fitment;
+  else location.href = VJ_HREF.roofRacks(key, v.fitment);
+}
+
+vjRenderStatic();
+vjWireFinder(document.getElementById('vjFinder'), { make: VJ_M.make, model: VJ_M.model, onSubmit: vjGoTo });
+vjApply();
+window.addEventListener('hashchange', () => vjApply({ scroll: true }));
+window.addEventListener('popstate', () => vjApply());
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-vj-change]')) return;
+  history.pushState(null, '', location.pathname + location.search);
+  vjApply({ scroll: true });
+});
+document.addEventListener('DOMContentLoaded', () => {
+  vjPlpReady = true;
+  // The header's Fit My Vehicle drawer on a roof rack page → roof rack results too.
+  vjTakeOverDrawer(vjGoTo, { make: VJ_M.make, model: VJ_M.model });
+});
+</script>
+</body>
+</html>

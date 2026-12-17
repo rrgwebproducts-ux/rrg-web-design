@@ -1,0 +1,47 @@
+/* ==== Vehicle journeys prototype (docs/vehicle-journeys/vehicle-journeys-spec.md) ====
+   Only what these pages add on top of shared.css / plp.css. */
+
+/* Breadcrumb-row button: the same look as .plp-crumbs-cta, under its own class so plp.js (which hides
+   .plp-crumbs-cta when no session vehicle is set) leaves it alone. */
+.vj-crumbs-cta{white-space:nowrap;padding:10px 14px;font-size:13px;}
+@media (max-width:768px){.vj-crumbs-cta{padding:10px;font-size:12px;}}
+
+/* Fitment card actions (the "Fits your vehicle" card, rrgNoticeCardHTML) */
+.vj-notice{margin:0 0 24px;}
+.vj-notice .rrg-notice-text{flex:1;min-width:0;}
+.vj-notice .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto;}
+.vj-notice .vj-roof-switch{font-size:13px;color:var(--rrg-grey-600);}
+.vj-notice .vj-roof-switch a{font-weight:700;}
+@media (max-width:768px){.vj-notice{flex-wrap:wrap;}.vj-notice .actions{margin-left:0;width:100%;}}
+
+/* Results on the model page: one <details>, collapsed with no vehicle (the "Browse all" bar next to the
+   Fit Finder), open and filtered with one. The grid is rendered into the HTML either way. */
+.vj-results{margin:0 0 40px;border:1px solid var(--rrg-grey-100);border-radius:8px;background:#fff;}
+.vj-results > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;font-weight:700;font-size:16px;}
+.vj-results > summary::-webkit-details-marker{display:none;}
+.vj-results > summary::after{content:'';width:10px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px;transition:transform .2s;}
+.vj-results[open] > summary::after{transform:rotate(-135deg);margin-top:4px;}
+.vj-results-body{padding:0 20px 20px;}
+.vj-results.is-selected{border:0;background:none;}
+.vj-results.is-selected > summary{display:none;}
+.vj-results.is-selected .vj-results-body{padding:0;}
+.vj-results-heading{margin:0 0 16px;}
+.vj-results-heading[hidden]{display:none;}
+
+/* SEO/AEO content: always in the HTML; collapses into one accordion once a vehicle is selected. */
+.vj-aeo > summary{display:none;}
+.vj-aeo.is-collapsible{margin:0 0 40px;border:1px solid var(--rrg-grey-100);border-radius:8px;}
+.vj-aeo.is-collapsible > summary{display:flex;list-style:none;cursor:pointer;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;font-weight:700;font-size:16px;}
+.vj-aeo.is-collapsible > summary::-webkit-details-marker{display:none;}
+.vj-aeo.is-collapsible > summary::after{content:'';width:10px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px;}
+.vj-aeo.is-collapsible[open] > summary::after{transform:rotate(-135deg);margin-top:4px;}
+.vj-aeo.is-collapsible > .content-block{padding:0 20px 4px;}
+
+/* Generation table: the selected vehicle's row */
+.vclp-gen-table tr.is-selected td{background:var(--rrg-grey-50);font-weight:700;}
+
+/* Hub: no vehicle picked yet */
+.vj-hub-pick{margin:0 0 24px;}
+
+/* In-page scrolls (a vehicle picked / Change Vehicle) clear the sticky header. */
+#vjNotice,#vjFinderWrap{scroll-margin-top:120px;}

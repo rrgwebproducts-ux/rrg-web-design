@@ -2135,3 +2135,15 @@ The full write-up is in `docs/checkout/checkout-spec.md` Section 12. Brenton ask
 **Team explainer (2026-12-03):** a Claude Doc, "Cart & Checkout: What's Changing", compares live and new side by side with screenshots, using the same two items in both (Site Admin → Demo cart → Motion 3 L + Ranger WingBar Edge).
 
 **Phase split + drawer layouts (Brenton + Graham, 2026-12-03):** Phase 1 = cart drawer + cart page; Phase 2 = checkout + confirmation. Two new drawer layouts to compare (A: just added first, B: tidy list; Site Admin → Drawer layout), plus a fix for the footer saving leaving out the Package Deal. Details in checkout-spec §13.
+
+## 37. Vehicle journeys: URLs, breadcrumbs, indexing (Graham + Brenton, 2026-12-17). BUILT, FOR MARC'S REVIEW
+
+Transcript: `Meeting Title Vehicle category pages.txt` (Downloads). Full rules: `docs/vehicle-journeys/vehicle-journeys-spec.md`. Prototype: `prototypes/vehicle-journeys/`, served at the real URLs (start page `/prototypes/vehicle-journeys/`). Separate from the main prototype until Marc approves it.
+
+- **Two journeys.** The Fit Finder from a non-roof-rack page → the hub (VLP, noindex). Google → make page → model page (indexed); the hub is never in that path.
+- **URLs:** `/vehicles/roof-racks/` (noindex), `/vehicles/{make}/roof-racks`, `/vehicles/{make}/{model}/roof-racks`, `…/roof-racks#{fitment}`, hub `/vehicles/{make}/{model}/hub#{fitment}`. Later categories: `/vehicles/{make}/{model}/roller-shutters#…`.
+- **Hash** = body, series, roof type, start year (`4dr-ute-p703-bare-roof-2022`), always with the year, stored once in Rackit and never changed.
+- **Results on the model page:** every rack in the HTML, collapsed until a vehicle is picked; then filtered in place, with the AEO content collapsed. No separate roof rack results page.
+- **Fit Finder:** roof rack pages → roof rack results (page and header drawer); everywhere else → the hub.
+- **Breadcrumbs:** Home › Ford Roof Racks › Ford Ranger Roof Racks (unchanged when a vehicle is picked); hub Home › Ford Ranger P703.
+- Feedback list for Marc: spec Section 8.

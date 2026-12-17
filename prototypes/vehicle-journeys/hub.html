@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Served at /vehicles/{make}/{model}/hub (vercel.json). See journeys.js for the <base>. -->
+<base href="/prototypes/vehicle-journeys/">
+<link rel="icon" href="../_shared/favicon.ico">
+<title>Roof Racks &amp; Accessories for your Vehicle | Roof Racks Galore</title>
+<meta name="description" content="Roof racks and accessories that fit your exact vehicle.">
+<!-- The vehicle hub (VLP): where the Fit Finder lands from any page that isn't a roof rack page. The
+     shopper hasn't said what they're shopping for yet, so it isn't part of the roof rack (SEO) journey
+     and is not indexed. "follow" so link equity still reaches the category pages. "hub" sits where
+     the category goes in the URL and is swapped for the category once the shopper picks one
+     (hub → roof-racks); the #fitment stays the same. -->
+<meta name="robots" content="noindex, follow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&family=Kalam:wght@700&family=Lato:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../_shared/shared.css">
+<link rel="stylesheet" href="../_shared/plp.css">
+<link rel="stylesheet" href="../_shared/mega-menu.css">
+<link rel="stylesheet" href="../_shared/admin-panel.css">
+<link rel="stylesheet" href="../_shared/footer.css">
+<link rel="stylesheet" href="../_shared/campaign.css">
+<link rel="stylesheet" href="journeys.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" defer></script>
+</head>
+<body>
+
+<div data-widget="header"></div>
+
+<!-- Home › {Make} {Model} {Series}: straight back to Home, no make/model levels (the shopper got here
+     from the Fit Finder, not by clicking down). Change Vehicle → the Fit Finder drawer → another hub. -->
+<div class="plp-crumbs-row wrap">
+  <div class="rrg-crumbs" id="vjCrumbs"></div>
+  <a href="#" class="btn btn-outline-red btn-sm vj-crumbs-cta" data-open-fit-finder>Change Vehicle</a>
+</div>
+<script type="application/ld+json" id="vjCrumbsLd"></script>
+
+<main>
+<div class="wrap">
+  <div id="vjNotice"></div>
+
+  <section class="plp-hero" id="vjHero">
+    <div>
+      <h1 id="vjH1"></h1>
+      <p id="vjIntro"></p>
+    </div>
+    <div class="plp-hero-media is-cutout">
+      <img id="vjHeroImg" src="" alt="" width="956" height="556" fetchpriority="high">
+      <span class="plp-hero-make-badge" id="vjHeroBadge"><img src="" alt="" width="600" height="225"></span>
+    </div>
+  </section>
+
+  <section class="cat-tile-section" id="vjSectionMain">
+    <h2 class="related-heading" data-vj-heading="main"></h2>
+    <p class="section-intro">Find accessories made to suit your vehicle, from roof racks, lighting, roller shutters, underbody protection, drawers and storage to side steps, water tanks and recovery gear.</p>
+    <div class="cat-tile-grid cat-tile-grid--main" id="vjGridMain">
+      <div class="store-finder-tile" id="vjStoreFinder">
+        <div class="showroom-map" id="showroomMap" aria-label="Map of Roof Racks Galore stores"></div>
+        <div class="sft-content">
+          <div class="sft-head">
+            <span class="sft-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s7-7.58 7-13A7 7 0 1 0 5 9c0 5.42 7 13 7 13zm0-9a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg></span>
+            <div>
+              <h2><span class="italic-lead">Store</span> Finder</h2>
+              <p class="sft-sub" data-region-store-count>35+ Locations Nationwide</p>
+            </div>
+          </div>
+          <div class="sft-form">
+            <label class="sft-postcode">
+              <input type="text" inputmode="numeric" placeholder="Enter your postcode" aria-label="Postcode">
+              <button type="button" aria-label="Find stores near this postcode" data-store-slideout>›</button>
+            </label>
+            <button type="button" class="btn btn-cta btn-sm" data-store-slideout>Use My Location</button>
+          </div>
+        </div>
+        <p class="sft-nearest"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22s7-7.58 7-13A7 7 0 1 0 5 9c0 5.42 7 13 7 13zm0-9a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg> Your Nearest Store: <a href="#" data-store-slideout data-sft-nearest>North Lakes</a></p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="cat-tile-band" id="vjSectionAdventure">
+  <div class="wrap">
+    <h2 class="related-heading" data-vj-heading="adventure"></h2>
+    <p class="section-intro" data-vj-intro="adventure"></p>
+    <div class="cat-tile-grid cat-tile-grid--compact" id="vjGridAdventure"></div>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="cat-tile-section" id="vjSectionVehicle">
+    <h2 class="related-heading" data-vj-heading="vehicle"></h2>
+    <p class="section-intro" data-vj-intro="vehicle"></p>
+    <div class="cat-tile-grid cat-tile-grid--compact" id="vjGridVehicle"></div>
+  </section>
+
+  <section class="fit-gallery-section" id="fitGallerySection" data-count="16" data-fit-gallery></section>
+</div>
+
+<section class="vclp-trust-banner">
+  <img class="install-photo" src="../_shared/installer.png" alt="" width="740" height="420" loading="lazy">
+  <div class="wrap">
+    <div class="vclp-trust-inner">
+      <h2>Friendly + Trusted Nationwide Experts in Roof Rack Supply and Installation</h2>
+      <div class="vclp-reviews-badge"><span class="stars" aria-hidden="true">★★★★<span class="star-dim">★</span></span> Reviews.io — 4.3 / 5 from 1,914 reviews</div>
+      <div class="vclp-trust-ctas">
+        <a href="../installation/index.html" class="btn btn-primary">Book An Installation</a>
+        <a href="#" class="btn btn-outline" data-store-slideout>Store Finder</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="product-carousel-section" id="vjPopular">
+    <div class="product-carousel-head">
+      <h2 class="related-heading" data-vj-heading="popular"></h2>
+      <a href="#" class="product-carousel-viewall" id="vjPopularViewAll">View all Roof Racks ›</a>
+    </div>
+    <div class="product-carousel">
+      <button type="button" class="product-carousel-nav prev" aria-label="Previous products">‹</button>
+      <div class="plp-results is-grid product-carousel-track" id="vjPopularTrack"></div>
+      <button type="button" class="product-carousel-nav next" aria-label="Next products">›</button>
+    </div>
+  </section>
+
+  <section class="faq-section">
+    <h2 class="faq-heading">Frequently Asked Questions</h2>
+    <div class="faq-list" id="vjFaqList"></div>
+  </section>
+</div>
+
+<div data-widget="brands-strip"></div>
+</main>
+
+<div data-widget="footer"></div>
+
+<script src="../_shared/component-mode.js"></script>
+<script src="../_shared/nav-data.js"></script>
+<script src="../_shared/session-state.js"></script>
+<script src="../_shared/campaign.js"></script>
+<script src="../_shared/widgets.js"></script>
+<script src="../_shared/mega-menu.js"></script>
+<script src="../_shared/admin-panel.js"></script>
+<script src="../_shared/shared.js"></script>
+<script src="../_shared/cart.js"></script>
+<script src="../_shared/plp.js"></script>
+<script src="journeys-data.js"></script>
+<script src="journeys.js"></script>
+<script>
+const VJ_ROUTE = vjRoute();
+const VJ_KEY = `${VJ_ROUTE.make}/${VJ_ROUTE.model}`;
+if (!VJ_MODELS[VJ_KEY]) location.replace(VJ_HREF.hub(VJ_DEMO_MODEL[VJ_ROUTE.make] || 'toyota/hilux'));
+const VJ_M = VJ_MODELS[VJ_KEY] || VJ_MODELS['toyota/hilux'];
+const VJ_NAME = `${VJ_M.makeName} ${VJ_M.modelName}`;
+
+// ==== Categories: the VLP's (prototypes/vlp/index.html), unchanged apart from Roof Racks, which goes to
+// /vehicles/{make}/{model}/roof-racks with this vehicle's #fitment. Future vehicle category pages
+// (/vehicles/{make}/{model}/roller-shutters#…) aren't built; those tiles keep the VLP's links.
+const VJ_CATEGORIES = [
+  { slug: 'roof-racks', label: 'Roof Racks', section: 'main', feature: true, cta: 'Shop Crossbars & Platforms' },
+  { slug: 'bike-racks', label: 'Bike Racks', section: 'main', href: '../plp/index.html' },
+  { slug: 'roof-boxes', label: 'Roof Boxes', section: 'main' },
+  { slug: 'awnings', label: 'Awnings', section: 'main' },
+  { slug: 'roof-top-tents', label: 'Roof Top Tents', section: 'main' },
+  { slug: 'roof-rack-accessories', label: 'Roof Rack Accessories', section: 'main', cta: 'Shop Accessories' },
+  { slug: 'vehicle-specific-accessories', label: 'Vehicle Specific Accessories', section: 'main', vehicleSpecific: true, cta: 'Shop Accessories', href: '../vplp-accessories/index.html' },
+  { slug: 'baskets', label: 'Baskets', section: 'adventure' },
+  { slug: 'luggage-bags', label: 'Luggage Bags', section: 'adventure' },
+  { slug: 'trade-work', label: 'Trade & Work Solutions', section: 'adventure', cta: 'Shop Trade & Work' },
+  { slug: 'lighting', label: 'Lighting', section: 'adventure' },
+  { slug: 'tie-downs', label: 'Tie Downs', section: 'adventure' },
+  { slug: 'recovery-gear', label: 'Recovery Gear', section: 'adventure', cta: 'Shop Recovery' },
+  { slug: 'fishing', label: 'Fishing', section: 'adventure' },
+  { slug: 'water-sports', label: 'Water Sports', section: 'adventure' },
+  { slug: 'snow-sports', label: 'Snow Sports', section: 'adventure' },
+  { slug: 'camping', label: 'Camping', section: 'adventure', href: '../plp-camping/index.html' },
+  { slug: 'fridge-slides', label: 'Fridge Slides', section: 'adventure' },
+  { slug: 'other-accessories', label: 'Other Accessories', section: 'adventure', cta: 'Shop 4x4' },
+  { slug: 'towing-mirrors', label: 'Towing Mirrors', section: 'vehicle', vehicleSpecific: true, href: '../vplp-accessories/index.html?attachment=towing-mirrors' },
+  { slug: 'roller-shutters', label: 'Roller Shutters', section: 'vehicle', vehicleSpecific: true, href: '../vplp-accessories/index.html?attachment=roller-shutters' },
+  { slug: 'storage-drawers', img: 'rear-drawers', label: 'Storage & Drawers', section: 'vehicle', vehicleSpecific: true, cta: 'Shop Storage', href: '../vplp-accessories/index.html?attachment=storage-drawers' },
+  { slug: 'protection-trim', img: 'underbody-protection', label: 'Protection & Trim', section: 'vehicle', vehicleSpecific: true, cta: 'Shop Protection', href: '../vplp-accessories/index.html?attachment=protection-trim' },
+  { slug: 'misc-vehicle-accessories', img: 'more-accessories', label: 'Misc Vehicle Accessories', section: 'vehicle', vehicleSpecific: true, cta: 'Shop Accessories', href: '../vplp-accessories/index.html?attachment=misc-vehicle-accessories' }
+];
+// Vehicle-specific categories with products (backend data): the VLP's demo split.
+const VJ_VS = { 'toyota/hilux': VJ_CATEGORIES.filter(c => c.vehicleSpecific).map(c => c.slug), 'ford/ranger': ['towing-mirrors', 'roller-shutters', 'protection-trim'] }[VJ_KEY];
+
+const FIT_GALLERY_PHOTOS = VJ_KEY === 'toyota/hilux' ? [
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/i/m/image_FhlLK_1.jpg", id: 166874, colour: "White" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/i/m/image_P7ZoC_1.jpg", id: 166832, colour: "White" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/i/m/image_jQonU_1.jpg", id: 166830, colour: "Grey" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/I/M/IMG_2750_YaaKX_1.jpg", id: 166829, colour: "Grey" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/I/M/IMG_4122_UYR7R_1.jpg", id: 166814, colour: "Grey" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/1/7/17791433691174490956170860620194_cDO9c_1.jpg", id: 166786, colour: "Grey" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/P/_/P_20260511_142833_afuMl_1.jpg", id: 166139, colour: "Black" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/i/m/image_aNE06_1.jpg", id: 165847, colour: "Black" }
+] : [];
+
+const VJ_ROOF_FAQ = {
+  'Bare Roof': 'With no rails, racks mount to a track fixed to the roof or to the factory fixed points. Every rack we show for this vehicle is matched to that bare-roof fitment.',
+  'Raised Roof Rail': 'Raised rails sit clear of the roof, so rail-mount legs clamp around them without drilling. The rails don’t increase your roof load limit; check it in your owner’s manual.',
+  'Flush Roof Rail': 'Flush rails sit flat against the roof, so the feet grip the inside edge of the rail. They’re matched to your vehicle’s rail profile.',
+  'Factory Mounting Point': 'Threaded points hidden under covers take fixed-point feet that bolt straight in.',
+  'Rain Gutter': 'Gutter-mount legs clamp into the gutter along the roof edge.'
+};
+
+// ==== Render (re-run when the #fitment changes) =============================================
+function vjRender() {
+  const v = vjFindVehicle(VJ_KEY, vjFitmentHash());
+  const short = v ? vjVehicleShort(VJ_KEY, v) : VJ_NAME;
+  const spec = v ? `${vjVehicleTitle(VJ_KEY, v)} with ${v.roofType} (${vjYears(v)})` : VJ_NAME;
+  document.title = `Roof Racks & Accessories for ${spec} | Roof Racks Galore`;
+  vjRenderCrumbs(document.getElementById('vjCrumbs'), document.getElementById('vjCrumbsLd'),
+    [VJ_HOME, { label: short, href: VJ_HREF.hub(VJ_KEY, v && v.fitment) }]);
+  document.getElementById('vjH1').textContent = `Shop Roof Racks & Accessories for your ${spec}`;
+  document.getElementById('vjIntro').textContent = v
+    ? `Everything on this page is filtered to fit a ${vjYears(v)} ${VJ_NAME}${v.series ? ' ' + v.series : ''} ${v.body} with ${v.roofType.toLowerCase()}. Choose what you’re shopping for.`
+    : `Select your exact ${VJ_M.modelName} to see what fits it.`;
+  document.getElementById('vjHeroImg').src = VJ_M.image;
+  document.getElementById('vjHeroImg').alt = VJ_NAME;
+  const badge = document.querySelector('#vjHeroBadge img');
+  badge.src = VJ_M.badge; badge.alt = VJ_M.makeName;
+  document.getElementById('vjNotice').innerHTML = v ? '' : vjNoticeHTML('unknown', `Which ${VJ_M.modelName} do you have?`,
+    `Year, body style and roof type change what fits.`, `<a href="#" class="btn btn-outline-red btn-sm" data-open-fit-finder>Select Your Vehicle</a>`);
+
+  const headings = {
+    main: `${short} Specific Roof Racks & Accessories`,
+    adventure: `Adventure Carriers & Accessories for the ${short}`,
+    vehicle: `Vehicle Specific Accessories for the ${short}`,
+    popular: `Popular Racks for your ${short}`
+  };
+  document.querySelectorAll('[data-vj-heading]').forEach(h => { h.textContent = headings[h.dataset.vjHeading]; });
+  document.querySelector('[data-vj-intro="adventure"]').textContent = `Explore activity-ready carriers and accessories for your ${VJ_NAME}. From fishing, snow sports and water sports to camping, off-road touring and 4x4 adventures.`;
+  document.querySelector('[data-vj-intro="vehicle"]').textContent = `Shop online for ${VJ_NAME} specific accessories at Roof Racks Galore.`;
+
+  // Tiles. Roof Racks = the indexed model page, filtered to this vehicle: hub → roof-racks, same #fitment.
+  const roofRacksHref = VJ_HREF.roofRacks(VJ_KEY, v && v.fitment);
+  const tileHref = c => c.slug === 'roof-racks' ? roofRacksHref : (c.href || '#');
+  const tile = (c, size) => {
+    const img = `<img src="../_shared/category-tiles/${c.img || c.slug}.webp" alt="" loading="lazy">`;
+    const cta = c.cta || `Shop ${c.label}`;
+    if (c.feature) return `
+      <div class="cat-tile cat-tile--feature" data-cat="${c.slug}">
+        <a class="cat-tile-media" href="${tileHref(c)}">${img}<span class="cat-tile-title">${c.label}</span></a>
+        <div class="cat-tile-body">
+          <p>Shop ${VJ_NAME} specific roof racks such as crossbars, platforms and mounting systems. Carry rooftop tents, bike carriers, kayaks and touring gear on your next trip.</p>
+          <p>With 200,000+ roof rack installs across our stores, you can shop with confidence knowing we’ll find exactly what fits your ${VJ_M.modelName}${v ? ` with ${v.roofType.toLowerCase()}` : ''}.</p>
+          <a class="btn btn-cta btn-block" href="${tileHref(c)}">${cta}</a>
+        </div>
+      </div>`;
+    return `<a class="cat-tile cat-tile--${size}" href="${tileHref(c)}" data-cat="${c.slug}">
+      <span class="cat-tile-media">${img}<span class="cat-tile-title">${c.label}</span></span>
+      <span class="cat-tile-cta">${cta}<span aria-hidden="true"> ›</span></span></a>`;
+  };
+  const grids = { main: 'vjGridMain', adventure: 'vjGridAdventure', vehicle: 'vjGridVehicle' };
+  Object.entries(grids).forEach(([key, id]) => {
+    const grid = document.getElementById(id);
+    const cats = VJ_CATEGORIES.filter(c => c.section === key && (!c.vehicleSpecific || VJ_VS.includes(c.slug)));
+    grid.querySelectorAll('.cat-tile').forEach(t => t.remove());
+    const sf = grid.querySelector('.store-finder-tile');
+    const html = cats.map(c => tile(c, key === 'main' ? 'standard' : 'compact')).join('');
+    if (sf) sf.insertAdjacentHTML('beforebegin', html); else grid.innerHTML = html;
+    if (sf) { const left = (4 - (cats.filter(c => !c.feature).length % 4)) % 4; sf.style.setProperty('--sft-span', left >= 2 ? left : 4); sf.dataset.span = left >= 2 ? left : 4; }
+  });
+
+  // Popular racks: this vehicle's (none picked yet → every rack for the model).
+  const popular = vjProductsFor(VJ_KEY, v && v.fitment).slice(0, 6);
+  document.getElementById('vjPopular').style.display = popular.length ? '' : 'none';
+  document.getElementById('vjPopularTrack').innerHTML = popular.map(p => plpCardHTML(p, { vrs: false })).join('');
+  document.getElementById('vjPopularViewAll').href = roofRacksHref;
+
+  const faqs = v ? [
+    { q: `How does a roof rack mount to my ${VJ_M.modelName}’s ${v.roofType.toLowerCase()}?`, a: VJ_ROOF_FAQ[v.roofType] || 'Racks are matched to your roof type.' },
+    { q: `Will these fit a different ${VJ_M.modelName} body style?`, a: `No — this page is for the ${v.body}. Use Change Vehicle to see what fits your body style.` },
+    { q: `Do you offer professional installation for the ${VJ_NAME}?`, a: 'Yes — we fit roof racks and accessories nationwide at our 35+ stores. Book an installation or use the Store Finder to find your nearest fitting centre.' }
+  ] : [];
+  document.querySelector('.faq-section').hidden = !faqs.length;
+  document.getElementById('vjFaqList').innerHTML = faqs.map((f, i) => `<details class="faq-item"${i === 0 ? ' open' : ''}><summary>${f.q}</summary><div class="faq-answer"><p>${f.a}</p></div></details>`).join('');
+}
+
+// Not a roof rack page: a pick (header drawer, Change Vehicle) → that vehicle's hub.
+function vjGoTo(key, v) {
+  if (key === VJ_KEY) { location.hash = v.fitment; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  else location.href = VJ_HREF.hub(key, v.fitment);
+}
+
+const vjGallery = document.getElementById('fitGallerySection');
+if (!FIT_GALLERY_PHOTOS.length) vjGallery.remove();
+else { mountFitGallery(); renderFitGalleryTrack(`Roof rack fitted to a customer’s ${VJ_NAME}`); }
+vjRender();
+window.addEventListener('hashchange', vjRender);
+document.addEventListener('DOMContentLoaded', () => vjTakeOverDrawer(vjGoTo, { make: VJ_M.make, model: VJ_M.model }));
+</script>
+</body>
+</html>

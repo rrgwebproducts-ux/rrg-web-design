@@ -5,6 +5,16 @@
     { "source": "/checkout-changes", "destination": "/prototypes/checkout-changes/index.html", "permanent": false },
     { "source": "/dev-brief-viewer.html", "destination": "/docs/pdp/dev-brief-viewer.html", "permanent": false },
     { "source": "/header-dev-brief-viewer.html", "destination": "/docs/header/header-dev-brief-viewer.html", "permanent": false },
-    { "source": "/footer-dev-brief-viewer.html", "destination": "/docs/footer/footer-dev-brief-viewer.html", "permanent": false }
+    { "source": "/footer-dev-brief-viewer.html", "destination": "/docs/footer/footer-dev-brief-viewer.html", "permanent": false },
+    { "source": "/vehicles", "destination": "/vehicles/roof-racks/", "permanent": false },
+    { "source": "/vehicles/:make((?!roof-racks)[^/]+)", "destination": "/vehicles/:make/roof-racks", "permanent": false },
+    { "source": "/vehicles/:make/:model((?!roof-racks)[^/]+)", "destination": "/vehicles/:make/:model/hub", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/vehicles/roof-racks", "destination": "/prototypes/vehicle-journeys/roof-racks.html" },
+    { "source": "/vehicles/roof-racks/", "destination": "/prototypes/vehicle-journeys/roof-racks.html" },
+    { "source": "/vehicles/:make/roof-racks", "destination": "/prototypes/vehicle-journeys/make.html" },
+    { "source": "/vehicles/:make/:model/hub", "destination": "/prototypes/vehicle-journeys/hub.html" },
+    { "source": "/vehicles/:make/:model/roof-racks", "destination": "/prototypes/vehicle-journeys/model.html" }
   ]
 }

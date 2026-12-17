@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Served at /vehicles/{make}/roof-racks (vercel.json). See journeys.js for the <base>. -->
+<base href="/prototypes/vehicle-journeys/">
+<link rel="icon" href="../_shared/favicon.ico">
+<title>Roof Racks | Roof Racks Galore</title>
+<meta name="description" content="">
+<!-- Make page (MCLP): indexed for "{make} roof racks", canonical = itself. -->
+<link rel="canonical" href="" id="vjCanonical">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&family=Kalam:wght@700&family=Lato:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../_shared/shared.css">
+<link rel="stylesheet" href="../_shared/mega-menu.css">
+<link rel="stylesheet" href="../_shared/admin-panel.css">
+<link rel="stylesheet" href="../_shared/footer.css">
+<link rel="stylesheet" href="../_shared/campaign.css">
+<link rel="stylesheet" href="journeys.css">
+<style>
+  .mclp-model-table td.gen-type{color:var(--rrg-grey-600);}
+  .mclp-model-more{margin-top:12px;}
+  .mclp-roof-list li{margin-bottom:6px;}
+</style>
+</head>
+<body>
+
+<div data-widget="header"></div>
+
+<!-- Home › {Make} Roof Racks -->
+<div class="plp-crumbs-row wrap">
+  <div class="rrg-crumbs" id="vjCrumbs"></div>
+  <a href="#" class="btn btn-outline-red btn-sm vj-crumbs-cta" data-open-fit-finder>Change Vehicle</a>
+</div>
+<script type="application/ld+json" id="vjCrumbsLd"></script>
+<script type="application/ld+json" id="vjModelsLd"></script>
+
+<main>
+<div class="wrap">
+  <section class="plp-hero" id="vjHero">
+    <div>
+      <h1 id="vjH1"></h1>
+      <p id="vjIntro"></p>
+    </div>
+    <div class="plp-hero-media is-cutout">
+      <img id="vjHeroImg" src="" alt="" width="956" height="556" fetchpriority="high">
+      <span class="plp-hero-make-badge" id="vjHeroBadge"><img src="" alt="" width="534" height="370"></span>
+    </div>
+  </section>
+
+  <!-- Fit Finder, Make pre-filled. Submitting → that model's page with the vehicle's #fitment. -->
+  <div data-widget="vehicle-finder" data-id="vjFinder" data-inline="false" data-known="false" data-intro="Looking for roof racks for your vehicle? Select your vehicle to find the perfect fit."></div>
+
+  <!-- Models table → /vehicles/{make}/{model}/roof-racks. Real anchors in the HTML, hidden rows too. -->
+  <section class="content-block">
+    <h2 id="vjModelsHeading"></h2>
+    <div class="vclp-gen-table-wrap">
+      <table class="vclp-gen-table mclp-model-table" id="vjModelTable"></table>
+    </div>
+    <button type="button" class="spare-more mclp-model-more" id="vjModelMore"></button>
+    <p class="vclp-gen-table-note">Not sure which model you have? Use the Fit Finder above, or send us a photo of your roof and we’ll confirm fitment before you order.</p>
+  </section>
+
+  <section class="fit-gallery-section" id="fitGallerySection" data-count="0" data-fit-gallery></section>
+
+  <section class="content-block" id="vjFit"></section>
+</div>
+
+<section class="vclp-trust-banner">
+  <img class="install-photo" src="../_shared/installer.png" alt="" width="740" height="420" loading="lazy">
+  <div class="wrap">
+    <div class="vclp-trust-inner">
+      <h2>Friendly + Trusted Nationwide Experts in Roof Rack Supply and Installation</h2>
+      <div class="vclp-reviews-badge"><span class="stars" aria-hidden="true">★★★★<span class="star-dim">★</span></span> Reviews.io — 4.3 / 5 from 1,914 reviews</div>
+      <div class="vclp-trust-ctas">
+        <a href="../installation/index.html" class="btn btn-primary">Book An Installation</a>
+        <a href="#" class="btn btn-outline" data-store-slideout>Store Finder</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div data-widget="brands-strip"></div>
+</main>
+
+<div data-widget="footer"></div>
+
+<script src="../_shared/component-mode.js"></script>
+<script src="../_shared/nav-data.js"></script>
+<script src="../_shared/session-state.js"></script>
+<script src="../_shared/campaign.js"></script>
+<script src="../_shared/widgets.js"></script>
+<script src="../_shared/mega-menu.js"></script>
+<script src="../_shared/admin-panel.js"></script>
+<script src="../_shared/shared.js"></script>
+<script src="../_shared/cart.js"></script>
+<script src="journeys-data.js"></script>
+<script src="journeys.js"></script>
+<script>
+const VJ_MAKE = vjRoute().make;
+// An unbuilt make lands on Toyota (the Store Finder's convention for unbuilt pages).
+if (!VJ_MAKE_RECORDS[VJ_MAKE]) location.replace(VJ_HREF.make('toyota'));
+const VJ_REC = VJ_MAKE_RECORDS[VJ_MAKE] || VJ_MAKE_RECORDS.toyota;
+const VJ_MAKE_KEY = VJ_MAKE_RECORDS[VJ_MAKE] ? VJ_MAKE : 'toyota';
+const FIT_GALLERY_PHOTOS = VJ_MAKE_KEY === 'toyota' ? [
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/i/m/image_FhlLK_1.jpg", id: 166874, colour: "White" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/i/m/image_P7ZoC_1.jpg", id: 166832, colour: "White" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/i/m/image_jQonU_1.jpg", id: 166830, colour: "Grey" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/I/M/IMG_2750_YaaKX_1.jpg", id: 166829, colour: "Grey" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/I/M/IMG_4122_UYR7R_1.jpg", id: 166814, colour: "Grey" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/1/7/17791433691174490956170860620194_cDO9c_1.jpg", id: 166786, colour: "Grey" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/P/_/P_20260511_142833_afuMl_1.jpg", id: 166139, colour: "Black" },
+  { thumb: "https://www.roofracksgalore.com.au/marcwatts/theme/cache/media/product/142x106/i/m/image_aNE06_1.jpg", id: 165847, colour: "Black" }
+] : [];
+
+const VJ_ROOF_COPY = {
+  'Bare Roof': 'no rails or mounting points. These take a clamp-on system, or a track bolted to the roof.',
+  'Raised Roof Rail': 'rails with a gap underneath. Rail-mount feet wrap around them.',
+  'Flush Roof Rail': 'rails that sit flat against the roof. The feet grip the inside edge of the rail.',
+  'Factory Mounting Point': 'threaded points hidden under covers. Fixed-point feet bolt straight in.',
+  'Rain Gutter': 'a gutter along the roof edge, common on older 4WDs and vans. Gutter-mount legs clamp into it.',
+  'Factory Fitted Track': 'tracks fitted at the factory. Track-mount feet slide into them.'
+};
+
+function vjRender() {
+  const n = VJ_REC.name;
+  const pageUrl = VJ_HREF.make(VJ_MAKE_KEY);
+  document.title = `${n} Roof Racks | Roof Racks Galore`;
+  document.querySelector('meta[name="description"]').content = `Shop ${n} roof racks by model. Find what fits your ${n}’s roof, with nationwide installation.`;
+  document.getElementById('vjCanonical').href = vjLive(pageUrl);
+  vjRenderCrumbs(document.getElementById('vjCrumbs'), document.getElementById('vjCrumbsLd'), [VJ_HOME, { label: `${n} Roof Racks`, href: pageUrl }]);
+  document.getElementById('vjH1').textContent = `Shop ${n} Roof Racks`;
+  document.getElementById('vjIntro').textContent = VJ_REC.intro;
+  document.getElementById('vjHeroImg').src = VJ_REC.image;
+  document.getElementById('vjHeroImg').alt = VJ_REC.imageAlt;
+  const badge = document.querySelector('#vjHeroBadge img');
+  badge.src = VJ_REC.badge; badge.alt = n;
+
+  // Models table: popular first, the rest A–Z behind "Show all". Every model → its own URL; only the
+  // Hilux and Ranger are built, the rest land on the make's demo model.
+  const arrow = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const href = m => VJ_HREF.page(VJ_MAKE_KEY, vjSlug(m.name), 'roof-racks');
+  const popular = VJ_REC.models.filter(m => m.important), rest = VJ_REC.models.filter(m => !m.important);
+  const row = m => `<tr><td class="gen-series"><span class="gen-name">${m.name}</span></td><td class="gen-type">${m.type}</td>
+    <td class="gen-shop"><a class="vclp-gen-shop-link" href="${href(m)}">Shop ${n} ${m.name} roof racks ${arrow}</a></td></tr>`;
+  const group = (label, list, hidden) => `<tbody${hidden ? ' class="vj-more-body" hidden' : ''}>
+    <tr class="gen-group"><th colspan="3" scope="colgroup"><span class="gen-body">${label}</span><span class="gen-group-count">${list.length} ${list.length === 1 ? 'model' : 'models'}</span></th></tr>
+    ${list.map(row).join('')}</tbody>`;
+  document.getElementById('vjModelsHeading').textContent = `Shop Roof Racks by ${n} Model`;
+  document.getElementById('vjModelTable').innerHTML = `<caption>${n} models we have roof racks for</caption>
+    <thead><tr><th scope="col">Model</th><th scope="col">Vehicle type</th><th scope="col" class="gen-shop">Shop</th></tr></thead>
+    ${group(`Popular ${n} models`, popular, false)}${rest.length ? group(`More ${n} models (A–Z)`, rest, true) : ''}`;
+  const more = document.getElementById('vjModelMore');
+  more.hidden = !rest.length;
+  more.textContent = `Show all ${VJ_REC.models.length} ${n} models`;
+  more.onclick = () => { document.querySelectorAll('.vj-more-body').forEach(b => { b.hidden = false; }); more.hidden = true; };
+  document.getElementById('vjModelsLd').textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', name: `${n} roof racks by model`,
+    itemListElement: VJ_REC.models.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: `${n} ${m.name} Roof Racks`, url: vjLive(href(m)) })) });
+
+  const roofs = VJ_REC.roofs.filter(([r]) => VJ_ROOF_COPY[r]);
+  document.getElementById('vjFit').innerHTML = `
+    <h2>What Roof Racks Fit My ${n}?</h2>
+    <p>It depends on two things: which ${n} you drive, and what’s on its roof. Racks are made for each model’s roof, so a rack that fits one ${n} won’t always fit another.</p>
+    <h3>${n} roof types</h3>
+    <p>Across the ${VJ_REC.vehicles} ${n} vehicles we hold fitment data for, these are the roof types you’ll find, most common first:</p>
+    <ul class="mclp-roof-list">${roofs.map(([r]) => `<li><strong>${r}:</strong> ${VJ_ROOF_COPY[r]}</li>`).join('')}</ul>`;
+
+  const gallery = document.getElementById('fitGallerySection');
+  if (!FIT_GALLERY_PHOTOS.length) gallery.remove();
+  else { gallery.dataset.count = FIT_GALLERY_PHOTOS.length; mountFitGallery(); renderFitGalleryTrack(VJ_REC.galleryAlt); }
+}
+
+// Roof rack page: a pick (here or in the header drawer) → that model's roof rack results.
+const vjGoTo = (key, v) => { location.href = VJ_HREF.roofRacks(key, v.fitment); };
+vjRender();
+vjWireFinder(document.getElementById('vjFinder'), { make: VJ_MAKE_KEY, onSubmit: vjGoTo });
+document.addEventListener('DOMContentLoaded', () => vjTakeOverDrawer(vjGoTo, { make: VJ_MAKE_KEY }));
+</script>
+</body>
+</html>
