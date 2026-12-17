@@ -11,89 +11,161 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&family=Kalam:wght@700&family=Lato:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="../_shared/shared.css">
 <style>
-  body{background:#fff;}
-  .vjx{max-width:1100px;margin:0 auto;padding:40px 20px 80px;}
-  .vjx h1{font-size:40px;margin:0 0 8px;}
-  .vjx h2{font-size:26px;margin:40px 0 12px;}
-  .vjx p,.vjx li{font-size:15px;line-height:1.6;color:var(--rrg-grey-700);}
-  .vjx table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 0;}
-  .vjx th,.vjx td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rrg-grey-100);vertical-align:top;}
-  .vjx th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--rrg-grey-600);}
-  .vjx code{font-size:13px;background:var(--rrg-grey-50);padding:2px 6px;border-radius:4px;word-break:break-all;}
-  .vjx .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;}
-  .vjx .tag.index{background:#e6f4ea;color:#1e7b34;}
-  .vjx .tag.noindex{background:#f3f3f3;color:#555;}
-  .vjx ol.steps{padding-left:20px;}
-  .vjx ol.steps li{margin-bottom:10px;}
-  .vjx .journeys{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
-  .vjx .journey{border:1px solid var(--rrg-grey-100);border-radius:8px;padding:20px 24px;}
-  .vjx .journey h2{margin-top:0;}
-  @media (max-width:800px){.vjx .journeys{grid-template-columns:1fr;}}
+  /* Own class names (vjx-) only: shared.css already has .steps, .tag etc. */
+  body{background:#f3f4f6;}
+  .vjx{max-width:1120px;margin:0 auto;padding:48px 24px 96px;}
+  .vjx-head h1{font-size:44px;line-height:1;margin:0 0 12px;}
+  .vjx-head p{font-size:16px;line-height:1.6;color:var(--rrg-grey-700);max-width:760px;margin:0;}
+  .vjx h2{font-size:28px;margin:0 0 6px;}
+  .vjx-sub{font-size:15px;line-height:1.6;color:var(--rrg-grey-600);margin:0 0 20px;}
+  .vjx-section{margin-top:48px;}
+  .vjx-card{background:#fff;border:1px solid #e2e5e9;border-radius:10px;padding:28px 32px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+  .vjx code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;background:var(--rrg-grey-50);border:1px solid var(--rrg-grey-100);padding:2px 6px;border-radius:4px;color:var(--rrg-grey-800);white-space:nowrap;}
+
+  /* Journeys */
+  .vjx-journeys{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px;}
+  .vjx-journey h2{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .vjx-flow{list-style:none;margin:0;padding:0;position:relative;}
+  .vjx-flow li{position:relative;display:grid;grid-template-columns:36px 1fr;gap:16px;padding:0 0 22px;}
+  .vjx-flow li:not(:last-child)::after{content:'';position:absolute;left:17px;top:38px;bottom:4px;width:2px;background:var(--rrg-grey-100);}
+  .vjx-num{width:36px;height:36px;border-radius:50%;background:var(--rrg-red);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .vjx-step a.vjx-step-name{font-weight:900;font-size:17px;color:var(--rrg-grey-800);text-decoration:none;}
+  .vjx-step a.vjx-step-name:hover{color:var(--rrg-red);text-decoration:underline;}
+  .vjx-step p{margin:4px 0 6px;font-size:14px;line-height:1.55;color:var(--rrg-grey-700);}
+  .vjx-step-url{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .vjx-step-url code{white-space:normal;word-break:break-all;}
+  .vjx-more{margin:4px 0 0;font-size:14px;color:var(--rrg-grey-600);}
+
+  .vjx-tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;white-space:nowrap;}
+  .vjx-tag.is-index{background:#e6f4ea;color:#1e7b34;}
+  .vjx-tag.is-noindex{background:#e8eaee;color:#4a4f57;}
+
+  /* Tables */
+  .vjx-table-wrap{overflow-x:auto;}
+  .vjx table{width:100%;border-collapse:collapse;font-size:14px;}
+  .vjx th,.vjx td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--rrg-grey-100);vertical-align:top;line-height:1.5;}
+  .vjx tr:last-child td{border-bottom:0;}
+  .vjx th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--rrg-grey-600);font-weight:900;}
+  .vjx td:first-child{font-weight:700;color:var(--rrg-grey-800);white-space:nowrap;}
+
+  /* Rule cards */
+  .vjx-rules{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .vjx-rules h3{font-size:20px;margin:0 0 10px;}
+  .vjx-rules p,.vjx-rules li{font-size:14px;line-height:1.6;color:var(--rrg-grey-700);}
+  .vjx-rules ul{margin:0;padding-left:18px;}
+  .vjx-rules li{margin-bottom:8px;}
+  .vjx-rules p{margin:0 0 10px;}
+  .vjx-note{font-size:14px;line-height:1.6;color:var(--rrg-grey-600);margin:16px 0 0;}
+
+  @media (max-width:900px){.vjx-journeys,.vjx-rules{grid-template-columns:1fr;}.vjx-card{padding:22px 20px;}.vjx-head h1{font-size:34px;}}
 </style>
 </head>
 <body>
 <main class="vjx">
-  <h1>Vehicle journeys</h1>
-  <p>Graham and Brenton, 17 December 2026. Every vehicle page at its real URL, so each step's URL, breadcrumbs and indexing can be checked by clicking through. Full rules: <code>docs/vehicle-journeys/vehicle-journeys-spec.md</code>.</p>
+  <header class="vjx-head">
+    <h1>Vehicle Journeys</h1>
+    <p>Every vehicle page at its real URL, so the URL, breadcrumbs and indexing of each step can be checked by clicking through. Graham and Brenton, 17 December 2026.</p>
+  </header>
 
-  <div class="journeys">
-    <section class="journey">
-      <h2>1. Roof rack journey (indexed)</h2>
-      <p>Someone searches “Ford Ranger roof racks”. Their intent is roof racks, so every step stays on roof racks and the hub never appears.</p>
-      <ol class="steps">
-        <li><a href="/vehicles/roof-racks/">Roof racks by vehicle</a>: every make</li>
-        <li><a href="/vehicles/ford/roof-racks">Ford Roof Racks</a>: every Ford model</li>
-        <li><a href="/vehicles/ford/ranger/roof-racks">Ford Ranger Roof Racks</a>: the page that ranks. AEO content, the generation table, and every Ranger rack collapsed underneath.</li>
-        <li><a href="/vehicles/ford/ranger/roof-racks#4dr-ute-p703-bare-roof-2022">Pick a P703 4dr Ute, Bare Roof</a> (table, Fit Finder or a shared link): the same page, filtered. The content collapses and the results open.</li>
+  <div class="vjx-journeys">
+    <section class="vjx-card vjx-journey">
+      <h2>Roof rack journey <span class="vjx-tag is-index">Indexed</span></h2>
+      <p class="vjx-sub">From Google, e.g. “Ford Ranger roof racks”. The intent is roof racks, so every step stays on roof racks and the hub never appears.</p>
+      <ol class="vjx-flow">
+        <li><span class="vjx-num">1</span><div class="vjx-step">
+          <a class="vjx-step-name" href="/vehicles/roof-racks/">Roof Racks by Vehicle</a>
+          <p>Every make we have roof racks for.</p>
+          <div class="vjx-step-url"><code>/vehicles/roof-racks/</code><span class="vjx-tag is-noindex">noindex</span></div>
+        </div></li>
+        <li><span class="vjx-num">2</span><div class="vjx-step">
+          <a class="vjx-step-name" href="/vehicles/ford/roof-racks">Ford Roof Racks</a>
+          <p>Every Ford model.</p>
+          <div class="vjx-step-url"><code>/vehicles/ford/roof-racks</code><span class="vjx-tag is-index">index</span></div>
+        </div></li>
+        <li><span class="vjx-num">3</span><div class="vjx-step">
+          <a class="vjx-step-name" href="/vehicles/ford/ranger/roof-racks">Ford Ranger Roof Racks</a>
+          <p>The page that ranks: AEO content, the generation table, and every Ranger rack collapsed underneath.</p>
+          <div class="vjx-step-url"><code>/vehicles/ford/ranger/roof-racks</code><span class="vjx-tag is-index">index</span></div>
+        </div></li>
+        <li><span class="vjx-num">4</span><div class="vjx-step">
+          <a class="vjx-step-name" href="/vehicles/ford/ranger/roof-racks#4dr-ute-p703-bare-roof-2022">Ranger P703, 4dr Ute, Bare Roof</a>
+          <p>Picked from the table, the Fit Finder or a shared link. Same page, filtered: the content collapses and the results open.</p>
+          <div class="vjx-step-url"><code>…/roof-racks#4dr-ute-p703-bare-roof-2022</code></div>
+        </div></li>
       </ol>
+      <p class="vjx-more">Toyota: <a href="/vehicles/toyota/roof-racks">Toyota</a> · <a href="/vehicles/toyota/hilux/roof-racks">Hilux</a> · <a href="/vehicles/toyota/hilux/roof-racks#4dr-ute-n80-bare-roof-2015">Hilux N80 picked</a></p>
     </section>
-    <section class="journey">
-      <h2>2. Vehicle journey (not indexed)</h2>
-      <p>Someone uses the Fit Finder from any page that isn’t a roof rack page, such as the home page or the header’s Fit My Vehicle. Their intent isn’t known yet.</p>
-      <ol class="steps">
-        <li><a href="/vehicles/ford/ranger/hub#4dr-ute-p703-bare-roof-2022">Ford Ranger P703 hub</a>: every category for that vehicle</li>
-        <li>Roof Racks tile → <a href="/vehicles/ford/ranger/roof-racks#4dr-ute-p703-bare-roof-2022">the same indexed page as journey 1</a>, already filtered: <code>hub</code> becomes <code>roof-racks</code> and the hash stays.</li>
+
+    <section class="vjx-card vjx-journey">
+      <h2>Vehicle journey <span class="vjx-tag is-noindex">Not indexed</span></h2>
+      <p class="vjx-sub">From the Fit Finder on any page that isn’t a roof rack page, such as the home page or the header’s Fit My Vehicle. The intent isn’t known yet.</p>
+      <ol class="vjx-flow">
+        <li><span class="vjx-num">1</span><div class="vjx-step">
+          <a class="vjx-step-name" href="/vehicles/ford/ranger/hub#4dr-ute-p703-bare-roof-2022">Ford Ranger P703 Hub</a>
+          <p>Every category for that vehicle.</p>
+          <div class="vjx-step-url"><code>/vehicles/ford/ranger/hub#4dr-ute-p703-bare-roof-2022</code><span class="vjx-tag is-noindex">noindex</span></div>
+        </div></li>
+        <li><span class="vjx-num">2</span><div class="vjx-step">
+          <a class="vjx-step-name" href="/vehicles/ford/ranger/roof-racks#4dr-ute-p703-bare-roof-2022">Roof Racks tile</a>
+          <p>Lands on the same indexed page as the roof rack journey, already filtered. <code>hub</code> becomes <code>roof-racks</code> and the hash stays.</p>
+          <div class="vjx-step-url"><code>/vehicles/ford/ranger/roof-racks#4dr-ute-p703-bare-roof-2022</code></div>
+        </div></li>
       </ol>
-      <p>Toyota examples: <a href="/vehicles/toyota/roof-racks">Toyota</a> · <a href="/vehicles/toyota/hilux/roof-racks">Hilux</a> · <a href="/vehicles/toyota/hilux/roof-racks#4dr-ute-n80-bare-roof-2015">Hilux N80</a> · <a href="/vehicles/toyota/hilux/hub#4dr-ute-n80-bare-roof-2015">Hilux N80 hub</a></p>
+      <p class="vjx-more">Toyota: <a href="/vehicles/toyota/hilux/hub#4dr-ute-n80-bare-roof-2015">Hilux N80 hub</a></p>
     </section>
   </div>
 
-  <h2>URLs</h2>
-  <table>
-    <thead><tr><th>Page</th><th>URL</th><th>Indexing</th><th>Breadcrumbs</th></tr></thead>
-    <tbody>
-      <tr><td>Roof racks by vehicle</td><td><code>/vehicles/roof-racks/</code></td><td><span class="tag noindex">noindex, follow</span></td><td>Home › Roof Racks by Vehicle</td></tr>
-      <tr><td>Make (MCLP)</td><td><code>/vehicles/ford/roof-racks</code></td><td><span class="tag index">index</span> canonical = itself</td><td>Home › Ford Roof Racks</td></tr>
-      <tr><td>Model (VCLP)</td><td><code>/vehicles/ford/ranger/roof-racks</code></td><td><span class="tag index">index</span> canonical = itself, in the sitemap</td><td>Home › Ford Roof Racks › Ford Ranger Roof Racks</td></tr>
-      <tr><td>Model, vehicle picked</td><td><code>/vehicles/ford/ranger/roof-racks#4dr-ute-p703-bare-roof-2022</code></td><td>Same page. Google ignores the hash.</td><td>Same as the model page</td></tr>
-      <tr><td>Vehicle hub (VLP)</td><td><code>/vehicles/ford/ranger/hub#4dr-ute-p703-bare-roof-2022</code></td><td><span class="tag noindex">noindex, follow</span></td><td>Home › Ford Ranger P703</td></tr>
-      <tr><td>Later categories (stage 2)</td><td><code>/vehicles/ford/ranger/roller-shutters#4dr-ute-p703-bare-roof-2022</code></td><td>Same as the model page</td><td>Not built</td></tr>
-    </tbody>
-  </table>
-  <p>Redirects (307): <code>/vehicles</code> → <code>/vehicles/roof-racks/</code>, <code>/vehicles/ford</code> → <code>/vehicles/ford/roof-racks</code>, <code>/vehicles/ford/ranger</code> → <code>/vehicles/ford/ranger/hub</code>.</p>
+  <section class="vjx-section">
+    <h2>URLs</h2>
+    <p class="vjx-sub">One shape everywhere: <code>/vehicles/{make}/{model}/{category}</code>. The category is always the last part; <code>hub</code> takes its place until the shopper picks one.</p>
+    <div class="vjx-card vjx-table-wrap">
+      <table>
+        <thead><tr><th>Page</th><th>URL</th><th>Indexing</th><th>Breadcrumbs</th></tr></thead>
+        <tbody>
+          <tr><td>Roof racks by vehicle</td><td><code>/vehicles/roof-racks/</code></td><td><span class="vjx-tag is-noindex">noindex, follow</span></td><td>Home › Roof Racks by Vehicle</td></tr>
+          <tr><td>Make</td><td><code>/vehicles/ford/roof-racks</code></td><td><span class="vjx-tag is-index">index</span></td><td>Home › Ford Roof Racks</td></tr>
+          <tr><td>Model</td><td><code>/vehicles/ford/ranger/roof-racks</code></td><td><span class="vjx-tag is-index">index</span></td><td>Home › Ford Roof Racks › Ford Ranger Roof Racks</td></tr>
+          <tr><td>Model, vehicle picked</td><td><code>…/roof-racks#4dr-ute-p703-bare-roof-2022</code></td><td>Same page</td><td>Same as the model page</td></tr>
+          <tr><td>Hub</td><td><code>/vehicles/ford/ranger/hub#…</code></td><td><span class="vjx-tag is-noindex">noindex, follow</span></td><td>Home › Ford Ranger P703</td></tr>
+          <tr><td>Later (stage 2)</td><td><code>/vehicles/ford/ranger/roller-shutters#…</code></td><td>As the model page</td><td>Not built</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="vjx-note">Canonicals point to the page itself. Redirects: <a href="/vehicles"><code>/vehicles</code></a> → roof racks by vehicle · <a href="/vehicles/ford"><code>/vehicles/ford</code></a> → Ford roof racks · <a href="/vehicles/ford/ranger"><code>/vehicles/ford/ranger</code></a> → the Ranger hub.</p>
+  </section>
 
-  <h2>The vehicle hash</h2>
-  <p>Body style, series, roof type, start year: <code>4dr-ute-p703-bare-roof-2022</code>. Rackit generates it once and stores it on the master vehicle, so it never changes when a name is edited. With the start year it’s unique across all 4,539 Rackit master vehicles. If a vehicle has no series, that part is left out. An unknown or out-of-date hash opens the page with nothing picked and asks the shopper to pick their vehicle.</p>
-
-  <h2>Where the Fit Finder goes</h2>
-  <ul>
-    <li><strong>On a roof rack page</strong> (all makes, make, model), the page’s Fit Finder and the header’s Fit My Vehicle both go to roof rack results: <code>/vehicles/{make}/{model}/roof-racks#{vehicle}</code>. On the same model’s page, the page filters without reloading.</li>
-    <li><strong>Everywhere else</strong>, it goes to the hub: <code>/vehicles/{make}/{model}/hub#{vehicle}</code>.</li>
-  </ul>
-
-  <h2>Results on the model page</h2>
-  <ul>
-    <li>Every roof rack for the model is in the HTML on load (real product links, CollectionPage + ItemList schema), collapsed under “Browse all … roof racks” next to the Fit Finder.</li>
-    <li>With a vehicle picked, the results open, filtered to it. The AEO content and table collapse into one accordion, and a fitment card confirms the vehicle, with Change Vehicle and a roof-type switch where one exists.</li>
-    <li>Change Vehicle removes the hash and brings the content and Fit Finder back. The browser’s back button returns to the last pick.</li>
-  </ul>
-
-  <h2>Prototype scope</h2>
-  <ul>
-    <li>Built: Toyota Hilux and Ford Ranger, with their Rackit rows. Every other make or model link uses its real URL and lands on the make’s demo model.</li>
-    <li>Products are demo data: the Hilux N80 4dr Ute and the Ranger P703 4dr Ute (bare roof and Wildtrak) have racks, and other vehicles show the no-racks card.</li>
-    <li>Not linked from the main prototype. The current VCLP, MCLP, VLP and VPLP are unchanged.</li>
-  </ul>
+  <section class="vjx-section">
+    <h2>Rules</h2>
+    <div class="vjx-rules">
+      <div class="vjx-card">
+        <h3>The vehicle hash</h3>
+        <p><code>4dr-ute-p703-bare-roof-2022</code>: body, series, roof type, start year.</p>
+        <ul>
+          <li>Unique across all 4,539 Rackit master vehicles.</li>
+          <li>Generated once and stored in Rackit, so it never changes.</li>
+          <li>Google ignores it, so every shared link counts for the model page.</li>
+          <li>An unknown hash opens the page with nothing picked.</li>
+        </ul>
+      </div>
+      <div class="vjx-card">
+        <h3>Where the Fit Finder goes</h3>
+        <ul>
+          <li><strong>Roof rack pages</strong> (all makes, make, model): roof rack results. The header’s Fit My Vehicle does the same.</li>
+          <li>On the same model’s page it filters without reloading.</li>
+          <li><strong>Everywhere else:</strong> the hub.</li>
+        </ul>
+      </div>
+      <div class="vjx-card">
+        <h3>Results on the model page</h3>
+        <ul>
+          <li>Every rack for the model is in the HTML on load, collapsed.</li>
+          <li>Pick a vehicle: results open and filter, the content collapses, and a fitment card confirms the vehicle.</li>
+          <li>Change Vehicle brings the content back. The back button returns to the last pick.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="vjx-note">Built for the Toyota Hilux and Ford Ranger. Other makes and models use their real URLs and land on a demo model. Products are demo data. Not linked from the main prototype.</p>
+  </section>
 </main>
 </body>
 </html>
